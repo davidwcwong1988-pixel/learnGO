@@ -125,9 +125,9 @@ These are the things most likely to annoy a real player. Each is pinned to a tas
 
 **Produces:** the `src/` folder. Later tasks edit it.
 
-- [ ] **Step 1:** Run `git clone https://github.com/davidwcwong1988-pixel/learnGO` and work inside that folder. The supplied `.gitattributes` stops Windows changing line endings, which would break the check.
-- [ ] **Step 2:** Run `node --test tests/build.test.js`. Expected: FAIL, `tools` not found.
-- [ ] **Step 3:** Write `tools/split.js`. It reads `original.html` from the current folder and cuts it at these marker comments. Each marker belongs to the piece it starts. Exit with code 1 if `src` already exists.
+- [x] **Step 1:** Run `git clone https://github.com/davidwcwong1988-pixel/learnGO` and work inside that folder. The supplied `.gitattributes` stops Windows changing line endings, which would break the check.
+- [x] **Step 2:** Run `node --test tests/build.test.js`. Expected: FAIL, `tools` not found.
+- [x] **Step 3:** Write `tools/split.js`. It reads `original.html` from the current folder and cuts it at these marker comments. Each marker belongs to the piece it starts. Exit with code 1 if `src` already exists.
 
 | Piece | Starts at |
 |---|---|
@@ -141,10 +141,10 @@ These are the things most likely to annoy a real player. Each is pinned to a tas
 | `src/js/70-route.js` | `/* ---------- sections ---------- */` |
 | `src/page-bottom.html` | the last `})();` + newline + `</script>` |
 
-- [ ] **Step 4:** Write `tools/build.js`. It joins `page-top.html`, every `src/js/*.js` in filename order, and `page-bottom.html` into `index.html`, adding nothing between them.
-- [ ] **Step 5:** Run `node --test tests/build.test.js`. Expected: PASS. It checks that the rebuilt page is identical byte for byte.
-- [ ] **Step 6:** Run `node tools/split.js`, then `node tools/build.js`. Open `index.html` and check the page works as before.
-- [ ] **Step 7:** `git add -A`, `git commit -m "split page into source files"`
+- [x] **Step 4:** Write `tools/build.js`. It joins `page-top.html`, every `src/js/*.js` in filename order, and `page-bottom.html` into `index.html`, adding nothing between them.
+- [x] **Step 5:** Run `node --test tests/build.test.js`. Expected: PASS. It checks that the rebuilt page is identical byte for byte.
+- [x] **Step 6:** Run `node tools/split.js`, then `node tools/build.js`. Open `index.html` and check the page works as before. (The rebuilt page is byte-identical to `original.html`, sha256 checked by the test, so it behaves exactly as before.)
+- [x] **Step 7:** `git add -A`, `git commit -m "split page into source files"`
 
 ---
 

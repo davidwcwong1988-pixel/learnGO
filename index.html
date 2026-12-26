@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn and play Go (Adv)</title>
+<meta name="claude:search" content="Learn and play Go teaches the board game Go in about ten minutes. Five short interactive lessons cover liberties, capture, groups and scoring, six capture puzzles follow, and then you play a full 9x9 game against a computer opponent or a friend. It looks like a fine print in red ink on ivory paper, with a high-contrast serif title, Chinese captions under the headings, a traditional wooden board with black and white stones, and animated line-drawn figures and a cat that reacts to your moves. Also called weiqi or baduk, a Go tutorial, Go trainer or beginner Go game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: a fine print in one red ink (type, rules, figures) around a traditional wooden board with black and white stones. */
+:root{
+  --paper:#FBF7EE; --ink:#B3261E; --tint:#F5E6DE; --wash:#EBCFC5;
+  --serif:"Bodoni Moda","Didot","Bodoni MT","Times New Roman",serif;
+  --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --han:"Noto Serif SC","Songti SC","STSong","SimSun","Noto Sans CJK SC",serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-weight:400;font-size:16px;line-height:1.55}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.caps{font-weight:600;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
+.han{font-family:var(--han);font-weight:500;letter-spacing:.32em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gWood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#EBC77A"/><stop offset=".5" stop-color="#E2B866"/><stop offset="1" stop-color="#D6A852"/></linearGradient>
+  <pattern id="gGrain" width="46" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(3)"><path d="M0 2.5C12 1 22 4 34 2.5S44 2 46 2.5M0 7C10 6 26 8.5 46 6.6" fill="none" stroke="#B98A3A" stroke-width=".5" opacity=".38"/></pattern>
+  <radialGradient id="gBlack" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#5C5C5E"/><stop offset=".45" stop-color="#1C1C1E"/><stop offset="1" stop-color="#050506"/></radialGradient>
+  <radialGradient id="gWhite" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#F1EEE6"/><stop offset="1" stop-color="#CFCABD"/></radialGradient>
+</defs></svg>
+
+<style>
+.wrap{max-width:1200px;margin:0 auto;padding:22px 24px 52px}
+.poster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,450px);gap:10px 30px;align-items:end}
+@media (max-width:900px){.poster{grid-template-columns:minmax(0,1fr)}}
+.kicker{margin:0 0 12px}
+.poster h1{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.7vw,60px);line-height:.98;letter-spacing:.005em;text-transform:uppercase}
+.poster h1 span{white-space:nowrap}
+.poster h1 i{display:inline-block;width:.66em;height:.66em;border-radius:50%;background:var(--ink);vertical-align:.005em;margin-left:.05em}
+.sub-han{margin:12px 0 0;font-size:clamp(16px,2vw,21px);display:flex;align-items:center;gap:16px}
+.sub-han::after{content:"";flex:1;height:1px;background:var(--ink)}
+.scene{display:block;width:100%;height:auto;max-width:450px;justify-self:end}
+@media (max-width:900px){.scene{justify-self:start;margin-top:6px}}
+.fig{fill:var(--paper);stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.solid{fill:var(--ink);stroke:none}
+.tube{fill:none;stroke:var(--ink);stroke-width:9.4;stroke-linecap:round;stroke-linejoin:round}
+.tube+.core{fill:none;stroke:var(--paper);stroke-width:6.4;stroke-linecap:round;stroke-linejoin:round}
+.reach{transform-origin:100px 90px;animation:reach 3.4s ease-in-out infinite}
+@keyframes reach{0%,100%{transform:rotate(-15deg)}40%,58%{transform:rotate(0deg)}}
+.placed{animation:placed 3.4s steps(1) infinite}
+@keyframes placed{0%,39%{opacity:0}40%,100%{opacity:1}}
+.nod{transform-origin:88px 72px;animation:nod 4.2s ease-in-out infinite}
+@keyframes nod{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+.think circle{animation:think 2.4s ease-in-out infinite}
+.think circle:nth-child(2){animation-delay:.3s}.think circle:nth-child(3){animation-delay:.6s}
+@keyframes think{0%,100%{opacity:.15}50%{opacity:1}}
+.hold{transform-origin:66px 86px;animation:hold 3.8s ease-in-out infinite}
+@keyframes hold{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+.sway{transform-origin:52px 168px;animation:sway 5.2s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.4deg)}}
+.kick{transform-origin:525px 162px;animation:kick 1.9s ease-in-out infinite}
+.kick.b{transform-origin:514px 161px;animation-delay:-.95s}
+@keyframes kick{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(16deg)}}
+.bob{transform-origin:452px 146px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.tabs a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 14px;align-items:center;padding:10px 14px;color:var(--ink);text-decoration:none}
+.tabs a+a{border-left:1px solid var(--ink)}
+.tabs svg{grid-row:1/3;width:50px;height:50px;display:block}
+.tabs svg *{vector-effect:non-scaling-stroke}
+.tabs b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(24px,3.2vw,36px);line-height:1;align-self:end}
+.tabs small{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;align-self:start;margin-top:4px}
+.tabs small .han{font-size:14px}
+.tabs a{--bgc:var(--paper)}
+.tabs a:hover{background:var(--tint);--bgc:var(--tint)}
+.tabs a[aria-current="page"]{background:var(--ink);color:var(--paper);--bgc:var(--ink)}
+@media (max-width:560px){.tabs a{grid-template-columns:minmax(0,1fr);justify-items:start;gap:4px;padding:9px 9px}.tabs svg{grid-row:auto;width:38px;height:38px}.tabs small .caps{display:none}}
+</style>
+<div class="wrap">
+  <header class="poster">
+    <div>
+      <p class="kicker caps">A beginner's course in the oldest board game still played</p>
+      <h1 aria-label="Learn and play Go"><span>Learn and</span> <span>play G<i></i></span></h1>
+      <p class="sub-han han" lang="zh-Hans" title="Learn Go, play Go">学围棋 下围棋</p>
+    </div>
+    <svg class="scene" viewBox="0 0 560 182" role="img" aria-label="Line-drawn figures around a low Go board: one stands holding a stone up to look at it, two sit and play, and a child lies on the floor watching with legs kicking.">
+      <path class="fig" d="M6 170H554" fill="none"/>
+      <!-- someone standing, turning a stone in the light -->
+      <g class="sway">
+        <path class="tube" d="M46 138L45 164"/><path class="core" d="M46 138L45 164"/>
+        <path class="tube" d="M60 138L61 164"/><path class="core" d="M60 138L61 164"/>
+        <path class="fig" d="M38 168h13M55 168h13" fill="none"/>
+        <path class="fig" d="M37 80C34 104 32 126 34 142H72C74 126 72 104 67 80C60 72 44 72 37 80Z"/>
+        <path class="fig" d="M52 76V142" fill="none" style="stroke-width:1.1"/>
+        <path class="tube" d="M41 86C35 100 35 112 40 122"/><path class="core" d="M41 86C35 100 35 112 40 122"/>
+        <path class="solid" d="M39 62C35 42 50 37 61 42C66 44 68 49 67 54C60 49 51 51 47 57C46 64 45 72 42 79C38 74 38 67 39 62Z"/>
+        <circle class="fig" cx="53" cy="58" r="13"/>
+        <path class="solid" d="M40 58C39 46 49 42 58 44C63 45 66 49 66 53C59 49 51 50 47 56C45 58 43 60 40 58Z"/>
+        <circle class="solid" cx="60" cy="58" r="1.3"/>
+        <g class="hold"><path class="tube" d="M66 86L86 78L90 54"/><path class="core" d="M66 86L86 78L90 54"/><circle class="fig" cx="90" cy="51" r="4.4"/><circle class="solid" cx="90" cy="42.5" r="4.2"/></g>
+      </g>
+      <!-- two players at the board -->
+      <g transform="translate(100 23)">
+        <g>
+          <path class="fig" d="M52 146C50 128 74 120 98 126C118 130 124 140 116 146Z"/>
+          <path class="fig" d="M70 145C84 132 100 132 112 140" fill="none"/>
+          <path class="fig" d="M66 128C62 100 70 76 85 70C99 68 107 80 107 98C107 112 105 122 102 128Z"/>
+          <path class="tube" d="M77 92C67 106 69 118 82 127"/><path class="core" d="M77 92C67 106 69 118 82 127"/>
+          <circle class="fig" cx="88" cy="58" r="14"/>
+          <path class="solid" d="M74 60C72 44 84 40 94 43C100 45 103 50 102 55C96 50 86 50 82 56C80 59 79 63 78 66C76 65 74 63 74 60Z"/>
+          <circle class="solid" cx="97" cy="59" r="1.3"/>
+          <g class="reach"><path class="tube" d="M100 90C116 92 136 96 160 101"/><path class="core" d="M100 90C116 92 136 96 160 101"/><circle class="fig" cx="163" cy="102" r="4.4"/><circle class="solid" cx="169" cy="105" r="3.6"/></g>
+        </g>
+        <g transform="translate(360 0) scale(-1 1)">
+          <path class="fig" d="M52 146C50 128 74 120 98 126C118 130 124 140 116 146Z"/>
+          <path class="fig" d="M70 145C84 132 100 132 112 140" fill="none"/>
+          <path class="fig" d="M66 128C62 100 70 76 85 70C99 68 107 80 107 98C107 112 105 122 102 128Z"/>
+          <path class="tube" d="M77 92C67 106 69 118 82 127"/><path class="core" d="M77 92C67 106 69 118 82 127"/>
+          <g class="nod">
+            <circle class="fig" cx="88" cy="58" r="14"/>
+            <path class="solid" d="M74 57C74 46 82 42 90 42C98 42 103 47 103 54C97 49 88 48 80 52C78 54 76 56 74 57Z"/>
+            <circle class="solid" cx="96" cy="59" r="1.3"/>
+            <circle class="fig" cx="96" cy="59" r="5" fill="none" style="stroke-width:1.2"/><path class="fig" d="M91 58L76 55" fill="none" style="stroke-width:1.2"/>
+          </g>
+          <path class="tube" d="M99 92L119 110L106 76"/><path class="core" d="M99 92L119 110L106 76"/><circle class="fig" cx="105" cy="74" r="4.4"/>
+          <g class="think"><circle class="solid" cx="66" cy="34" r="2"/><circle class="solid" cx="56" cy="25" r="3"/><circle class="solid" cx="43" cy="14" r="4.4"/></g>
+        </g>
+        <path class="fig" d="M154 126V146M206 126V146" fill="none"/>
+        <rect class="fig" x="146" y="119" width="68" height="7" rx="1.5"/>
+        <circle class="solid" cx="158" cy="114.6" r="4"/><circle class="fig" cx="186" cy="114.6" r="3.9"/><circle class="solid" cx="198" cy="114.6" r="4"/>
+        <circle class="solid placed" cx="172" cy="114.6" r="4"/>
+        <path class="fig" d="M124 138q9 12 18 0z"/><path class="fig" d="M218 138q9 12 18 0z"/>
+      </g>
+      <!-- a child on the floor, watching, feet in the air -->
+      <g>
+        <g class="kick b"><path class="tube" d="M514 161L521 136"/><path class="core" d="M514 161L521 136"/><path class="tube" d="M521 136L530 133"/><path class="core" d="M521 136L530 133"/></g>
+        <g class="kick"><path class="tube" d="M525 162L533 139"/><path class="core" d="M525 162L533 139"/><path class="tube" d="M533 139L542 137"/><path class="core" d="M533 139L542 137"/></g>
+        <path class="fig" d="M462 150C476 143 504 148 524 155C531 159 530 168 522 168L470 168C460 166 456 155 462 150Z"/>
+        <path class="tube" d="M472 154L466 166L456 146"/><path class="core" d="M472 154L466 166L456 146"/>
+        <g class="bob">
+          <circle class="fig" cx="452" cy="134" r="12.5"/>
+          <path class="solid" d="M464 132C465 122 458 118 450 119C444 120 440 125 440 129C446 126 453 127 457 131C459 134 461 136 464 132Z"/>
+          <circle class="solid" cx="445" cy="135" r="1.3"/>
+        </g>
+      </g>
+    </svg>
+  </header>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#learn" data-tab="learn">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 4V44M4 24H44"/><circle cx="24" cy="24" r="8" fill="currentColor" stroke="none"/><circle cx="24" cy="8" r="3"/><circle cx="24" cy="40" r="3"/><circle cx="8" cy="24" r="3"/><circle cx="40" cy="24" r="3"/></svg>
+      <b>Learn</b><small><span class="caps">5 lessons</span><span class="han" lang="zh-Hans">学习</span></small>
+    </a>
+    <a href="#puzzles" data-tab="puzzles">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 10H44M6 24H44M6 38H44M6 10V44M20 10V44M34 10V44" opacity=".55"/><path d="M6 10V44M6 10H44" stroke-width="2.4"/><circle cx="20" cy="24" r="6.4" fill="currentColor" stroke="none"/><circle cx="34" cy="24" r="6" stroke-dasharray="3 2.6"/><path d="M32.3 22.2a2 2 0 1 1 2.6 2c-.7.3-.9.7-.9 1.4M34 27.6v.2" stroke-width="1.5"/></svg>
+      <b>Puzzles</b><small><span class="caps">6 puzzles</span><span class="han" lang="zh-Hans">练习</span></small>
+    </a>
+    <a href="#play" data-tab="play">
+      <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 24H44M16 6V42M32 6V42" opacity=".55"/><circle cx="16" cy="24" r="9.5" fill="currentColor" stroke="none"/><circle cx="32" cy="24" r="9" fill="var(--bgc)"/></svg>
+      <b>Play</b><small><span class="caps">1 real game</span><span class="han" lang="zh-Hans">对局</span></small>
+    </a>
+  </nav>
+
+<style>
+.view{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:36px;align-items:start;padding-top:30px}
+.view[hidden]{display:none}
+@media (max-width:760px){.view{grid-template-columns:minmax(0,1fr);gap:20px}}
+.count{margin:0 0 8px}
+.text h2{font-family:var(--serif);font-weight:500;font-size:clamp(28px,3.6vw,40px);line-height:1.06;margin:0;text-wrap:balance}
+.zh{margin:8px 0 16px;font-size:17px;display:flex;align-items:center;gap:14px}
+.zh::after{content:"";width:44px;height:1px;background:var(--ink)}
+.text p{margin:0 0 12px;max-width:46ch}
+.talk{display:grid;grid-template-columns:54px minmax(0,1fr);gap:12px;align-items:end;margin:18px 0}
+.say{position:relative;min-height:3.6em;margin:0;padding:12px 16px;border:1px solid var(--ink);border-radius:2px;font-weight:500;max-width:none}
+.say.good{background:var(--ink);color:var(--paper)}
+.say.bad{border-style:dashed}
+.coach svg{display:block;width:54px;height:auto;overflow:visible}
+.tail{transform-origin:50px 47px;animation:tail 3.2s ease-in-out infinite}
+@keyframes tail{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(14deg)}}
+.coach.good svg{animation:hop .5s ease-out 2}
+@keyframes hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-12px)}}
+.coach.good .tail{animation:tail .35s ease-in-out infinite}
+.coach.bad .cathead{transform-origin:24px 30px;animation:tilt .9s ease-in-out forwards}
+@keyframes tilt{0%{transform:rotate(0)}40%,100%{transform:rotate(-16deg)}}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:transparent;border:1px solid var(--ink);border-radius:2px;padding:10px 20px 9px;cursor:pointer;font-weight:600;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
+.btn:hover{background:var(--tint)}
+.btn.go{background:var(--ink);color:var(--paper)}
+.btn.go:hover{background:var(--ink);box-shadow:0 0 0 3px var(--wash)}
+.btn:disabled{opacity:.35;cursor:default;background:transparent}
+.pips{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.pips li{width:11px;height:11px;border-radius:50%;border:1.2px solid var(--ink)}
+.pips li.on{box-shadow:0 0 0 2.5px var(--paper),0 0 0 3.7px var(--ink)}
+.pips li.done{background:var(--ink)}
+.boardbox{max-width:670px;width:100%;justify-self:center}
+.boardbox.sm{max-width:560px}
+svg.board{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer;border-radius:5px;box-shadow:0 14px 26px rgba(90,58,14,.26),0 2px 4px rgba(90,58,14,.3)}
+svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
+.bd,.ln,.lib,.risk,.cur{vector-effect:non-scaling-stroke}
+.bd{fill:url(#gWood);stroke:#8F6626;stroke-width:1.5}
+.grain{fill:url(#gGrain);pointer-events:none}
+.ln{stroke:#2B2013;stroke-width:1;stroke-linecap:square} .ln.edge{stroke-width:2}
+.dot{fill:#2B2013} .co{fill:#5B4320;font:600 11px var(--sans);letter-spacing:.06em;text-anchor:middle;dominant-baseline:central}
+.sh{fill:rgba(60,36,6,.34)}
+.sb{fill:url(#gBlack)} .sw{fill:url(#gWhite);stroke:#9A9485;stroke-width:.5}
+.dead{opacity:.35} .ghost{opacity:.42;pointer-events:none}
+.last.onb{fill:#F6F1E4} .last.onw{fill:var(--ink)}
+.lib{fill:rgba(251,247,238,.9);stroke:var(--ink);stroke-width:2.2}
+.risk{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3.5}
+.tb{fill:#141414} .tw{fill:#FFFFFF;stroke:#4A4A4A;stroke-width:.8}
+.cur{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-dasharray:5 4}
+</style>
+  <main>
+    <section class="view" id="v-learn" aria-label="Lessons">
+      <div class="text">
+        <ol class="pips" id="lPips" aria-hidden="true"></ol>
+        <p class="count caps" id="lCount">Lesson 1 of 5</p>
+        <h2 id="lTitle">A stone and its liberties</h2>
+        <p class="zh han" id="lZh" lang="zh-Hans">棋子与气</p>
+        <div id="lBody"><p>Go is played on the points where the lines cross. Black goes first, then the players take turns placing one stone. Stones never move.</p><p>Tap any point to place a stone. The rings that appear are its liberties: the empty points right next to it.</p></div>
+        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="lSay" role="status">Place a stone anywhere on the board.</p></div>
+        <div class="row">
+          <button class="btn" id="lBack" type="button">Back</button>
+          <button class="btn go" id="lNext" type="button">Next lesson</button>
+        </div>
+      </div>
+      <div class="boardbox sm"><svg class="board" id="lBoard" tabindex="0" role="img" aria-label="Lesson board. Use arrow keys and Enter to place a stone."></svg></div>
+    </section>
+
+    <section class="view" id="v-puzzles" aria-label="Puzzles" hidden>
+      <div class="text">
+        <ol class="pips" id="pPips" aria-hidden="true"></ol>
+        <p class="count caps" id="pCount">Puzzle 1 of 6</p>
+        <h2 id="pTitle">On the edge</h2>
+        <p class="zh han" id="pZh" lang="zh-Hans">边上</p>
+        <div id="pBody"><p>Black to play. Capture the white stone in one move.</p></div>
+        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="pSay" role="status">You are Black. Tap the point you want to play.</p></div>
+        <div class="row">
+          <button class="btn" id="pBack" type="button">Back</button>
+          <button class="btn go" id="pNext" type="button">Next puzzle</button>
+        </div>
+      </div>
+      <div class="boardbox sm"><svg class="board" id="pBoard" tabindex="0" role="img" aria-label="Puzzle board. Use arrow keys and Enter to play."></svg></div>
+    </section>
+
+<style>
+.status{font-family:var(--serif);font-weight:500;font-size:25px;line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.sub{margin:0;min-height:1.55em}
+.tally{display:grid;grid-template-columns:1fr 1fr;margin:0 0 18px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.tally div{padding:10px 12px 10px 0}
+.tally div+div{border-left:1px solid var(--ink);padding-left:16px}
+.tally dt{display:flex;align-items:center;gap:9px}
+.tally dt i{width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#5C5C5E,#0A0A0B 70%)}
+.tally dt i.w{background:radial-gradient(circle at 36% 30%,#FFFFFF,#D6D1C4);box-shadow:0 0 0 .6px #8E897C}
+.tally dt .han{font-size:15px;letter-spacing:0;margin-left:auto}
+.tally dd{margin:3px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+.opts{display:grid;gap:10px;margin:18px 0;font-size:15px}
+.opts label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.opts select{background:var(--paper);border:1px solid var(--ink);border-radius:2px;padding:6px 10px}
+.opts input{accent-color:var(--ink);width:16px;height:16px}
+.rules{margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--ink);font-size:14px}
+.rules b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px}
+.rules p{margin:0 0 6px;max-width:none}.rules p:last-child{margin:0}
+</style>
+    <section class="view" id="v-play" aria-label="Play a game" hidden>
+      <div class="text">
+        <p class="count caps">9 x 9 board, komi 5.5</p>
+        <p class="zh han" lang="zh-Hans" style="margin-top:0">九路棋盘 贴五目半</p>
+        <div class="talk"><span class="coach" id="gCoach" aria-hidden="true"></span><div class="say"><p class="status" id="gStatus" role="status">Your move. You are Black.</p><p class="sub" id="gSub">Tap a point to place a stone.</p></div></div>
+        <dl class="tally">
+          <div><dt><i></i><span class="caps">Black</span><span class="han" lang="zh-Hans">黑</span></dt><dd id="gB">0 captured</dd></div>
+          <div><dt><i class="w"></i><span class="caps">White</span><span class="han" lang="zh-Hans">白</span></dt><dd id="gW">0 captured</dd></div>
+        </dl>
+        <div class="row">
+          <button class="btn go" id="gPass" type="button">Pass</button>
+          <button class="btn" id="gUndo" type="button">Undo</button>
+          <button class="btn" id="gNew" type="button">New game</button>
+        </div>
+        <div class="opts">
+          <label for="gLevel">Opponent
+            <select id="gLevel">
+              <option value="250">Computer, gentle</option>
+              <option value="900" selected>Computer, steady</option>
+              <option value="2200">Computer, stubborn</option>
+              <option value="0">A friend on this screen</option>
+            </select>
+          </label>
+          <label for="gRisk"><input type="checkbox" id="gRisk" checked> Ring any group that has one liberty left</label>
+        </div>
+        <div class="rules">
+          <p><b>Ending.</b> Pass when you have nothing useful left to play. Two passes in a row end the game.</p>
+          <p><b>Counting.</b> Each side scores its stones plus the empty points it surrounds. Stones that cannot avoid capture are counted for the other side.</p>
+          <p><b>Ko.</b> You cannot retake a single stone straight away if that would repeat the position. Play somewhere else first.</p>
+        </div>
+      </div>
+      <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg></div>
+    </section>
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+
+/* ---------- rules engine ---------- */
+function Go(N){this.N=N;this.S=N+2;var L=this.S*this.S;this.b=new Int8Array(L).fill(3);this.ko=-1;
+  this.d=[1,-1,this.S,-this.S];this.dd=[this.S+1,this.S-1,-this.S+1,-this.S-1];
+  this.mark=new Int32Array(L);this.stamp=0;this.stack=new Int16Array(L);this.grp=new Int16Array(L);this.gn=0;this.pts=[];
+  for(var y=0;y<N;y++)for(var x=0;x<N;x++){var p=(y+1)*this.S+x+1;this.b[p]=0;this.pts.push(p)}}
+Go.prototype.pt=function(x,y){return (y+1)*this.S+x+1};
+Go.prototype.xy=function(p){return {x:p%this.S-1,y:(p/this.S|0)-1}};
+Go.prototype.clone=function(){var g=new Go(this.N);g.b.set(this.b);g.ko=this.ko;return g};
+Go.prototype.libs=function(p){var b=this.b,c=b[p],st=++this.stamp,mk=this.mark,sk=this.stack,d=this.d,sp=0,n=0,l=0;
+  sk[sp++]=p;mk[p]=st;
+  while(sp){var q=sk[--sp];this.grp[n++]=q;for(var i=0;i<4;i++){var r=q+d[i];if(mk[r]===st)continue;var v=b[r];
+    if(v===0){mk[r]=st;l++}else if(v===c){mk[r]=st;sk[sp++]=r}}}
+  this.gn=n;return l};
+Go.prototype.play=function(p,c){var b=this.b;if(b[p]!==0||p===this.ko)return -1;
+  b[p]=c;var o=3-c,cap=0,capPt=-1,d=this.d,i,k;
+  for(i=0;i<4;i++){var q=p+d[i];if(b[q]===o&&this.libs(q)===0){for(k=0;k<this.gn;k++)b[this.grp[k]]=0;cap+=this.gn;capPt=this.grp[0]}}
+  if(cap===0){if(this.libs(p)===0){b[p]=0;return -1}this.ko=-1}
+  else if(cap===1){var l=this.libs(p);this.ko=(this.gn===1&&l===1)?capPt:-1}
+  else this.ko=-1;
+  return cap};
+Go.prototype.eye=function(p,c){var b=this.b,d=this.d,dd=this.dd,i,v;
+  for(i=0;i<4;i++){v=b[p+d[i]];if(v!==c&&v!==3)return false}
+  var o=3-c,bad=0,edge=false;for(i=0;i<4;i++){v=b[p+dd[i]];if(v===o)bad++;else if(v===3)edge=true}
+  return edge?bad===0:bad<=1};
+Go.prototype.area=function(){var b=this.b,d=this.d,pts=this.pts,s=0;
+  for(var i=0;i<pts.length;i++){var p=pts[i],v=b[p];if(v===1)s++;else if(v===2)s--;
+    else{var h1=false,h2=false;for(var k=0;k<4;k++){var w=b[p+d[k]];if(w===1)h1=true;else if(w===2)h2=true}
+      if(h1&&!h2)s++;else if(h2&&!h1)s--}}
+  return s};
+Go.prototype.info=function(p){var l=this.libs(p),st=this.stamp,stones=[],libs=[];
+  for(var i=0;i<this.gn;i++)stones.push(this.grp[i]);
+  for(var k=0;k<this.pts.length;k++){var q=this.pts[k];if(this.mark[q]===st&&this.b[q]===0)libs.push(q)}
+  return {stones:stones,libs:libs,n:l}};
+Go.prototype.territory=function(){var b=this.b,d=this.d,L=b.length,t=new Int8Array(L),seen=new Uint8Array(L),bl=0,wh=0;
+  for(var i=0;i<this.pts.length;i++){var p=this.pts[i];if(b[p]===1){bl++;continue}if(b[p]===2){wh++;continue}if(seen[p])continue;
+    var st=[p],reg=[],m=0;seen[p]=1;
+    while(st.length){var q=st.pop();reg.push(q);for(var k=0;k<4;k++){var r=q+d[k],v=b[r];if(v===1)m|=1;else if(v===2)m|=2;else if(v===0&&!seen[r]){seen[r]=1;st.push(r)}}}
+    if(m===1||m===2){reg.forEach(function(q){t[q]=m});if(m===1)bl+=reg.length;else wh+=reg.length}}
+  return {b:bl,w:wh,terr:t}};
+function fromRows(rows){var g=new Go(rows.length);rows.forEach(function(r,y){r.replace(/ /g,"").split("").forEach(function(ch,x){
+  if(ch==="X")g.b[g.pt(x,y)]=1;else if(ch==="O")g.b[g.pt(x,y)]=2})});return g}
+
+/* ---------- computer player: Monte Carlo tree search ---------- */
+function playout(g,c){var b=g.b,pts=g.pts,pass=0,moves=0,max=pts.length*3,cand=new Int16Array(pts.length);
+  while(pass<2&&moves<max){var m=0,i;for(i=0;i<pts.length;i++)if(b[pts[i]]===0)cand[m++]=pts[i];
+    var played=false;
+    while(m>0){var r=(Math.random()*m)|0,p=cand[r];cand[r]=cand[--m];if(g.eye(p,c))continue;if(g.play(p,c)>=0){played=true;break}}
+    if(played)pass=0;else{pass++;g.ko=-1}
+    c=3-c;moves++}
+  return g.area()}
+function Node(p,c){this.p=p;this.c=c;this.w=0;this.n=0;this.kids=null;this.untried=null}
+function prior(nd,g,p,c,cap){
+  if(cap>0){nd.n=6;nd.w=6;return}
+  var l=g.libs(p);if(l===1){nd.n=6;nd.w=0;return}
+  var o=3-c,i,q,lone=true;
+  for(i=0;i<4;i++){q=p+g.d[i];if(g.b[q]===o&&g.libs(q)===1){nd.n=4;nd.w=4;return}if(g.b[q]===1||g.b[q]===2)lone=false}
+  var xy=g.xy(p),N=g.N;if(lone&&(xy.x===0||xy.y===0||xy.x===N-1||xy.y===N-1)){nd.n=5;nd.w=1}}
+function search(root,color,komi,ms,done){
+  var top=new Node(-2,3-color),t0=performance.now();
+  function iterate(){var g=root.clone(),node=top,c=color,path=[top],i;
+    for(;;){
+      if(node.untried===null){node.untried=[];node.kids=[];for(i=0;i<g.pts.length;i++){var p=g.pts[i];if(g.b[p]===0&&!g.eye(p,c))node.untried.push(p)}}
+      var child=null;
+      while(node.untried.length){var k=(Math.random()*node.untried.length)|0,mv=node.untried[k];
+        node.untried[k]=node.untried[node.untried.length-1];node.untried.pop();
+        var cap=g.play(mv,c);if(cap<0)continue;child=new Node(mv,c);prior(child,g,mv,c,cap);node.kids.push(child);break}
+      if(!child&&node.kids.length===0){child=new Node(-1,c);node.kids.push(child);g.ko=-1}
+      if(child){path.push(child);c=3-c;break}
+      var best=null,bv=-1,ln=Math.log(node.n+1);
+      for(i=0;i<node.kids.length;i++){var kd=node.kids[i],v=kd.w/kd.n+.9*Math.sqrt(ln/kd.n);if(v>bv){bv=v;best=kd}}
+      node=best;if(node.p>=0)g.play(node.p,node.c);else g.ko=-1;path.push(node);c=3-c;
+      if(path.length>70)break}
+    var win=playout(g,c)>komi?1:2;
+    for(i=0;i<path.length;i++){path[i].n++;if(path[i].c===win)path[i].w++}}
+  function slice(){var t=performance.now();while(performance.now()-t<12)iterate();
+    if(performance.now()-t0<ms){setTimeout(slice,0);return}
+    var best=null;(top.kids||[]).forEach(function(k){if(!best||k.n>best.n)best=k});
+    done(best?{p:best.p,rate:best.n?best.w/best.n:0,n:top.n}:{p:-1,rate:0,n:0})}
+  slice()}
+// who owns each point at the end: majority over many random finishes
+function ownership(go,toPlay,runs){var L=go.b.length,own=new Float32Array(L),i,k;
+  for(i=0;i<runs;i++){var g=go.clone();playout(g,toPlay);
+    for(k=0;k<g.pts.length;k++){var p=g.pts[k],v=g.b[p];
+      if(v===0){var h1=false,h2=false;for(var d=0;d<4;d++){var w=g.b[p+g.d[d]];if(w===1)h1=true;else if(w===2)h2=true}v=h1&&!h2?1:h2&&!h1?2:0}
+      if(v===1)own[p]++;else if(v===2)own[p]--}}
+  var t=new Int8Array(L),bl=0,wh=0;
+  for(k=0;k<go.pts.length;k++){var q=go.pts[k],r=own[q]/runs;if(r>.2){t[q]=1;bl++}else if(r<-.2){t[q]=2;wh++}}
+  return {b:bl,w:wh,terr:t}}
+
+/* ---------- board drawing ---------- */
+var COLS="ABCDEFGHJKLMNOPQRST";
+function draw(svg,o){var go=o.go,N=go.N,c=40,pad=o.coords?45:26,size=(N-1)*c+pad*2,h="",i,X=function(x){return pad+x*c};
+  svg.setAttribute("viewBox","0 0 "+size+" "+size);svg._g={N:N,c:c,pad:pad,size:size};
+  h+='<rect class="bd" x="1" y="1" width="'+(size-2)+'" height="'+(size-2)+'" rx="3"/><rect class="grain" x="1" y="1" width="'+(size-2)+'" height="'+(size-2)+'" rx="3"/>';
+  for(i=0;i<N;i++){var e=(i===0||i===N-1)?" edge":"";
+    h+='<line class="ln'+e+'" x1="'+X(0)+'" y1="'+X(i)+'" x2="'+X(N-1)+'" y2="'+X(i)+'"/><line class="ln'+e+'" x1="'+X(i)+'" y1="'+X(0)+'" x2="'+X(i)+'" y2="'+X(N-1)+'"/>'}
+  var stars=N===9?[[2,2],[6,2],[4,4],[2,6],[6,6]]:N===7?[[3,3]]:[];
+  stars.forEach(function(s){h+='<circle class="dot" cx="'+X(s[0])+'" cy="'+X(s[1])+'" r="3.4"/>'});
+  if(o.coords)for(i=0;i<N;i++){h+='<text class="co" x="'+X(i)+'" y="12">'+COLS[i]+'</text><text class="co" x="12" y="'+X(i)+'">'+(N-i)+'</text>'}
+  go.pts.forEach(function(p){var q=go.xy(p),v=go.b[p],cx=X(q.x),cy=X(q.y),t=o.terr?o.terr[p]:0;
+    if(v){var dead=t&&t!==v;if(!dead)h+='<circle class="sh" cx="'+(cx+1)+'" cy="'+(cy+2.2)+'" r="18.4"/>';h+='<circle class="'+(v===1?"sb":"sw")+(dead?" dead":"")+'" cx="'+cx+'" cy="'+cy+'" r="18.4"/>'}
+    if(t&&(!v||t!==v))h+='<rect class="'+(t===1?"tb":"tw")+'" x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12" rx="2"/>'});
+  (o.risk||[]).forEach(function(p){var q=go.xy(p);h+='<circle class="risk" cx="'+X(q.x)+'" cy="'+X(q.y)+'" r="21.5"/>'});
+  (o.libs||[]).forEach(function(p){var q=go.xy(p);h+='<circle class="lib" cx="'+X(q.x)+'" cy="'+X(q.y)+'" r="6"/>'});
+  if(o.last>=0&&go.b[o.last]){var lq=go.xy(o.last);h+='<circle class="last '+(go.b[o.last]===1?"onb":"onw")+'" cx="'+X(lq.x)+'" cy="'+X(lq.y)+'" r="5"/>'}
+  if(o.ghost&&go.b[go.pt(o.ghost.x,o.ghost.y)]===0)h+='<circle class="ghost '+(o.ghost.c===1?"sb":"sw")+'" cx="'+X(o.ghost.x)+'" cy="'+X(o.ghost.y)+'" r="18.4"/>';
+  if(o.cursor)h+='<rect class="cur" x="'+(X(o.cursor.x)-19)+'" y="'+(X(o.cursor.y)-19)+'" width="38" height="38" rx="5"/>';
+  svg.innerHTML=h}
+function Board(svg,getState,onPlay){var cursor=null,ghost=null;
+  function render(){var o=getState();o.cursor=cursor;o.ghost=ghost&&o.hover?{x:ghost.x,y:ghost.y,c:o.hover}:null;draw(svg,o)}
+  function at(e){var g=svg._g,r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*g.size,sy=(e.clientY-r.top)/r.height*g.size;
+    var x=Math.round((sx-g.pad)/g.c),y=Math.round((sy-g.pad)/g.c);return x>=0&&y>=0&&x<g.N&&y<g.N?{x:x,y:y}:null}
+  svg.addEventListener("click",function(e){var q=at(e);cursor=null;if(q)onPlay(q.x,q.y)});
+  svg.addEventListener("pointermove",function(e){if(e.pointerType!=="mouse")return;var q=at(e);
+    if((q&&ghost&&q.x===ghost.x&&q.y===ghost.y)||(!q&&!ghost))return;ghost=q;render()});
+  svg.addEventListener("pointerleave",function(){if(ghost){ghost=null;render()}});
+  svg.addEventListener("keydown",function(e){var N=svg._g.N,k=e.key;
+    if(!cursor){if(/^Arrow|^Enter$|^ $/.test(k)){cursor={x:N>>1,y:N>>1};render();e.preventDefault()}return}
+    if(k==="ArrowLeft")cursor.x=Math.max(0,cursor.x-1);else if(k==="ArrowRight")cursor.x=Math.min(N-1,cursor.x+1);
+    else if(k==="ArrowUp")cursor.y=Math.max(0,cursor.y-1);else if(k==="ArrowDown")cursor.y=Math.min(N-1,cursor.y+1);
+    else if(k==="Enter"||k===" "){onPlay(cursor.x,cursor.y);e.preventDefault();return}else return;
+    e.preventDefault();render()});
+  svg.addEventListener("blur",function(){if(cursor){cursor=null;render()}});
+  return {render:render}}
+var CAT='<svg viewBox="0 0 64 60"><g class="tail"><path class="fig" fill="none" d="M50 47C61 46 62 32 55 27" style="stroke-width:2.4"/></g><path class="fig" d="M13 56C9 40 19 30 32 30C45 30 54 40 50 56Z"/><path class="fig" fill="none" d="M24 56V47M34 56V47"/><g class="cathead"><path class="fig" d="M13 16L12 4L22 9M28 8L37 3L37 15"/><circle class="fig" cx="25" cy="20" r="13"/><circle class="solid" cx="20.5" cy="19" r="1.7"/><circle class="solid" cx="29.5" cy="19" r="1.7"/><path class="fig" fill="none" d="M23 24.5q2 2 4 0"/></g></svg>';
+Array.prototype.forEach.call(document.querySelectorAll(".coach"),function(c){c.innerHTML=CAT});
+function mood(el,kind){if(!el)return;el.className="coach";void el.offsetWidth;if(kind)el.className="coach "+kind}
+function say(el,text,kind){el.textContent=text;el.className="say"+(kind?" "+kind:"");mood(el.parentNode.querySelector(".coach"),kind)}
+function pips(el,n,cur,done){el.textContent="";for(var i=0;i<n;i++){var li=document.createElement("li");li.className=(done[i]?"done":"")+(i===cur?" on":"");el.appendChild(li)}}
+
+/* ---------- lessons ---------- */
+var LESSONS=[
+ {t:"A stone and its liberties",kind:"place",size:5,
+  body:["Go is played on the points where the lines cross. Black goes first, then the players take turns placing one stone. Stones never move.","Tap any point to place a stone. The rings that appear are its liberties: the empty points right next to it."],
+  start:"Place a stone anywhere on the board."},
+ {t:"Take the last liberty",kind:"capture",need:1,show:true,
+  rows:[".....","..X..",".XO..","..X..","....."],
+  body:["A stone with no liberties is captured and comes off the board.","Black stones already sit on three sides of this white stone. The ring marks its last liberty."],
+  start:"Play on the ring to capture the white stone.",win:"Captured. The white stone had no liberties left, so it comes off the board."},
+ {t:"Stones that touch share one fate",kind:"capture",need:3,show:true,
+  rows:[".XX..","XOOX.",".XOX.",".....","....."],
+  body:["Stones of one colour that touch along the lines form a group. A group shares its liberties, and it is captured all at once.","These three white stones have a single liberty between them."],
+  start:"Take the group's last liberty.",win:"All three come off together. Big groups die the same way small ones do."},
+ {t:"The move you cannot make",kind:"capture",need:2,
+  rows:[".O...","O....","....X","...XO","..XO."],
+  body:["You may not place a stone where it would have no liberties. There is one exception: if the move captures something, it makes its own room.","Both empty corners here look closed off. One is forbidden and one is a capture. Try each."],
+  start:"Try the top left corner, then the bottom right.",win:"Allowed, because it captures two stones and so ends up with liberties.",
+  illegal:"Not allowed. A stone there would have no liberties and would capture nothing."},
+ {t:"Whoever surrounds more wins",kind:"count",
+  rows:["...XO..","...XO..","..XXO..","..XOO..","..XO...","..XO...","..XO..."],
+  body:["The game ends when both players pass. Each side then counts its stones plus the empty points it surrounds, shown here with small squares.","White also receives 5.5 extra points, called komi, for moving second. That is the whole game."]}
+];
+var LESSON_ZH=["棋子与气","提子","同生共死","禁着点","围地多者胜"],PUZZLE_ZH=["边上","角上","一次吃两子","吃哪一块","先下手为强","一网打尽"];
+var lesson={i:0,go:null,libs:[],done:[],terr:null,last:-1};
+var lBoard=Board($("lBoard"),function(){return {go:lesson.go,libs:lesson.libs,terr:lesson.terr,last:lesson.last,hover:LESSONS[lesson.i].kind==="count"?0:1}},lessonPlay);
+function whiteLibs(g){var out=[],seen={};g.pts.forEach(function(p){if(g.b[p]===2&&!seen[p]){var f=g.info(p);f.stones.forEach(function(s){seen[s]=1});if(f.n===1)out=out.concat(f.libs)}});return out}
+function loadLesson(i){var L=LESSONS[i];lesson.i=i;lesson.terr=null;lesson.last=-1;lesson.libs=[];
+  lesson.go=L.rows?fromRows(L.rows):new Go(L.size);
+  if(L.show)lesson.libs=whiteLibs(lesson.go);
+  $("lCount").textContent="Lesson "+(i+1)+" of "+LESSONS.length;$("lTitle").textContent=L.t;$("lZh").textContent=LESSON_ZH[i];
+  var body=$("lBody");body.textContent="";L.body.forEach(function(t){var p=document.createElement("p");p.textContent=t;body.appendChild(p)});
+  if(L.kind==="count"){var s=lesson.go.territory();lesson.terr=s.terr;lesson.done[i]=true;
+    say($("lSay"),"Black has "+s.b+" and White has "+s.w+". With komi, White wins this one by "+(s.w+5.5-s.b)+".","good")}
+  else say($("lSay"),L.start);
+  $("lBack").disabled=i===0;$("lNext").textContent=i===LESSONS.length-1?"Try the puzzles":"Next lesson";
+  pips($("lPips"),LESSONS.length,i,lesson.done);lBoard.render()}
+function lessonPlay(x,y){var L=LESSONS[lesson.i],g=lesson.go,p=g.pt(x,y),el=$("lSay");
+  if(L.kind==="count")return;
+  if(L.kind==="place"){g=lesson.go=new Go(L.size);g.b[p]=1;var f=g.info(p);lesson.libs=f.libs;lesson.last=-1;lesson.done[lesson.i]=true;
+    say(el,f.n===2?"A corner stone has only 2 liberties. Corners are easy to attack.":f.n===3?"A stone on the edge has 3 liberties.":"A stone in the open has 4 liberties. Try an edge or a corner.","good");
+    pips($("lPips"),LESSONS.length,lesson.i,lesson.done);lBoard.render();return}
+  if(lesson.done[lesson.i]&&lesson.last>=0)return;
+  if(g.b[p]!==0)return;
+  var t=g.clone(),cap=t.play(p,1);
+  if(cap<0){say(el,L.illegal||"You cannot play there. The stone would have no liberties.","bad");return}
+  if(cap<L.need){say(el,"That is a legal move, but it captures nothing. Look for White's last liberty.","bad");return}
+  lesson.go=t;lesson.libs=[];lesson.last=p;lesson.done[lesson.i]=true;say(el,L.win,"good");
+  pips($("lPips"),LESSONS.length,lesson.i,lesson.done);lBoard.render()}
+$("lBack").addEventListener("click",function(){if(lesson.i>0)loadLesson(lesson.i-1)});
+$("lNext").addEventListener("click",function(){if(lesson.i<LESSONS.length-1)loadLesson(lesson.i+1);else location.hash="puzzles"});
+
+/* ---------- puzzles ---------- */
+var PUZZLES=[
+ {t:"On the edge",need:1,rows:[".....",".....",".....",".....",".XOX."],say:"Capture the white stone in one move."},
+ {t:"In the corner",need:1,rows:["OX...",".....","..X..",".....","....."],say:"A corner stone starts with two liberties. One is already gone."},
+ {t:"Two at once",need:2,rows:[".....",".XX..","XOO..",".XX..","....."],say:"Capture both white stones with a single move."},
+ {t:"Pick the right group",need:2,rows:[".XOX.",".XO..","..X..","XO...",".X..."],say:"Only one white group can be captured this turn. Find it."},
+ {t:"Capture to survive",need:1,rows:[".....","..X..","OXOX.",".O...","....."],say:"Your stone on the left is one move from capture. So is a white stone. Strike first."},
+ {t:"A bigger catch",need:4,rows:[".......","..XX...",".XOOX..",".XOO...","..XX...",".......","......."],say:"Four stones, one liberty. Find it."}
+];
+var puz={i:0,go:null,last:-1,done:[]};
+var pBoard=Board($("pBoard"),function(){return {go:puz.go,last:puz.last,hover:1}},puzzlePlay);
+function loadPuzzle(i){var P=PUZZLES[i];puz.i=i;puz.go=fromRows(P.rows);puz.last=-1;
+  $("pCount").textContent="Puzzle "+(i+1)+" of "+PUZZLES.length;$("pTitle").textContent=P.t;$("pZh").textContent=PUZZLE_ZH[i];
+  var body=$("pBody");body.textContent="";var p=document.createElement("p");p.textContent="Black to play. "+P.say;body.appendChild(p);
+  say($("pSay"),puz.done[i]?"Solved. Tap a point to try it again.":"You are Black. Tap the point you want to play.",puz.done[i]?"good":"");
+  $("pBack").disabled=i===0;$("pNext").textContent=i===PUZZLES.length-1?"Play a game":"Next puzzle";
+  pips($("pPips"),PUZZLES.length,i,puz.done);pBoard.render()}
+function puzzlePlay(x,y){var P=PUZZLES[puz.i],el=$("pSay");
+  if(puz.last>=0){loadPuzzle(puz.i);return}
+  var g=puz.go,p=g.pt(x,y);if(g.b[p]!==0)return;
+  var t=g.clone(),cap=t.play(p,1);
+  if(cap<0){say(el,"You cannot play there. The stone would have no liberties.","bad");return}
+  if(cap<P.need){say(el,cap?"That captures something, but not what the puzzle asks for. Try again.":"Nothing is captured. Count the liberties of each white group and try again.","bad");return}
+  puz.go=t;puz.last=p;puz.done[puz.i]=true;
+  var all=PUZZLES.every(function(_,k){return puz.done[k]});
+  say(el,all?"Solved, and that is all six. You are ready for a real game.":"Solved. "+cap+(cap===1?" stone":" stones")+" captured.","good");
+  pips($("pPips"),PUZZLES.length,puz.i,puz.done);pBoard.render()}
+$("pBack").addEventListener("click",function(){if(puz.i>0)loadPuzzle(puz.i-1)});
+$("pNext").addEventListener("click",function(){if(puz.i<PUZZLES.length-1)loadPuzzle(puz.i+1);else location.hash="play"});
+
+/* ---------- the game ---------- */
+var KOMI=5.5, game=null;
+var gBoard=Board($("gBoard"),function(){var risk=[];
+  if($("gRisk").checked&&!game.over){var seen={};game.go.pts.forEach(function(p){if(game.go.b[p]&&!seen[p]){var f=game.go.info(p);f.stones.forEach(function(s){seen[s]=1});if(f.n===1)risk=risk.concat(f.stones)}})}
+  return {go:game.go,last:game.last,coords:true,risk:risk,terr:game.terr,hover:game.over||game.thinking||(vsAI()&&game.turn!==1)?0:game.turn}},gamePlay);
+function vsAI(){return +$("gLevel").value>0}
+function newGame(){game={go:new Go(9),turn:1,last:-1,passes:0,caps:[0,0,0],hist:[],over:false,thinking:false,terr:null,id:(game?game.id:0)+1};
+  status("Your move. You are Black.",vsAI()?"Tap a point to place a stone.":"Two players, one screen. Black starts.","");refresh()}
+function status(a,b,k){$("gStatus").textContent=a;$("gSub").textContent=b||"";if(k!==undefined)mood($("gCoach"),k)}
+function refresh(){$("gB").textContent=game.caps[1]+" captured";$("gW").textContent=game.caps[2]+" captured";
+  $("gPass").disabled=game.over||game.thinking;$("gUndo").disabled=game.thinking||!game.hist.length;gBoard.render()}
+function snap(){game.hist.push({b:game.go.b.slice(),ko:game.go.ko,turn:game.turn,last:game.last,passes:game.passes,caps:game.caps.slice()})}
+function name(c){return c===1?"Black":"White"}
+function prompt(){if(game.over)return;
+  if(vsAI())status("Your move. You are Black.",game.last>=0?"White played "+label(game.last)+".":game.passes?"White passed.":"");
+  else status(name(game.turn)+" to play.",game.passes?name(3-game.turn)+" passed.":"")}
+function label(p){var q=game.go.xy(p);return COLS[q.x]+(9-q.y)}
+function gamePlay(x,y){if(game.over||game.thinking||(vsAI()&&game.turn!==1))return;
+  var g=game.go,p=g.pt(x,y);if(g.b[p]!==0)return;
+  if(p===g.ko){status(name(game.turn)+" to play.","Ko. You cannot retake that stone straight away. Play somewhere else first.","bad");return}
+  snap();var cap=g.play(p,game.turn);
+  if(cap<0){game.hist.pop();status(name(game.turn)+" to play.","You cannot play there. The stone would have no liberties.","bad");return}
+  mood($("gCoach"),cap>0&&(!vsAI()||game.turn===1)?"good":"");game.caps[game.turn]+=cap;game.last=p;game.passes=0;game.turn=3-game.turn;afterMove()}
+function afterMove(){if(game.passes>=2){finish();return}
+  if(vsAI()&&game.turn===2)computer();else{prompt();refresh()}}
+function pass(){if(game.over||game.thinking)return;snap();game.passes++;game.last=-1;game.go.ko=-1;game.turn=3-game.turn;afterMove()}
+function computer(){game.thinking=true;status("White is thinking.","");refresh();var id=game.id,ms=+$("gLevel").value;
+  setTimeout(function(){
+    if(game.passes===1){var est=ownership(game.go,2,120);if(est.w+KOMI>est.b){aiPass(id);return}}
+    search(game.go,2,KOMI,ms,function(r){if(game.id!==id||game.over)return;
+      if(r.p<0||(game.passes===1&&r.rate<.2)){aiPass(id);return}
+      var cap=game.go.play(r.p,2);if(cap<0){aiPass(id);return}
+      if(cap>0)mood($("gCoach"),"bad");game.caps[2]+=cap;game.last=r.p;game.passes=0;game.turn=1;game.thinking=false;prompt();refresh()})},30)}
+function aiPass(id){if(game.id!==id)return;game.passes++;game.last=-1;game.go.ko=-1;game.turn=1;game.thinking=false;
+  if(game.passes>=2)finish();else{prompt();refresh()}}
+function finish(){game.over=true;game.thinking=false;var s=ownership(game.go,game.turn,300);game.terr=s.terr;
+  var w=s.w+KOMI,diff=Math.abs(s.b-w),bw=s.b>w;
+  status((vsAI()?(bw?"You win":"White wins"):(bw?"Black wins":"White wins"))+" by "+diff+".","Black "+s.b+". White "+s.w+" plus "+KOMI+" komi makes "+w+". Faded stones were counted as captured.",vsAI()&&!bw?"bad":"good");refresh()}
+function undo(){if(game.thinking||!game.hist.length)return;var h;
+  do{h=game.hist.pop()}while(vsAI()&&h.turn!==1&&game.hist.length);
+  game.go.b.set(h.b);game.go.ko=h.ko;game.turn=h.turn;game.last=h.last;game.passes=h.passes;game.caps=h.caps;game.over=false;game.terr=null;prompt();refresh()}
+$("gPass").addEventListener("click",pass);$("gUndo").addEventListener("click",undo);$("gNew").addEventListener("click",newGame);
+$("gLevel").addEventListener("change",newGame);$("gRisk").addEventListener("change",function(){gBoard.render()});
+
+/* ---------- sections ---------- */
+function route(){var h=(location.hash||"#learn").slice(1);if(["learn","puzzles","play"].indexOf(h)<0)h="learn";
+  ["learn","puzzles","play"].forEach(function(v){$("v-"+v).hidden=v!==h});
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs a"),function(a){if(a.dataset.tab===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+window.addEventListener("hashchange",route);
+window.__go={Go:Go,fromRows:fromRows,LESSONS:LESSONS,PUZZLES:PUZZLES,search:search,ownership:ownership,playout:playout,get game(){return game},pass:pass,gamePlay:gamePlay};
+loadLesson(0);loadPuzzle(0);newGame();route();
+})();
+</script>
+</body>
+</html>
