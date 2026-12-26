@@ -80,3 +80,4 @@ node tools/split.js             # 从 original.html 拆出 src/（只跑一次�
 - [ ] Task 7（Claude）：强化电脑对手（RAVE、应劫、提子意识），写 tools/match.js，对局胜率 ≥65/100 才接受
 - [ ] Task 8：写 src/js/65-review.js 和 68-review-ui.js（胜率图、三大失误、计算机提示、SGF 导出；tests/review.test.js）
 - [ ] Task 9（Claude）：合并真题集和新引擎，浏览器全流程验证，发布到同一链接，推送 commits
+- [x] Task 1：写 tools/split.js 和 tools/build.js，把 original.html 拆成 src/ 再逐字节拼回（tests/build.test.js 目前失败）
