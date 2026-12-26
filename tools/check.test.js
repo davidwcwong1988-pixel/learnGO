@@ -26,6 +26,25 @@ test("a banned word inside a comment or a string is not an error", () => {
   assert.deepEqual(errs, []);
 });
 
+test("a banned use inherited byte-for-byte from original.html is a note, a new one is an error", () => {
+  // split.js migrates the page byte for byte, so legacy uses cannot be edited in src/
+  // without breaking tests/build.test.js. The check must accept them but still refuse new ones.
+  const legacyLine = "svg.innerHTML=h}"; // original.html:419, migrated verbatim into 30-board.js
+  const notes = [];
+  assert.deepEqual(lintSources([{ name: "30-board.js", code: legacyLine }], notes), []);
+  assert.ok(notes.some(n => n.includes("innerHTML")), JSON.stringify(notes));
+  const errs = lint([{ name: "30-board.js", code: "svg.innerHTML=h+extra" }]);
+  assert.ok(has(errs, "innerHTML"), JSON.stringify(errs));
+});
+
+test("names declared at any depth are not stale references", () => {
+  // original.html keeps everything inside one IIFE, so real declarations like search's
+  // `done` callback and its nested functions are indented; the stale-ref scan must not
+  // flag calls to them, but must still flag a name declared nowhere (gamePlay above).
+  assert.deepEqual(lint([{ name: "20-bot.js",
+    code: "function search(root,color,komi,ms,done){\n  function iterate(){done(1)}\n  iterate();\n}" }]), []);
+});
+
 test("a pure file that touches the page is refused", () => {
   // PLAN.md section 3: files 10, 20, 45, 55, 65 must not touch document or window.
   const errs = lint([{ name: "55-setup.js", code: "function saveGame(s){localStorage.setItem(\"k\",s);document.title=\"x\"}" }]);
