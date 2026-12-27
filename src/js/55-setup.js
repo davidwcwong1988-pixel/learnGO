@@ -80,6 +80,13 @@ function shouldResign(rates, moveCount, size) {
   return rates[n - 1] < 0.04 && rates[n - 2] < 0.04 && rates[n - 3] < 0.04;
 }
 
+/* Area score without komi, as [_, black, white]. terr says who owns a point; a neutral stone counts for its own side. */
+function countArea(go, terr) {
+  var n = [0, 0, 0];
+  go.pts.forEach(function (p) { n[terr[p] || go.b[p]]++; });
+  return n;
+}
+
 /* Small points on a phone need a second tap. */
 function needsConfirm(size, boardPx) {
   return boardPx / (size + 1) < 30;

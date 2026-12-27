@@ -7,16 +7,15 @@ var RW=300,RH=120; /* the chart's viewBox */
 
 /* Every position of the finished game, replayed on copies: {go, turn, last, seen}. */
 function rStates(gm){
-  var st=newGameState(gm.s.settings),out=[{go:st.go.clone(),turn:st.turn,last:-1,seen:new Set(st.seen)}],i,s;
-  for(i=0;i<gm.s.moves.length;i++){
-    s=gm.s.moves[i].s;playMove(st,s);
-    out.push({go:st.go.clone(),turn:st.turn,last:s===""?-1:sgfToPoint(st.go,s),seen:new Set(st.seen)});
-  }
+  var st=newGameState(gm.s.settings),out=[];
+  function keep(){out.push({go:st.go.clone(),turn:st.turn,last:lastPoint(st),seen:new Set(st.seen)})}
+  keep();gm.s.moves.forEach(function(m){playMove(st,m.s);keep()});
   return out;
 }
 
-function rSgfLabel(s){var go=review.states[0].go;return COLS[s.charCodeAt(0)-97]+(go.N-(s.charCodeAt(1)-97))}
-function rLabel(p){return rSgfLabel(pointToSgf(review.states[0].go,p))}
+function rLabel(p){return label(review.states[0].go,p)}
+/* The computer's choice for move j when it differs from the move played, or -1. */
+function rPreferred(j){var p=j>0&&review.states[j].last>=0?review.prefs[j-1]:-1;return p>=0&&p!==review.states[j].last?p:-1}
 
 function onGameOver(gm){
   rStop();
@@ -75,26 +74,17 @@ function rChart(){
    differs from the move played. The marks live on `review` so gameState() can pass
    them on to every redraw, including the hover redraws. */
 function rDraw(){
-  var rv=review;if(!rv)return;
-  var j=rv.view,marks=[];
-  if(j>0&&rv.prefs[j-1]>=0&&rv.moves[j-1].s!==""){
-    var played=sgfToPoint(rv.states[j-1].go,rv.moves[j-1].s);
-    if(rv.prefs[j-1]!==played)marks.push({p:rv.prefs[j-1],text:""});
-  }
-  rv.marks=marks;
-  game.view=j;
+  var p=rPreferred(review.view);
+  review.marks=p<0?[]:[{p:p,text:""}];
   gBoard.render();
 }
 
 function rText(){
   var rv=review,j=rv.view,el=$("rText");
   if(j===0){el.textContent="The game starts here.";return}
-  var m=rv.moves[j-1],t;
-  if(m.s==="")t="Move "+j+": "+name(m.c)+" passes.";
-  else t="Move "+j+": "+name(m.c)+" "+rLabel(sgfToPoint(rv.states[j-1].go,m.s))+".";
-  if(m.s!==""&&rv.prefs[j-1]>=0&&rv.prefs[j-1]!==sgfToPoint(rv.states[j-1].go,m.s))
-    t+=" The computer preferred "+rLabel(rv.prefs[j-1])+".";
-  el.textContent=t;
+  var at=rv.states[j].last,p=rPreferred(j);
+  el.textContent="Move "+j+": "+name(rv.moves[j-1].c)+(at<0?" passes.":" "+rLabel(at)+".")
+    +(p<0?"":" The computer preferred "+rLabel(p)+".");
 }
 
 function rButtons(){
@@ -118,7 +108,7 @@ function rSwingsList(){
   }
   list.forEach(function(sw){
     var b=document.createElement("button");b.type="button";b.className="btn";
-    b.textContent="Move "+sw.move+", "+rSgfLabel(sw.s)+": "+Math.round(sw.loss*100)+" points of winning chance lost.";
+    b.textContent="Move "+sw.move+", "+rLabel(rv.states[sw.move].last)+": "+Math.round(sw.loss*100)+" points of winning chance lost.";
     b.addEventListener("click",function(){rGo(sw.move)});
     box.appendChild(b);
   });
@@ -130,7 +120,6 @@ function rStop(){
   if(review){if(review.search)review.search.cancel();review=null}
   $("rPanel").hidden=true;
   $("rRecord").hidden=true;
-  if(game)game.view=null;
 }
 
 /* The computer's top moves on the board while the hint box is checked.
@@ -138,9 +127,8 @@ function rStop(){
 function hintSync(){
   if(hintSearch){hintSearch.cancel();hintSearch=null}
   goMarks=[];
-  var st=game.s;
-  if(!$("gHint").checked||st.over||game.thinking||(vsAI()&&st.turn!==humanColor())){gBoard.render();return}
-  var id=game.id;
+  if(!$("gHint").checked||!playersTurn())return;
+  var id=game.id,st=game.s;
   hintSearch=search(st.go,st.turn,st.komi,1500,function(r){
     hintSearch=null;
     if(game.id!==id||game.s.over||!$("gHint").checked)return;
@@ -173,6 +161,4 @@ $("rCopy").addEventListener("click",function(){
   if(pr&&pr.then)pr.then(function(){rec.hidden=true},function(){show()});
   else show();
 });
-["gNew","gUndo"].forEach(function(id){$(id).addEventListener("click",rStop)});
-["gSize","gLevel","gColor","gKomi","gHandi"].forEach(function(id){$(id).addEventListener("change",rStop)});
-$("gHint").addEventListener("change",hintSync);
+$("gHint").addEventListener("change",refresh);
