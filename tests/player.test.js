@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict");
 const {Go,startProblem,stepProblem,mainLine,sgfToPoint}=require("./load")(["10-rules.js","45-player.js"],["Go","startProblem","stepProblem","mainLine","sgfToPoint"]);
-const SNAP={id:"snapback",kind:"capture",t:"Give one, take five",zh:"倒扑",
+const SNAP={id:"snapback",kind:"capture",t:"Give one, take five",zh:"倒撲",
   rows:[".O.OX..","OOOOX..","OXXXX..",".OOX...",".OOX...","XXXX...","......."],
   tree:{ad:{r:"ok",w:"ae",next:{ad:{r:"ok",end:"captured"},"*":{r:"no",w:"ad",end:"escapes"}}},ae:{r:"no",w:"ad",end:"escapes"},"*":{r:"no",w:"ad",end:"escapes"}}};
 const at=(st,s)=>st.go.b[sgfToPoint(st.go,s)];

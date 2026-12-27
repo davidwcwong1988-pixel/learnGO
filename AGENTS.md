@@ -52,7 +52,7 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 - `src/js` 所有文件拼成一个函数：顶层名字必须全局唯一；禁用 `import/require/alert/confirm/prompt/innerHTML/fetch/window.open`（`tools/check.js` 会拦）
 - `10`、`20`、`45`、`55`、`65` 开头的文件是纯函数：不得碰 `document` / `window`
 - 保持原有外观：沿用现有 CSS 变量和类名，不加新颜色；`<title>` 和 `<h1>` 一字不改
-- 界面文案用平实句子，不用感叹号；中文说明用简体并标 `lang="zh-Hans"`
+- 界面文案用平实句子，不用感叹号；页面上的中文用繁體并标 `lang="zh-Hant"`（`tests/chinese.test.js` 会查；征子不可转成「徵子」）
 - 每次 `localStorage` 读写都包 `try/catch`，数据损坏就当没存过，页面必须能无存储运行
 - 用户/存档文本一律 `textContent`，绝不用 `innerHTML`
 - 360–1200px 各宽度无横向滚动；按钮至少 44px 高；正文文字对比度 ≥4.5:1（`tests/browser/quality.test.js` 会查，目前 learn 页 `lBack/lUndo/lShow/lNext` 只有 39px 且质量测试 6 项失败，Task 8/9 收尾时必须修）

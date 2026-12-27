@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Learn and play Go, advanced edition. Eight interactive lessons cover ladders, nets, snapback, eye shape, capturing races, ko and endgame. Twelve multi-move problems follow, where White answers every move. Then play 9x9 or 13x13 against the computer and review the game. Looks like a fine print in red ink on ivory with a wooden board. Also called weiqi or baduk, tsumego trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: a fine print in one red ink (type, rules, figures) around a traditional wooden board with black and white stones. */
 :root{
   --paper:#FBF7EE; --ink:#B3261E; --tint:#F5E6DE; --wash:#EBCFC5;
   --serif:"Bodoni Moda","Didot","Bodoni MT","Times New Roman",serif;
   --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
-  --han:"Noto Serif SC","Songti SC","STSong","SimSun","Noto Sans CJK SC",serif;
+  --han:"Noto Serif TC","Songti TC","PMingLiU","MingLiU","Noto Serif CJK TC",serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -88,7 +88,7 @@ button,select{font:inherit;color:inherit}
     <div>
       <p class="kicker caps">An advanced course in reading, life and death, and the endgame</p>
       <h1 aria-label="Learn and play Go"><span>Learn and</span> <span>play G<i></i></span></h1>
-      <p class="sub-han han" lang="zh-Hans" title="Life and death, tesuji, endgame">死活 手筋 官子</p>
+      <p class="sub-han han" lang="zh-Hant" title="Life and death, tesuji, endgame">死活 手筋 官子</p>
     </div>
     <svg class="scene" viewBox="0 0 560 182" role="img" aria-label="Line-drawn figures around a low Go board: one stands holding a stone up to look at it, two sit and play, and a child lies on the floor watching with legs kicking.">
       <path class="fig" d="M6 170H554" fill="none"/>
@@ -155,15 +155,15 @@ button,select{font:inherit;color:inherit}
   <nav class="tabs" aria-label="Sections">
     <a href="#learn" data-tab="learn">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 4V44M4 24H44"/><circle cx="24" cy="24" r="8" fill="currentColor" stroke="none"/><circle cx="24" cy="8" r="3"/><circle cx="24" cy="40" r="3"/><circle cx="8" cy="24" r="3"/><circle cx="40" cy="24" r="3"/></svg>
-      <b>Learn</b><small><span class="caps">8 lessons</span><span class="han" lang="zh-Hans">学习</span></small>
+      <b>Learn</b><small><span class="caps">8 lessons</span><span class="han" lang="zh-Hant">學習</span></small>
     </a>
     <a href="#puzzles" data-tab="puzzles">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 10H44M6 24H44M6 38H44M6 10V44M20 10V44M34 10V44" opacity=".55"/><path d="M6 10V44M6 10H44" stroke-width="2.4"/><circle cx="20" cy="24" r="6.4" fill="currentColor" stroke="none"/><circle cx="34" cy="24" r="6" stroke-dasharray="3 2.6"/><path d="M32.3 22.2a2 2 0 1 1 2.6 2c-.7.3-.9.7-.9 1.4M34 27.6v.2" stroke-width="1.5"/></svg>
-      <b>Puzzles</b><small><span class="caps">12 problems</span><span class="han" lang="zh-Hans">练习</span></small>
+      <b>Puzzles</b><small><span class="caps">12 problems</span><span class="han" lang="zh-Hant">練習</span></small>
     </a>
     <a href="#play" data-tab="play">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 24H44M16 6V42M32 6V42" opacity=".55"/><circle cx="16" cy="24" r="9.5" fill="currentColor" stroke="none"/><circle cx="32" cy="24" r="9" fill="var(--bgc)"/></svg>
-      <b>Play</b><small><span class="caps">9, 13 or 19 lines</span><span class="han" lang="zh-Hans">对局</span></small>
+      <b>Play</b><small><span class="caps">9, 13 or 19 lines</span><span class="han" lang="zh-Hant">對局</span></small>
     </a>
   </nav>
 
@@ -226,7 +226,7 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
         <ol class="pips" id="lPips" aria-hidden="true"></ol>
         <p class="count caps" id="lCount">Lesson 1 of 5</p>
         <h2 id="lTitle">A stone and its liberties</h2>
-        <p class="zh han" id="lZh" lang="zh-Hans">棋子与气</p>
+        <p class="zh han" id="lZh" lang="zh-Hant">棋子與氣</p>
         <div id="lBody"><p>Go is played on the points where the lines cross. Black goes first, then the players take turns placing one stone. Stones never move.</p><p>Tap any point to place a stone. The rings that appear are its liberties: the empty points right next to it.</p></div>
         <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="lSay" role="status">Place a stone anywhere on the board.</p></div>
         <div class="row">
@@ -244,7 +244,7 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
         <ol class="pips" id="pPips" aria-hidden="true"></ol>
         <p class="count caps" id="pCount">Puzzle 1 of 6</p>
         <h2 id="pTitle">On the edge</h2>
-        <p class="zh han" id="pZh" lang="zh-Hans">边上</p>
+        <p class="zh han" id="pZh" lang="zh-Hant">邊上</p>
         <div id="pBody"><p>Black to play. Capture the white stone in one move.</p></div>
         <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="pSay" role="status">You are Black. Tap the point you want to play.</p></div>
         <div class="row">
@@ -286,11 +286,11 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
     <section class="view" id="v-play" aria-label="Play a game" hidden>
       <div class="text">
         <p class="count caps">Area scoring, no repeated positions</p>
-        <p class="zh han" lang="zh-Hans" style="margin-top:0">数子法 禁全局同形</p>
+        <p class="zh han" lang="zh-Hant" style="margin-top:0">數子法 禁全局同形</p>
         <div class="talk"><span class="coach" id="gCoach" aria-hidden="true"></span><div class="say"><p class="status" id="gStatus" role="status">Your move. You are Black.</p><p class="sub" id="gSub">Tap a point to place a stone.</p></div></div>
         <dl class="tally">
-          <div><dt><i></i><span class="caps">Black</span><span class="han" lang="zh-Hans">黑</span></dt><dd id="gB">0 captured</dd></div>
-          <div><dt><i class="w"></i><span class="caps">White</span><span class="han" lang="zh-Hans">白</span></dt><dd id="gW">0 captured</dd></div>
+          <div><dt><i></i><span class="caps">Black</span><span class="han" lang="zh-Hant">黑</span></dt><dd id="gB">0 captured</dd></div>
+          <div><dt><i class="w"></i><span class="caps">White</span><span class="han" lang="zh-Hant">白</span></dt><dd id="gW">0 captured</dd></div>
         </dl>
         <div class="row">
           <button class="btn go" id="gPass" type="button">Pass</button>
@@ -601,22 +601,22 @@ var LESSONS=[
   rows:["..XX...","...OX..",".......","..OX...",".......",".......","......."],
   target:"db",area:["ba","ca","da","ea","fa","bb","cb","db","eb","fb","bc","cc","dc","ec","fc","bd","cd","dd","ed","fd"],
   tree:{cc:{r:"ok",w:"cb",next:{bb:{r:"ok",w:"dc",next:{ec:{r:"ok",end:"captured",say:"Caught in the net. Whichever way it runs, it is one step short."},bc:{r:"no",w:"ec",end:"escapes"},"*":{r:"no",w:"bc",end:"escapes"}}},"*":{r:"no",w:"bb",end:"escapes"}}},bb:{r:"no",w:"dc",end:"escapes"},cb:{r:"no",w:"dc",end:"escapes"},"*":{r:"no",w:"cb",end:"escapes"}}},
-{id:"snapback",kind:"capture",level:1,t:"Give one, take five",zh:"倒扑",
+{id:"snapback",kind:"capture",level:1,t:"Give one, take five",zh:"倒撲",
   body:["White's four stones on the left look connected to the living group above. They are not, yet.", "Black to play and capture them."],
   rows:[".O.OX..","OOOOX..","OXXXX..",".OOX...",".OOX...","XXXX...","......."],
   target:"bd",area:["ad","ae","bd","cd","be","ce"],
   tree:{ad:{r:"ok",w:"ae",next:{ad:{r:"ok",end:"captured",say:"Snapback. You gave one stone and took five."},"*":{r:"no",w:"ad",end:"escapes"}}},"*":{r:"no",w:"ad",end:"escapes"}}},
-{id:"connect-and-die",kind:"capture",level:1,t:"Connect and die",zh:"接不归",
+{id:"connect-and-die",kind:"capture",level:1,t:"Connect and die",zh:"接不歸",
   body:["White's two stones look joined to the group on the right. But joining takes a move, and every stone White adds uses up a liberty.", "Give up one stone on the edge and White runs short. Black to play and capture."],
   rows:["....OO.","XOO.XO.","XXXXX..",".......",".......",".......","......."],
   target:"bb",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb"],
   tree:{da:{r:"ok",w:"db",next:{ba:{r:"ok",w:"ca",next:{da:{r:"ok",end:"captured",say:"White ran out of liberties before the stones could join. This is called connect and die."},"*":{r:"no",w:"da",end:"escapes"}}},ca:{r:"no",w:"ba",end:"escapes"},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"da",end:"escapes"}}},
-{id:"vital-point",kind:"kill",level:1,t:"The vital point",zh:"点眼",
+{id:"vital-point",kind:"kill",level:1,t:"The vital point",zh:"點眼",
   body:["Some eye spaces have one key point: three in a row, a T of four, or the bulky five shown here. Whoever plays it first decides the group.", "Not every shape works that way. Four in a row lives even if Black starts, and a square of four dies even if White starts. Black to play and kill."],
   rows:[".......","XXXXXXX","XOOOOOX","XO...OX","XO..OOX","XOOOOXX","XXXXXX."],
   target:"bc",area:["cd","dd","ed","ce","de"],
   tree:{dd:{r:"ok",w:"cd",next:{de:{r:"ok",end:"dead",say:"Dead. The space can no longer be split into two eyes."},"*":{r:"no",w:"de",end:"lives"}}},"*":{r:"no",w:"dd",end:"lives"}}},
-{id:"race",kind:"race",level:1,t:"Win the race",zh:"对杀",
+{id:"race",kind:"race",level:1,t:"Win the race",zh:"對殺",
   body:["White's stones on the left edge and Black's stones beside them are both cut off, and neither side can make two eyes. One must capture the other.", "Fill the liberties that only White has, and leave the shared one until last. Black to play and win the race."],
   rows:[".X.O...","OX.O...","OXO....","OO.X...",".XX....","X......","......."],
   target:"ab",area:["aa","ba","ca","ab","bb","cb","ac","bc","ad","bd","cd","ae"],
@@ -643,7 +643,7 @@ var PUZZLES=[
   rows:[".O.OX..",".O..X..","OOOX...","XXX....",".......",".......","......."],
   target:"ba",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc","cc"],
   tree:{cb:{r:"ok",w:"db",next:{ca:{r:"ok",w:"da",next:{db:{r:"ok",end:"dead"},"*":{r:"no",w:"db",end:"lives"}}},"*":{r:"no",w:"ca",end:"lives"}}},ca:{r:"ko",w:"cb",end:"ko"},db:{r:"ko",w:"cb",end:"ko"},"*":{r:"no",w:"db",end:"lives"}}},
-{id:"cut-first",kind:"capture",level:1,t:"Cut before you catch",zh:"先断后吃",
+{id:"cut-first",kind:"capture",level:1,t:"Cut before you catch",zh:"先斷後吃",
   body:["Black to play and capture the two White stones before they join the stones below."],
   rows:["....X..","..OOX..","O.XX...","OO.....",".......",".......","......."],
   target:"cb",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc"],
@@ -653,12 +653,12 @@ var PUZZLES=[
   rows:["....XO.","OOX.XO.","XXX.O..","OOOO...",".......",".......","......."],
   target:"cb",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb","ac","bc","cc","dc"],
   tree:{db:{r:"ok",w:"ca",next:{ba:{r:"ok",w:"aa",next:{ba:{r:"ok",end:"alive"},da:{r:"no",w:"dc",end:"dies"},"*":{r:"no",w:"ba",end:"dies"}}},da:{r:"no",w:"dc",end:"dies"},"*":{r:"no",w:"ba",end:"dies"}}},ba:{r:"ko",w:"db",end:"ko"},da:{r:"ko",w:"dc",end:"ko"},dc:{r:"no",w:"ca",end:"dies"},"*":{r:"no",w:"db",end:"dies"}}},
-{id:"two-rooms",kind:"kill",level:2,t:"Two rooms",zh:"两处眼位",
+{id:"two-rooms",kind:"kill",level:2,t:"Two rooms",zh:"兩處眼位",
   body:["Black to play and kill. White has space along the top and more at the side."],
   rows:[".....X.","OOOOX..","..OX...",".OX....","XX.....",".......","......."],
   target:"ab",area:["aa","ba","ca","da","ea","ab","bb","cb","db","ac","bc","cc","ad","bd"],
   tree:{ac:{r:"ok",w:"da",next:{ba:{r:"ok",w:"ad",next:{bc:{r:"ok",w:"bd",next:{ad:{r:"ok",end:"dead"},"*":{r:"no",w:"ad",end:"lives"}}},"*":{r:"no",w:"bc",end:"lives"}}},"*":{r:"no",w:"ba",end:"lives"}}},bc:{r:"ko",w:"ac",end:"ko"},ad:{r:"ko",w:"ba",end:"ko"},"*":{r:"no",w:"ad",end:"lives"}}},
-{id:"block-of-four",kind:"capture",level:2,t:"A block of four",zh:"方块",
+{id:"block-of-four",kind:"capture",level:2,t:"A block of four",zh:"方塊",
   body:["Black to play and capture the four White stones before they reach the group below."],
   rows:[".OOX...",".OOX...","...X...","..X....","OO.....",".......","......."],
   target:"ba",area:["aa","ba","ca","ab","bb","cb","ac","bc","cc","ad","bd"],
@@ -673,12 +673,12 @@ var PUZZLES=[
   rows:["X..OX..","...OX..",".OOX...","OOX....","XX.....",".......","......."],
   target:"bc",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc","cc","ad","bd"],
   tree:{cb:{r:"ok",w:"bb",next:{ba:{r:"ok",w:"ca",next:{cb:{r:"ok",w:"ca",next:{da:{r:"ok",end:"dead"},ab:{r:"ko",w:"ac",end:"ko"},db:{r:"ko",w:"ab",end:"ko"},"*":{r:"no",w:"ab",end:"lives"}}},ab:{r:"no",w:"ac",end:"lives"},"*":{r:"no",w:"ab",end:"lives"}}},ca:{r:"ok",w:"ba",next:{ab:{r:"ok",w:"da",next:{db:{r:"ok",end:"dead"},ac:{r:"ok",end:"captured"},"*":{r:"no",w:"db",end:"lives"}}},"*":{r:"no",w:"ab",end:"lives"}}},"*":{r:"no",w:"ca",end:"lives"}}},ba:{r:"ko",w:"cb",end:"ko"},ca:{r:"ko",w:"cb",end:"ko"},ab:{r:"ko",w:"bb",end:"ko"},bb:{r:"ko",w:"cb",end:"ko"},"*":{r:"no",w:"bb",end:"lives"}}},
-{id:"give-up-four",kind:"race",level:3,t:"Give up four",zh:"弃子",
+{id:"give-up-four",kind:"race",level:3,t:"Give up four",zh:"棄子",
   body:["Black's corner stones are in a race with White's stones on the left edge. Black to play and win it, even if some stones have to go."],
   rows:["XXO....","XX.O...",".O.X...","OO.X...","XXX....",".......","......."],
   target:"bc",area:["aa","ba","ab","bb","cb","ac","bc","cc","ad","bd","cd"],
   tree:{cc:{r:"ok",w:"cb",next:{cd:{r:"ok",w:"ac",next:{bb:{r:"ok",w:"ab",next:{aa:{r:"ok",end:"captured"},ba:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"ba",end:"dies"}}},"*":{r:"no",w:"bb",end:"dies"}}},"*":{r:"no",w:"ac",end:"dies"}}},"*":{r:"no",w:"cc",end:"dies"}}},
-{id:"under-the-stones",kind:"kill",level:3,t:"Under the stones",zh:"倒脱靴",
+{id:"under-the-stones",kind:"kill",level:3,t:"Under the stones",zh:"倒脫靴",
   body:["Black to play and kill. Losing stones is not always the end of the story."],
   rows:["XXOOX..","..XO.X.","..OOX..","OOXX...","XX.....",".......","......."],
   target:"ca",area:["aa","ba","ca","da","ab","bb","cb","db","eb","ac","bc","cc","dc","ad","bd"],

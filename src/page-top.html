@@ -7,14 +7,14 @@
 <meta name="claude:search" content="Learn and play Go, advanced edition. Eight interactive lessons cover ladders, nets, snapback, eye shape, capturing races, ko and endgame. Twelve multi-move problems follow, where White answers every move. Then play 9x9 or 13x13 against the computer and review the game. Looks like a fine print in red ink on ivory with a wooden board. Also called weiqi or baduk, tsumego trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* Layout: a fine print in one red ink (type, rules, figures) around a traditional wooden board with black and white stones. */
 :root{
   --paper:#FBF7EE; --ink:#B3261E; --tint:#F5E6DE; --wash:#EBCFC5;
   --serif:"Bodoni Moda","Didot","Bodoni MT","Times New Roman",serif;
   --sans:"Archivo","Helvetica Neue",Arial,sans-serif;
-  --han:"Noto Serif SC","Songti SC","STSong","SimSun","Noto Sans CJK SC",serif;
+  --han:"Noto Serif TC","Songti TC","PMingLiU","MingLiU","Noto Serif CJK TC",serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
@@ -88,7 +88,7 @@ button,select{font:inherit;color:inherit}
     <div>
       <p class="kicker caps">An advanced course in reading, life and death, and the endgame</p>
       <h1 aria-label="Learn and play Go"><span>Learn and</span> <span>play G<i></i></span></h1>
-      <p class="sub-han han" lang="zh-Hans" title="Life and death, tesuji, endgame">死活 手筋 官子</p>
+      <p class="sub-han han" lang="zh-Hant" title="Life and death, tesuji, endgame">死活 手筋 官子</p>
     </div>
     <svg class="scene" viewBox="0 0 560 182" role="img" aria-label="Line-drawn figures around a low Go board: one stands holding a stone up to look at it, two sit and play, and a child lies on the floor watching with legs kicking.">
       <path class="fig" d="M6 170H554" fill="none"/>
@@ -155,15 +155,15 @@ button,select{font:inherit;color:inherit}
   <nav class="tabs" aria-label="Sections">
     <a href="#learn" data-tab="learn">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 4V44M4 24H44"/><circle cx="24" cy="24" r="8" fill="currentColor" stroke="none"/><circle cx="24" cy="8" r="3"/><circle cx="24" cy="40" r="3"/><circle cx="8" cy="24" r="3"/><circle cx="40" cy="24" r="3"/></svg>
-      <b>Learn</b><small><span class="caps">8 lessons</span><span class="han" lang="zh-Hans">学习</span></small>
+      <b>Learn</b><small><span class="caps">8 lessons</span><span class="han" lang="zh-Hant">學習</span></small>
     </a>
     <a href="#puzzles" data-tab="puzzles">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 10H44M6 24H44M6 38H44M6 10V44M20 10V44M34 10V44" opacity=".55"/><path d="M6 10V44M6 10H44" stroke-width="2.4"/><circle cx="20" cy="24" r="6.4" fill="currentColor" stroke="none"/><circle cx="34" cy="24" r="6" stroke-dasharray="3 2.6"/><path d="M32.3 22.2a2 2 0 1 1 2.6 2c-.7.3-.9.7-.9 1.4M34 27.6v.2" stroke-width="1.5"/></svg>
-      <b>Puzzles</b><small><span class="caps">12 problems</span><span class="han" lang="zh-Hans">练习</span></small>
+      <b>Puzzles</b><small><span class="caps">12 problems</span><span class="han" lang="zh-Hant">練習</span></small>
     </a>
     <a href="#play" data-tab="play">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 24H44M16 6V42M32 6V42" opacity=".55"/><circle cx="16" cy="24" r="9.5" fill="currentColor" stroke="none"/><circle cx="32" cy="24" r="9" fill="var(--bgc)"/></svg>
-      <b>Play</b><small><span class="caps">9, 13 or 19 lines</span><span class="han" lang="zh-Hans">对局</span></small>
+      <b>Play</b><small><span class="caps">9, 13 or 19 lines</span><span class="han" lang="zh-Hant">對局</span></small>
     </a>
   </nav>
 
@@ -226,7 +226,7 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
         <ol class="pips" id="lPips" aria-hidden="true"></ol>
         <p class="count caps" id="lCount">Lesson 1 of 5</p>
         <h2 id="lTitle">A stone and its liberties</h2>
-        <p class="zh han" id="lZh" lang="zh-Hans">棋子与气</p>
+        <p class="zh han" id="lZh" lang="zh-Hant">棋子與氣</p>
         <div id="lBody"><p>Go is played on the points where the lines cross. Black goes first, then the players take turns placing one stone. Stones never move.</p><p>Tap any point to place a stone. The rings that appear are its liberties: the empty points right next to it.</p></div>
         <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="lSay" role="status">Place a stone anywhere on the board.</p></div>
         <div class="row">
@@ -244,7 +244,7 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
         <ol class="pips" id="pPips" aria-hidden="true"></ol>
         <p class="count caps" id="pCount">Puzzle 1 of 6</p>
         <h2 id="pTitle">On the edge</h2>
-        <p class="zh han" id="pZh" lang="zh-Hans">边上</p>
+        <p class="zh han" id="pZh" lang="zh-Hant">邊上</p>
         <div id="pBody"><p>Black to play. Capture the white stone in one move.</p></div>
         <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="pSay" role="status">You are Black. Tap the point you want to play.</p></div>
         <div class="row">
@@ -286,11 +286,11 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
     <section class="view" id="v-play" aria-label="Play a game" hidden>
       <div class="text">
         <p class="count caps">Area scoring, no repeated positions</p>
-        <p class="zh han" lang="zh-Hans" style="margin-top:0">数子法 禁全局同形</p>
+        <p class="zh han" lang="zh-Hant" style="margin-top:0">數子法 禁全局同形</p>
         <div class="talk"><span class="coach" id="gCoach" aria-hidden="true"></span><div class="say"><p class="status" id="gStatus" role="status">Your move. You are Black.</p><p class="sub" id="gSub">Tap a point to place a stone.</p></div></div>
         <dl class="tally">
-          <div><dt><i></i><span class="caps">Black</span><span class="han" lang="zh-Hans">黑</span></dt><dd id="gB">0 captured</dd></div>
-          <div><dt><i class="w"></i><span class="caps">White</span><span class="han" lang="zh-Hans">白</span></dt><dd id="gW">0 captured</dd></div>
+          <div><dt><i></i><span class="caps">Black</span><span class="han" lang="zh-Hant">黑</span></dt><dd id="gB">0 captured</dd></div>
+          <div><dt><i class="w"></i><span class="caps">White</span><span class="han" lang="zh-Hant">白</span></dt><dd id="gW">0 captured</dd></div>
         </dl>
         <div class="row">
           <button class="btn go" id="gPass" type="button">Pass</button>

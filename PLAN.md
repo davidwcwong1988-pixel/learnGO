@@ -55,10 +55,10 @@ For a player who knows the rules and wants to read 3 to 9 moves ahead.
 |---|---|---|---|
 | 1 | Read the ladder first | 征子 | Chasing in atari, and the stone that breaks it |
 | 2 | When the ladder fails, net | 枷 | Catching without giving atari |
-| 3 | Give one, take five | 倒扑 | Snapback |
-| 4 | Connect and die | 接不归 | Shortage of liberties |
-| 5 | The vital point | 点眼 | Which eye shapes die, and where |
-| 6 | Win the race | 对杀 | Outside liberties first, eye against no eye |
+| 3 | Give one, take five | 倒撲 | Snapback |
+| 4 | Connect and die | 接不歸 | Shortage of liberties |
+| 5 | The vital point | 點眼 | Which eye shapes die, and where |
+| 6 | Win the race | 對殺 | Outside liberties first, eye against no eye |
 | 7 | Fight the ko | 打劫 | Choosing a threat bigger than the ko |
 | 8 | Count the endgame | 官子 | Sente before gote |
 
@@ -78,7 +78,7 @@ For a player who knows the rules and wants to read 3 to 9 moves ahead.
 - Wrap every `localStorage` read and write in `try/catch`. The page must work without it.
 - Put user or saved text on the page with `textContent`, never `innerHTML`.
 - Must work at 400px wide with no sideways scroll. Buttons at least 44px tall.
-- Interface text: plain sentences, no exclamation marks. Captions in Simplified Chinese with `lang="zh-Hans"`.
+- Interface text: plain sentences, no exclamation marks. Captions in Traditional Chinese with `lang="zh-Hant"`.
 - Keep `<title>Learn and play Go (Adv)</title>` and the `<h1>` exactly as they are.
 - Edit `src/`, never `index.html` or `original.html`. Run `node tools/build.js` after each change.
 - Files that tests load (`10`, `20`, `45`, `55`, `65`) must not touch `document` or `window`.
@@ -181,7 +181,7 @@ The browser tests build the page first, so they always test your latest source.
 ```js
 { id:"snapback", kind:"capture",   // capture | kill | live | race | ko | endgame
   level:1,                         // 1 to 3
-  t:"Give one, take five", zh:"倒扑",
+  t:"Give one, take five", zh:"倒撲",
   body:["First paragraph.","Second paragraph."],
   rows:[".O.OX..", ...],           // X Black, O White, . empty; Black moves first
   target:"bd",                     // the stone to capture, or Black's stone to save (not for endgame)
@@ -347,7 +347,7 @@ search(root, colour, komi, ms, done, opts)  // -> {cancel:function(){}}
   - When `needsConfirm` is true, the first tap shows a faint stone and `Tap the same point again to play.` The second tap on that point plays it. A tap elsewhere moves the faint stone. Give the faint stone the class `ghost`.
 - [ ] **Step 4:** After every move, save to `localStorage` key `go-adv-game`. On load, use `restoreGame`; on `null`, start a new game. If it is the computer's turn after a restore, it moves.
 - [ ] **Step 5:** Replace the line above the board and the three rules with:
-  - `Area scoring, no repeated positions`, caption `数子法 禁全局同形`
+  - `Area scoring, no repeated positions`, caption `數子法 禁全局同形`
   - **Ending.** Pass when nothing is left to gain. Two passes in a row end the game.
   - **Counting.** Each side scores its stones plus the empty points it surrounds. White adds komi. Dead stones count for the other side, as judged by the computer.
   - **Ko.** You may not recreate any earlier position. Play a threat elsewhere first.
