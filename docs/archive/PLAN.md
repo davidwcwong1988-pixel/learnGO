@@ -1,3 +1,5 @@
+> **Archived, December 27, 2026.** All of this is done. The current rules are in [AGENTS.md](../../AGENTS.md). Some paths and commands below no longer exist.
+
 # Learn and play Go (Adv): advanced edition plan
 
 > **For agents:** do one task at a time, in the order given. Steps are checkboxes. If you have Superpowers, use `superpowers:executing-plans`; if not, just follow the steps.

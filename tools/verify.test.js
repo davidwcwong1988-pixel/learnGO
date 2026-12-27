@@ -1,4 +1,4 @@
-// Proves the verifier fails on the documented past mistake (PLAN.md line 29: a "wrong"
+// Proves the verifier fails on the documented past mistake (docs/archive/PLAN.md line 29: a "wrong"
 // move that also captured the stones) and on other bad data, and passes the stand-in file.
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");

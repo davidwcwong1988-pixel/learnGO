@@ -1,3 +1,5 @@
+> **Archived, December 27, 2026.** All of this is done. The current rules are in [AGENTS.md](../../AGENTS.md). Some paths and commands below no longer exist.
+
 # Review, round 2
 
 Round 1 (items 1 to 4) is fixed, and fixed well. Tasks 8 and 9 pass on a clean clone: 176 of 176 tests. The new code is clear, and correcting the contrast of the disabled Pass button was a good catch.

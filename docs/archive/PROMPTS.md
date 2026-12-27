@@ -1,3 +1,5 @@
+> **Archived, December 27, 2026.** All of this is done. The current rules are in [AGENTS.md](../../AGENTS.md). Some paths and commands below no longer exist.
+
 # Prompts for the local model
 
 One prompt per task. All nine tasks are done. **Only the review fixes, round 2, are open.** The task prompts stay here for reference.

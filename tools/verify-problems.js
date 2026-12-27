@@ -1,5 +1,5 @@
 // Verifies a problems file (LESSONS / PUZZLES) against the real rules engine.
-// PLAN.md line 29 records why this exists: "The first sample drafted for this plan had a
+// docs/archive/PLAN.md line 29 records why this exists: "The first sample drafted for this plan had a
 // 'wrong' move that also captured the stones. It was caught only by reading it out further."
 // This script plays every branch out on the engine, so that class of error fails a command
 // instead of a careful reader.

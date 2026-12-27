@@ -1,4 +1,4 @@
-// Each test below replays a mistake that is documented in PLAN.md or original.html,
+// Each test below replays a mistake that is documented in docs/archive/PLAN.md or original.html,
 // so every check is proved to fail on a real past error, not an invented one.
 const test = require("node:test"), assert = require("node:assert/strict");
 const fs = require("node:fs"), path = require("node:path");
@@ -9,7 +9,7 @@ const lint = (files) => lintSources(files.map(f => typeof f === "string" ? { nam
 const has = (errs, word) => errs.some(e => e.includes(word));
 
 test("a banned API is refused, and the error names the fix", () => {
-  // PLAN.md section 3: "Never use alert, confirm, prompt, downloads or window.open."
+  // docs/archive/PLAN.md section 3: "Never use alert, confirm, prompt, downloads or window.open."
   for (const bad of ['alert("hi")', 'confirm("q")', 'prompt("p")', 'window.open("u")',
     'el.innerHTML = t', 'fetch("/x")', 'require("fs")', 'import "x"']) {
     const errs = lint([{ name: "60-game.js", code: bad }]);
@@ -46,7 +46,7 @@ test("names declared at any depth are not stale references", () => {
 });
 
 test("a pure file that touches the page is refused", () => {
-  // PLAN.md section 3: files 10, 20, 45, 55, 65 must not touch document or window.
+  // docs/archive/PLAN.md section 3: files 10, 20, 45, 55, 65 must not touch document or window.
   const errs = lint([{ name: "55-setup.js", code: "function saveGame(s){localStorage.setItem(\"k\",s);document.title=\"x\"}" }]);
   assert.ok(has(errs, "55-setup.js") && has(errs, "pure"), JSON.stringify(errs));
   // The same localStorage use in a UI file is fine.
@@ -65,7 +65,7 @@ test("a top-level name declared twice is refused, naming both files", () => {
 
 test("a call to a name no file declares is refused", () => {
   // original.html:572 exports window.__go with names like gamePlay and playout;
-  // PLAN.md Task 4 Step 4: after deleting them, the leftover line "names things that no longer exist".
+  // docs/archive/PLAN.md Task 4 Step 4: after deleting them, the leftover line "names things that no longer exist".
   const errs = lint([
     { name: "70-route.js", code: "function go(){gamePlay(3)}" },
     { name: "10-rules.js", code: "function Go(n){}" },
