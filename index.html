@@ -276,13 +276,11 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
 .rules{margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--ink);font-size:14px}
 .rules b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px}
 .rules p{margin:0 0 6px;max-width:none}.rules p:last-child{margin:0}
-/* REVIEW 9 (layout): on a phone the board comes after all the menus and rules. At max-width 760px, show the board of
-   #v-play first (order:-1 on its boardbox). Leave the lessons and problems as they are.
-   Test: "on a phone the board comes before". Delete this comment when it passes. */
-/* REVIEW 10b (layout): .rrec{display:block} beats the hidden attribute, so an empty box shows. Add .rrec[hidden]{display:none}.
-   Also give #rSwings the class "row", with some space below it, so its buttons do not touch each other or rCopy.
-   Tests: "the record box stays hidden" and "the mistake buttons do not touch". Delete this comment when they pass. */
-.review{grid-column:1/-1;margin-top:30px;padding-top:22px;border-top:1px solid var(--ink)}
+/* On a phone the board of #v-play comes first, before the menus and the rules. */
+@media (max-width:760px){#v-play .boardbox{order:-1}}
+/* .rrec{display:block} below would beat the hidden attribute, so hide it explicitly. */
+.rrec[hidden]{display:none}
+.review{margin-top:16px}
 .rchart{display:block;width:100%;max-width:560px;height:auto;margin:12px 0 14px;border:1px solid var(--ink);border-radius:2px;background:var(--paper)}
 .rline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .rhalf{stroke:var(--ink);stroke-width:1;stroke-dasharray:5 4;opacity:.45}
@@ -352,34 +350,29 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
           <p><b>Ko.</b> You may not recreate any earlier position. Play a threat elsewhere first.</p>
         </div>
       </div>
-      <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg></div>
-      <!-- REVIEW 8 (layout): on a computer screen this panel starts far below the board, so you cannot see the board while stepping.
-           Move the whole rPanel div INSIDE the boardbox div above, right after the svg gBoard.
-           Inside the panel use this order: the step buttons, rText, rStatus, the chart, rSwings, rCopy, rRecord, the last note.
-           Then .review no longer needs grid-column, and less top margin. Test: "the step buttons sit right under the board".
-           Delete this comment when it passes. -->
-      <div class="review" id="rPanel" hidden>
-        <p class="count caps">Review</p>
-        <p class="status" id="rStatus" role="status"></p>
-        <svg class="rchart" id="rChart" viewBox="0 0 300 120" tabindex="0" role="img" aria-label="Winning chances through the game. Use the left and right arrow keys to step through the game.">
-          <line class="rhalf" x1="0" y1="60" x2="300" y2="60"/>
-          <text class="rtag" x="6" y="14">Black ahead</text>
-          <text class="rtag" x="6" y="114">White ahead</text>
-          <polyline class="rline" points=""/>
-        </svg>
-        <div class="row">
-          <button class="btn" id="rFirst" type="button">First</button>
-          <button class="btn" id="rPrev" type="button">Previous</button>
-          <button class="btn" id="rNext" type="button">Next</button>
-          <button class="btn" id="rLast" type="button">Last</button>
+      <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg>
+        <div class="review" id="rPanel" hidden>
+          <div class="row">
+            <button class="btn" id="rFirst" type="button">First</button>
+            <button class="btn" id="rPrev" type="button">Previous</button>
+            <button class="btn" id="rNext" type="button">Next</button>
+            <button class="btn" id="rLast" type="button">Last</button>
+          </div>
+          <p class="sub" id="rText"></p>
+          <p class="status" id="rStatus" role="status"></p>
+          <svg class="rchart" id="rChart" viewBox="0 0 300 120" tabindex="0" role="img" aria-label="Winning chances through the game. Use the left and right arrow keys to step through the game.">
+            <line class="rhalf" x1="0" y1="60" x2="300" y2="60"/>
+            <text class="rtag" x="6" y="14">Black ahead</text>
+            <text class="rtag" x="6" y="114">White ahead</text>
+            <polyline class="rline" points=""/>
+          </svg>
+          <div class="row" id="rSwings" style="margin-bottom:12px"></div>
+          <div class="row">
+            <button class="btn" id="rCopy" type="button">Copy game record</button>
+          </div>
+          <input class="rrec" id="rRecord" type="text" readonly hidden aria-label="Game record. Copy it from here."/>
+          <p class="sub">These are this page's own estimates, not a strong player's judgement.</p>
         </div>
-        <p class="sub" id="rText"></p>
-        <div id="rSwings"></div>
-        <div class="row">
-          <button class="btn" id="rCopy" type="button">Copy game record</button>
-        </div>
-        <input class="rrec" id="rRecord" type="text" readonly hidden aria-label="Game record. Copy it from here."/>
-        <p class="sub">These are this page's own estimates, not a strong player's judgement.</p>
       </div>
     </section>
   </main>
@@ -932,7 +925,8 @@ function gameState(){
   if(review&&game.view!==null){
     /* the review screen is open: show the position being looked at, not the live game */
     var rs=review.states[game.view],ov={go:rs.go,last:rs.last,coords:true};
-    if(goMarks.length)ov.marks=goMarks;
+    var mk=review.marks&&review.marks.length?review.marks:goMarks;
+    if(mk.length)ov.marks=mk;
     if(game.view===review.n&&game.terr)ov.terr=game.terr;
     return ov
   }
@@ -999,9 +993,8 @@ function promptTurn(){
 function refresh(){
   $("gB").textContent=game.s.caps[1]+" captured";
   $("gW").textContent=game.s.caps[2]+" captured";
-  /* REVIEW 10a: turn gResign off as well when game.s.over is true. It must stay on while the computer is thinking.
-     Test: "Resign is off once the game is over". Delete this comment when it passes. */
   $("gPass").disabled=game.s.over||game.thinking;
+  $("gResign").disabled=game.s.over; /* Resign stays on while the computer is thinking */
   $("gUndo").disabled=game.thinking||!game.s.moves.length;
   hintSync();
   gBoard.render()
@@ -1258,22 +1251,18 @@ function rChart(){
 }
 
 /* The board at the position being viewed, with the computer's choice marked when it
-   differs from the move played. */
-/* REVIEW 7 (bug): the mark disappears as soon as the mouse moves over the board.
-   Board() redraws through gameState(), which does not know these marks. Keep them on `review` (for example review.marks),
-   let gameState() pass them on, and end rDraw() with gBoard.render() instead of calling draw() itself.
-   Test: "the computer's choice stays marked". Delete this comment when it passes. */
+   differs from the move played. The marks live on `review` so gameState() can pass
+   them on to every redraw, including the hover redraws. */
 function rDraw(){
   var rv=review;if(!rv)return;
-  var j=rv.view,st=rv.states[j],marks=[];
+  var j=rv.view,marks=[];
   if(j>0&&rv.prefs[j-1]>=0&&rv.moves[j-1].s!==""){
     var played=sgfToPoint(rv.states[j-1].go,rv.moves[j-1].s);
     if(rv.prefs[j-1]!==played)marks.push({p:rv.prefs[j-1],text:""});
   }
+  rv.marks=marks;
   game.view=j;
-  var o={go:st.go,last:st.last,coords:true,marks:marks};
-  if(j===rv.n&&game.terr)o.terr=game.terr; /* the dead stones of the finished game stay marked */
-  draw($("gBoard"),o);
+  gBoard.render();
 }
 
 function rText(){
@@ -1323,16 +1312,14 @@ function rStop(){
   if(game)game.view=null;
 }
 
-/* The computer's top moves on the board while the hint box is checked. */
-/* REVIEW 6 (bug): this also searches while the computer is thinking. The two searches share the time,
-   so the computer plays weaker, and the board shows ITS best moves to the player.
-   Search only when it is the player's turn: not while game.thinking, and not on the computer's turn.
-   Test: "top moves appear only on your turn". Delete this comment when it passes. */
+/* The computer's top moves on the board while the hint box is checked.
+   Search only on the player's turn: not while the computer is thinking, not on its turn. */
 function hintSync(){
   if(hintSearch){hintSearch.cancel();hintSearch=null}
   goMarks=[];
-  if(!$("gHint").checked||game.s.over){gBoard.render();return}
-  var id=game.id,st=game.s;
+  var st=game.s;
+  if(!$("gHint").checked||st.over||game.thinking||(vsAI()&&st.turn!==humanColor())){gBoard.render();return}
+  var id=game.id;
   hintSearch=search(st.go,st.turn,st.komi,1500,function(r){
     hintSearch=null;
     if(game.id!==id||game.s.over||!$("gHint").checked)return;
@@ -1365,13 +1352,8 @@ $("rCopy").addEventListener("click",function(){
   if(pr&&pr.then)pr.then(function(){rec.hidden=true},function(){show()});
   else show();
 });
-/* REVIEW 5 (bug): a click only OPENS a menu, but it already closes the review here.
-   Listen for "click" on the two buttons (gNew, gUndo) and for "change" on the five menus.
-   Tests: "opening a setup menu" and "changing the board size after a game". Delete this comment when they pass. */
-["gNew","gUndo","gSize","gLevel","gColor","gKomi","gHandi"].forEach(function(id){
-  $(id).addEventListener("click",rStop);
-  $(id).addEventListener("change",rStop);
-});
+["gNew","gUndo"].forEach(function(id){$(id).addEventListener("click",rStop)});
+["gSize","gLevel","gColor","gKomi","gHandi"].forEach(function(id){$(id).addEventListener("change",rStop)});
 $("gHint").addEventListener("change",hintSync);/* ---------- sections ---------- */
 function route(){var h=(location.hash||"#learn").slice(1);if(["learn","puzzles","play"].indexOf(h)<0)h="learn";
   ["learn","puzzles","play"].forEach(function(v){$("v-"+v).hidden=v!==h});
