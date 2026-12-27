@@ -2,7 +2,7 @@
 
 ## 项目概况
 
-learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面向已懂规则、想练 3–9 步算路的围棋学习者。`original.html` 是初级版页面（永不编辑）；**高级版**（8 个手筋课 + 12 道多步死活题 + 对局 + 复盘）按 `PLAN.md` 的九个任务逐步建造。当前进度：Task 1（拆分/拼合）和 Task 3（题目步进逻辑 `45-player.js`）已完成并通过各自测试；Task 2、4–9 未做。远端已合入全套任务测试（`tests/` 覆盖 Task 1–9，含浏览器测试）和 npm 脚本，未完成任务对应的测试会失败，这是预期行为。
+learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面向已懂规则、想练 3–9 步算路的围棋学习者。`original.html` 是初级版页面（永不编辑）；**高级版**（8 个手筋课 + 12 道多步死活题 + 对局 + 复盘）按 `PLAN.md` 的九个任务逐步建造。当前进度：Task 1（拆分/拼合）、3（题目步进 `45-player.js`）、4（课程/题目界面 `50-problems-ui.js`）、5（对局状态 `55-setup.js` + 改 `20-bot.js` 的 `search`）、6（对局界面重写）已完成并提交；Task 2（真题集）、7（更强电脑对手）、8（复盘）、9（合并发布）未做。远端已合入全套任务测试（`tests/` 覆盖 Task 1–9，含浏览器测试）和 npm 脚本，未完成任务对应的测试会失败（2026-12-27 实测 `npm test`：147 项，116 过 / 30 败 / 1 跳过。失败归属：Task 2 题集 5 项、Task 7 `strength.test.js` 5 项、Task 8 复盘 14 项（`tests/review.test.js` 因 `65-review.js` 缺失整文件报错 + `tests/browser/review.test.js` 13 项，含 top-moves 提示）、Task 9 质量测试 6 项（360/400/700/1200px 无横向滚动、按钮 ≥44px、文字对比度 ≥4.5:1）），这是预期行为。
 
 技术栈：纯 JavaScript（ES5 风格，只用 `var` 和 `function`）、SVG，无任何库；所有 `src/js/*.js` 最终被拼进同一个函数生成单文件 `index.html`。测试用 Node 22+ 自带的 `node --test`；唯一依赖 `playwright-core`（devDependency，只给浏览器测试用，装一次 `npm install` 即可；页面本身不用任何包）。开发流程：只编辑 `src/`，用 `node tools/build.js` 重新拼出 `index.html`。
 
@@ -12,10 +12,10 @@ learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面�
 |---|---|
 | `PLAN.md` | 建造计划（九个任务、每个任务的步骤和数据格式），开工前必读 |
 | `original.html` | 现在的初级版页面。**永不编辑**，是拆分（Task 1）的原料和引擎对局的基准 |
-| `package.json` | npm 脚本：`npm test`（全部）、`npm run taskN`（单任务验收，N=1–9）、`npm run check:tests`（测试工具自检，现在就该通过）、`npm run build` |
-| `stub/40-problems.js` | 占位题集（1 道倒扑题，`id`/`tree` 格式与 Task 2 真题集相同），Task 2 交付前测试用它；Task 2 要写 `src/js/40-problems.js` 替换 |
-| `src/js/` | 页面源码。现有 8 个文件：`10-rules`（棋盘/提子引擎）、`20-bot`（电脑对手）、`30-board`（画盘）、`40-lessons`（初级课数据，Task 2 将被新的 `40-problems.js` 取代）、`45-player`（Task 3 产出的纯函数步进器）、`50-puzzles`（初级题数据，Task 4 将被 `50-problems-ui.js` 取代）、`60-game`、`70-route`。各任务要新建/重写的文件见 PLAN.md §4 |
-| `tests/` | Task 1–9 的验收测试，已提供且**不可编辑**；对应任务完成前会失败。`tests/load.js` 把纯函数文件放进裸 vm 里跑；`tests/helpers/`（`solver.js`、`prove.js`）是 Task 2 要用的求解器工具，有自检测试；`tests/browser/` 是 Playwright 浏览器测试（需 Edge/Chrome + `npm install`）；`tests/match.js` 是 Task 7 的对局胜率跑分器 |
+| `package.json` | npm 脚本：`npm test`（全部）、`npm run taskN`（单任务验收，N=1–9）、`npm run check:tests`（测试工具自检）、`npm run build` |
+| `stub/40-problems.js` | 占位题集（1 道倒扑题，`id`/`tree` 格式与 Task 2 真题集相同）；`src/js/40-problems.js` 目前还是它的拷贝，Task 2 要写真题集替换 |
+| `src/js/` | 页面源码，现有 9 个文件：`10-rules`（棋盘/提子引擎）、`20-bot`（电脑对手，Task 5 已按要求改 `search`；Task 7 还要强化）、`30-board`（画盘）、`40-problems`（题集数据，现为 stub）、`45-player`（题目步进器，纯函数）、`50-problems-ui`（课程/题目界面）、`55-setup`（对局状态、超级劫、让子、存档，纯函数）、`60-game`（对局界面）、`70-route`。Task 8 需新建 `65-review.js` 和 `68-review-ui.js` |
+| `tests/` | Task 1–9 的验收测试，已提供且**不可编辑**；对应任务完成前会失败。`tests/load.js` 把纯函数文件放进裸 vm 里跑；`tests/helpers/`（`solver.js`、`prove.js`）是 Task 2 要用的求解器工具；`tests/browser/` 是 Playwright 浏览器测试（需 Edge/Chrome + `npm install`）；`tests/match.js` 是 Task 7 的对局胜率跑分器 |
 | `tools/check.js` | lint `src/js`：禁用 API、顶层重名、失效引用、构建新鲜度（`check.test.js` 是其测试） |
 | `tools/verify-problems.js` | 用规则引擎把每道课/题的每个分支摆一遍，验证题集数据（`verify.test.js` 是其测试） |
 | `tools/split.js`、`tools/build.js` | 拆分/拼合页面（Task 1 已创建；split 只能跑一次，src/ 存在时拒绝） |
@@ -43,9 +43,9 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 
 ## 项目约定
 
-- 一次只做 PLAN.md 里的一个任务，按顺序做（1,3,4,5,6,7,8,9；Task 2 任意时候可做；Task 7 等 Task 5；Task 8 等 Task 7）；做完按任务要求 git commit
+- 一次只做 PLAN.md 里的一个任务，按顺序做（Task 2 任意时候可做；Task 7 等 Task 5；Task 8 等 Task 7；Task 9 最后）；做完按任务要求 git commit
 - 改 `src/` 后必须跑 `node tools/build.js` 和 `node tools/check.js`；**绝不手改 `index.html` / `original.html`**
-- 改题集数据（未来的 `src/js/40-problems.js`）后必须跑 `node tools/verify-problems.js` 和 `npm run task2`，用求解器证明每一分支，不能靠肉眼
+- 改题集数据（`src/js/40-problems.js`）后必须跑 `node tools/verify-problems.js` 和 `npm run task2`，用求解器证明每一分支，不能靠肉眼
 - `tests/` 不可编辑；测试失败时改实现，不改测试
 - `src/js` 所有文件拼成一个函数：顶层名字必须全局唯一；禁用 `import/require/alert/confirm/prompt/innerHTML/fetch/window.open`（`tools/check.js` 会拦）
 - `10`、`20`、`45`、`55`、`65` 开头的文件是纯函数：不得碰 `document` / `window`
@@ -53,7 +53,7 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 - 界面文案用平实句子，不用感叹号；中文说明用简体并标 `lang="zh-Hans"`
 - 每次 `localStorage` 读写都包 `try/catch`，数据损坏就当没存过，页面必须能无存储运行
 - 用户/存档文本一律 `textContent`，绝不用 `innerHTML`
-- 400px 宽无横向滚动；按钮至少 44px 高
+- 360–1200px 各宽度无横向滚动；按钮至少 44px 高；正文文字对比度 ≥4.5:1（`tests/browser/quality.test.js` 会查，目前 learn 页 `lBack/lUndo/lShow/lNext` 只有 39px 且质量测试 6 项失败，Task 8/9 收尾时必须修）
 - 共享约定：棋子 `1`=黑、`2`=白、`0`=空；引擎内的点用数字 `p`，数据/存档/SGF 里用两字母（先列后行，左上角 `"aa"`，`""` 表示 pass）
 - 同一测试失败三次 → 停下，把输出给用户看，不硬试
 - 不要在 `arena/` 里跑测试或当工作目录（历史遗留，已被忽略）
@@ -65,26 +65,27 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 | 不手改 `index.html`，改完要 build | `tools/check.js` 重建后逐字节比对；`tests/build.test.js` 证明拆分+拼合精确 |
 | 顶层名字唯一 | `tools/check.js` 报重名及先声明它的文件 |
 | 禁用 alert/confirm/prompt/window.open/下载 | `tools/check.js` 禁用 API 扫描，报错给出替代方案 |
-| 禁 `innerHTML` | `tools/check.js` 拒绝 `src/js` 里出现 `.innerHTML`；与 `original.html` 逐字节相同的旧行（如 30-board.js 画 SVG）降级为 note，新用仍报错，重写该文件时清除 |
+| 禁 `innerHTML` | `tools/check.js` 拒绝 `src/js` 里出现 `.innerHTML`；与 `original.html` 逐字节相同的旧行降级为 note，新用仍报错 |
 | 禁 import/export/require/fetch/XMLHttpRequest | `tools/check.js` 禁用 API 扫描 |
 | 纯文件不碰 document/window | `tools/check.js` 纯度扫描；`tests/load.js` 用裸 vm 二次兜底 |
 | 删/改函数后不留失效引用 | `tools/check.js` 拒绝调用没有任何文件声明的名字 |
 | 页面里按 id 查找的元素都必须存在 | `tests/source.test.js` |
 | 题集数据必须用求解器证明 | `npm run task2`（`tests/problems.test.js` + `problem-set.test.js` 用 `tests/helpers/` 求解器）；`node tools/verify-problems.js` 在规则引擎上重放每个分支 |
 | 行尾符不可变 | `.gitattributes` + `tests/build.test.js` 逐字节比对 |
+| 400px 无横滚、按钮 ≥44px、对比度 ≥4.5:1 | `tests/browser/quality.test.js`（Task 9 收尾时修） |
 
 ## 需求清单
 
 来自 PLAN.md 的九个任务（当前状态以 `npm test` 实测为准，2026-12-27 核对）：
 
 - [x] 计划与测试骨架（PLAN.md、original.html、tests/、stub 题集）
-- [x] 仓库 lint 与验证工具（tools/check.js + verify-problems.js，各带测试，/correct 产出）
-- [x] Task 1：写 tools/split.js 和 tools/build.js，把 original.html 拆成 src/ 再逐字节拼回（arena 三候选竞技，c1 为 base；tests/build.test.js 通过）
-- [ ] Task 2（Claude）：写 8 课 + 12 题的真题集 `src/js/40-problems.js` 替换 stub，用 `tests/helpers/solver.js` 证明每题唯一正解（当前缺失，problems/problem-set 测试报 ENOENT）
-- [x] Task 3：写 src/js/45-player.js（题目的步进逻辑，纯函数，tests/player.test.js 通过）
-- [x] Task 4：写 src/js/50-problems-ui.js 课程/题目界面，更新 70-route.js 和 page-top.html，进度存 go-adv-progress（文件未建；可用 stub 题集先行）
-- [x] Task 5：写 src/js/55-setup.js（对局状态、超级劫、让子、存档），改 20-bot.js 的 search（文件未建）
-- [ ] Task 6：重写 src/js/60-game.js 对局界面（新控件、悔棋、认输、落子确认、存档恢复）
-- [ ] Task 7（Claude）：强化电脑对手（RAVE、应劫、提子意识），跑 tests/match.js，对局胜率 ≥65/100 才接受
-- [ ] Task 8：写 src/js/65-review.js 和 68-review-ui.js（胜率图、三大失误、计算机提示、SGF 导出；需先有 Task 7）
-- [ ] Task 9（Claude）：合并真题集和新引擎，浏览器全流程验证，发布到同一链接，推送 commits
+- [x] 仓库 lint 与验证工具（tools/check.js + verify-problems.js，各带测试）
+- [x] Task 1：拆分/拼合页面（tools/split.js + tools/build.js，tests/build.test.js 通过）
+- [ ] Task 2：写 8 课 + 12 题的真题集 `src/js/40-problems.js` 替换 stub，用 `tests/helpers/solver.js` 证明每题唯一正解（当前仍是 stub，problem-set/problems 测试多项失败）
+- [x] Task 3：`src/js/45-player.js` 题目步进逻辑（tests/player.test.js 通过）
+- [x] Task 4：`src/js/50-problems-ui.js` 课程/题目界面，更新 `70-route.js` 和 `page-top.html`，进度存 `go-adv-progress`（tests/browser/problems.test.js 全过）
+- [x] Task 5：`src/js/55-setup.js` 对局状态、超级劫、让子、存档，并按要求改 `20-bot.js` 的 `search`（tests/setup.test.js、tests/bot.test.js 通过）
+- [x] Task 6：重写 `src/js/60-game.js` 对局界面，新控件、悔棋、认输、落子确认、存档恢复（tests/browser/game.test.js 全过）
+- [ ] Task 7：强化电脑对手（RAVE、应劫、提子意识、`also`/`least` 选项、局势已定时 pass），跑 tests/match.js，对局胜率 ≥65/100 才接受（strength.test.js 8 项中 5 项失败：一/二线路开局、先提子、局势已定 pass、单步劣着评估、慢设备局数）
+- [ ] Task 8：写 `src/js/65-review.js` 和 `68-review-ui.js`（胜率图、三大失误、top-moves 提示、SGF 导出；需先有 Task 7；tests/review.test.js 因 65-review.js 缺失整文件报错，browser/review.test.js 13 项失败）
+- [ ] Task 9：合并真题集和新引擎，浏览器全流程验证（360–1200px 质量测试当前 6 项失败：横向滚动、44px 按钮、对比度），发布到同一链接，推送 commits
