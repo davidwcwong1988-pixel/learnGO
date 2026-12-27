@@ -19,7 +19,7 @@
     "task6": "node --test --test-concurrency=1 tests/source.test.js tests/browser/game.test.js",
     "task7": "node --test tests/bot.test.js tests/strength.test.js && node tests/match.js",
     "task8": "node --test --test-concurrency=1 tests/source.test.js tests/review.test.js tests/browser/review.test.js",
-    "task9": "node --test --test-concurrency=1"
+    "task9": "node --test --test-concurrency=1 \"tests/**/*.test.js\" \"tools/**/*.test.js\""
   },
   "devDependencies": {
     "playwright-core": "1.63.0"

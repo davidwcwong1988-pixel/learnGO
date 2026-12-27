@@ -90,5 +90,5 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 - [x] Task 6：重写 `src/js/60-game.js` 对局界面，新控件、悔棋、认输、落子确认、存档恢复（tests/browser/game.test.js 全过）
 - [x] Task 7：强化电脑对手（Claude 完成，对原版引擎 65 胜 0 负）
 - [x] 审查意见四条（`REVIEW.md`，2026-12-27 修复完成，`npm run review` 64 项全过：pass 结束劫、题目做完后忽略点击、Show answer 后可 Take back 回起点、电脑认输改用 `endByResign`）
-- [x] Task 8：写 `src/js/65-review.js` 和 `68-review-ui.js`（胜率图、三大失误、top-moves 提示、SGF 导出/复制；当前 14 项失败：tests/review.test.js 因 65-review.js 缺失整文件报错，browser/review.test.js 13 项失败）
-- [ ] Task 9：合并真题集和新引擎，浏览器全流程验证（360–1200px 质量测试当前 6 项失败：横向滚动、44px 按钮、对比度），发布到同一链接，推送 commits
+- [x] Task 8：写 `src/js/65-review.js` 和 `68-review-ui.js`（胜率图、三大失误、top-moves 提示、SGF 导出/复制，`npm run task8` 23 项全过）
+- [ ] Task 9：最终检查与发布（`npm run task9` 176 项全过、截图核对完成，并修复了 disabled PASS 按钮的文字对比度；剩下发布到同一链接和推送 commits）
