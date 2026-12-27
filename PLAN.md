@@ -15,18 +15,18 @@
 | # | Task | Who | Why |
 |---|---|---|---|
 | 1 | Split the page into files | **Local** | A small script with an exact pass/fail check |
-| 2 | Write the 8 lessons and 12 problems | **Claude** | Every answer must be proved by a solver |
+| 2 | Write the 8 lessons and 12 problems | **Claude, done** | In `ready/40-problems.js` |
 | 3 | Problem player (logic) | **Local** | One pure file, tests supplied |
 | 4 | Lessons and problems screens | **Local** | Browser tests supplied |
 | 5 | Game rules, setup and saving | **Local** | Pure functions, tests supplied |
 | 6 | Game screen | **Local** | Browser tests supplied |
-| 7 | Stronger computer opponent | **Claude** | A mistake here doesn't crash, it just plays badly |
-| 8 | Game review | **Local** | Needs Task 7 first. Tests supplied |
+| 7 | Stronger computer opponent | **Claude, done** | In `ready/20-bot.js` |
+| 8 | Game review | **Local** | Tests supplied |
 | 9 | Final check and publish | **Claude** | Publishes to the same link |
 
-**Order:** 1, 3, 4, 5, 6, 7, 8, 9. Task 2 can run at any time, and Task 4 uses a stand-in problem until it is ready. Task 7 can start as soon as Task 5 is done. Task 8 must wait for Task 7, because today's engine is too weak to judge moves.
+**Order:** 1, 3, 4, 5, 6, 8, 9. Tasks 2 and 7 are finished and wait in the `ready` folder. After Task 1, `npm run ready` copies them into `src/js`.
 
-**Why Task 2 should not go to a local model:** Go problems can look right and be wrong. The first sample drafted for this plan had a "wrong" move that also captured the stones. It was caught only by reading it out further.
+**Why Task 2 did not go to a local model:** Go problems can look right and be wrong. The first sample drafted for this plan had a "wrong" move that also captured the stones. It was caught only by reading it out further.
 
 **Size:** the largest local task (8) needs about 14,000 tokens of source open, so all of them fit a 64k context.
 
@@ -94,13 +94,13 @@ For a player who knows the rules and wants to read 3 to 9 moves ahead.
 |---|---|---|
 | `original.html` | Today's page. Never edit | supplied |
 | `tests/` | Supplied. See section 6. Never edit | supplied |
-| `stub/40-problems.js` | Stand-in problem set | supplied |
+| `ready/*.js` | Claude's finished files. `npm run ready` copies them into `src/js`. Never edit | supplied |
 | `tools/split.js`, `tools/build.js` | Cut the page up, join it again | 1 |
 | `src/page-top.html`, `src/page-bottom.html` | Markup and CSS around the script | 1, 4, 6, 8 |
 | `src/js/10-rules.js` | Board and captures (class `Go`) | 1 |
-| `src/js/20-bot.js` | Computer player | 1, 5, 7 |
+| `src/js/20-bot.js` | Computer player. From `ready/` | 7 |
 | `src/js/30-board.js` | Drawing, taps, the cat | 1, 6, 8 |
-| `src/js/40-problems.js` | Lesson and problem data | 2, 4 |
+| `src/js/40-problems.js` | Lesson and problem data. From `ready/` | 2 |
 | `src/js/45-player.js` | Steps through a problem (pure) | 3 |
 | `src/js/50-problems-ui.js` | Lessons and problems screens | 4 |
 | `src/js/55-setup.js` | Game state, superko, handicap, saving (pure) | 5 |
@@ -127,6 +127,7 @@ These are the things most likely to annoy a real player. Each one has a test.
 | `npm run task1` to `npm run task9` | One task. Run it before you start, to see it fail, and until it passes |
 | `npm test` | Everything. Tests for unfinished tasks fail, which is expected |
 | `npm run check:tests` | The problem solver and proof checker themselves |
+| `npm run ready` | Not a test. Copies Claude's finished files into `src/js` |
 
 | File in `tests/` | What it protects |
 |---|---|
@@ -171,9 +172,9 @@ The browser tests build the page first, so they always test your latest source.
 
 ---
 
-## Task 2: Lessons and problems (Claude)
+## Task 2: Lessons and problems (Claude, done)
 
-**Files:** replace `src/js/40-problems.js`. Tests: `tests/problems.test.js`, `tests/problem-set.test.js`.
+**Files:** `ready/40-problems.js`. Tests: `tests/problems.test.js`, `tests/problem-set.test.js`.
 
 **Produces:** `LESSONS` (8) and `PUZZLES` (12), both arrays of this shape:
 
@@ -184,7 +185,7 @@ The browser tests build the page first, so they always test your latest source.
   body:["First paragraph.","Second paragraph."],
   rows:[".O.OX..", ...],           // X Black, O White, . empty; Black moves first
   target:"bd",                     // the stone to capture, or Black's stone to save (not for endgame)
-  area:["ad","ae","bd", ...],      // every point that matters to the answer
+  area:["ad","ae","bd", ...],      // every point that matters; stones with a way out of it are safe
   tree:{                           // Black's moves from here
     ad:{r:"ok", w:"ae", next:{ad:{r:"ok", end:"captured"}, "*":{r:"no", w:"ad", end:"escapes"}}},
     ae:{r:"no", w:"ad", end:"escapes"},
@@ -196,9 +197,7 @@ The browser tests build the page first, so they always test your latest source.
 - The first `ok` move in each `tree` or `next` is the main line.
 - Every `tree` and `next` has a `"*"` answer.
 
-- [ ] **Step 1:** Choose positions and let the solver in `tests/helpers/solver.js` prove each one. The winning move must hold even if White wins every ko. The ko lesson is the exception.
-- [ ] **Step 2:** Generate each tree from the solver, with an answer for every winning move in the area.
-- [ ] **Step 3:** Run `npm run task2`. Expected: PASS. It proves every mark in every tree, then checks the size, mix and difficulty of the set.
+Every right, wrong and ko mark is proved by `npm run task2`, which reads each answer out with a separate solver. Run it again after any change to the data.
 
 ---
 
@@ -247,7 +246,7 @@ mainLine(prob)               // -> ["ad","ae","ad"], Black and White in turn
 
 ## Task 4: Lessons and problems screens (Local)
 
-**Files:** delete `src/js/40-lessons.js` and `src/js/50-puzzles.js`, but read them first for the pattern. Copy `stub/40-problems.js` to `src/js/`. Create `src/js/50-problems-ui.js`. Edit `src/page-top.html` and `src/js/70-route.js`. Read `src/js/30-board.js`. Tests: `tests/browser/problems.test.js`, `tests/source.test.js`.
+**Files:** delete `src/js/40-lessons.js` and `src/js/50-puzzles.js`, but read them first for the pattern. Run `npm run ready` to bring in `40-problems.js` and `20-bot.js`. Create `src/js/50-problems-ui.js`. Edit `src/page-top.html` and `src/js/70-route.js`. Read `src/js/30-board.js`. Tests: `tests/browser/problems.test.js`, `tests/source.test.js`.
 
 **Uses:** Task 3's functions; from `30-board.js`: `Board(svg, getState, onPlay)`, `say(el, text, kind)`, `pips(el, n, current, done)`; and `$(id)`.
 
@@ -274,14 +273,14 @@ mainLine(prob)               // -> ["ad","ae","ad"], Black and White in turn
 | Last Next button | lessons: `Try the problems`; problems: `Play a game` |
 | `claude:search` tag | Learn and play Go, advanced edition. Eight interactive lessons cover ladders, nets, snapback, eye shape, capturing races, ko and endgame. Twelve multi-move problems follow, where White answers every move. Then play 9x9 or 13x13 against the computer and review the game. Looks like a fine print in red ink on ivory with a wooden board. Also called weiqi or baduk, tsumego trainer. |
 
-- [ ] **Step 6:** Run `npm run task4`. Expected: PASS. One test is skipped while there is only one lesson. Then build and look at the page once yourself.
+- [ ] **Step 6:** Run `npm run task4`. Expected: PASS. Then build and look at the page once yourself.
 - [ ] **Step 7:** `git add -A`, `git commit -m "add lesson and problem screens"`
 
 ---
 
 ## Task 5: Game rules, setup and saving (Local)
 
-**Files:** create `src/js/55-setup.js`. Edit `src/js/20-bot.js` (function `search` only). Read `src/js/10-rules.js`. Tests: `tests/setup.test.js`, `tests/bot.test.js`.
+**Files:** create `src/js/55-setup.js`. Read `src/js/10-rules.js`. `search` is already in `src/js/20-bot.js`; don't edit it. Tests: `tests/setup.test.js`, `tests/bot.test.js`.
 
 **Produces:**
 
@@ -297,7 +296,7 @@ restoreGame(text)                   // -> state, or null if the text is unusable
 shouldResign(rates, moveCount, size)
 needsConfirm(size, boardPx)
 search(root, colour, komi, ms, done, opts)  // -> {cancel:function(){}}
-   // done({p, rate, n, top:[{p, rate, n}, ...]}); opts may be {seen:Set}
+   // done({p, rate, n, top:[{p, rate, n}, ...]}); p is -1 for a pass; opts may be {seen:Set}
 ```
 
 - [ ] **Step 1:** Run `node --test tests/setup.test.js tests/bot.test.js`. Expected: FAIL, `55-setup.js` not found.
@@ -311,10 +310,7 @@ search(root, colour, komi, ms, done, opts)  // -> {cancel:function(){}}
   - `shouldResign` is true when `moveCount` is at least `size * 4` and the last three rates are all under 0.04.
   - `needsConfirm` is true when `boardPx / (size + 1)` is under 30.
 - [ ] **Step 3:** Run `node --test tests/setup.test.js`. Expected: PASS, 8 tests.
-- [ ] **Step 4:** Change `search` in `20-bot.js`:
-  - `top` is up to three moves, most searched first. `p`, `rate` and `n` stay as they are now.
-  - Leave out moves that `repeats` rejects when `opts.seen` is given. If none are left, `p` is `-1`, which means pass.
-  - Return `{cancel}`. After `cancel()`, `done` is never called.
+- [ ] **Step 4:** Run `node --test tests/bot.test.js`. Expected: PASS, 3 tests. It uses your `repeats` with the finished engine.
 - [ ] **Step 5:** Run `npm run task5`. Expected: PASS, 11 tests.
 - [ ] **Step 6:** `git add -A`, `git commit -m "add game state, superko, handicap and saving"`
 
@@ -360,11 +356,11 @@ search(root, colour, komi, ms, done, opts)  // -> {cancel:function(){}}
 
 ---
 
-## Task 7: Stronger computer opponent (Claude)
+## Task 7: Stronger computer opponent (Claude, done)
 
-**Files:** edit `src/js/20-bot.js`. Tests: `tests/bot.test.js`, `tests/strength.test.js`, `tests/match.js`.
+**Files:** `ready/20-bot.js`. Tests: `tests/bot.test.js`, `tests/strength.test.js`, `tests/match.js`.
 
-**Produces:** the same `search` as Task 5, with two more options for Task 8:
+**Produces:** `search` as described in Task 5, with two more options for Task 8:
 
 ```js
 opts.also   // a point p. The result gains also:{best, played}: the winning chances of the best move
@@ -372,12 +368,7 @@ opts.also   // a point p. The result gains also:{best, played}: the winning chan
 opts.least  // keep going past `ms` until at least this many games are played
 ```
 
-**Starting point, measured in Node on Claude's workspace:** 3,919 random games a second on an empty 9x9, 1,319 on 13x13, 367 on 19x19. Today's engine opens on the second line, misses a double atari, and never passes, so `strength.test.js` fails on it.
-
-- [ ] **Step 1:** Make the random games answer atari, take captures and follow common local shapes. Share results between related positions (RAVE).
-- [ ] **Step 2:** Return `p:-1` (pass) when the game is settled and the other side would gain nothing by moving first.
-- [ ] **Step 3:** Add `also` and `least`. Leave any built-in bonus out of the winning chances reported.
-- [ ] **Step 4:** Run `npm run task7`. Expected: PASS. It ends with a match against `original.html`'s engine on 9x9, komi 7.5, 100 ms a move, swapping colours. The new engine must win at least 65 of 100. `node tests/match.js 20` gives a quicker look.
+**Result:** it won 65 games in a row against the first version's engine on 9x9 (the gate was 65 of 100), and 12 of 12 on 13x13. It finds forced captures and key points, opens sensibly, and passes when the game is settled. `npm run task7` repeats the check and the match.
 
 ---
 
@@ -431,7 +422,7 @@ toSgf(state, result)     // -> SGF text
 
 ## Task 9: Final check and publish (Claude)
 
-- [ ] **Step 1:** Join the real problem set (Task 2) and the new engine (Task 7) with the local work.
+- [ ] **Step 1:** Run `npm run ready` on the finished local work.
 - [ ] **Step 2:** Run `npm run task9`. Expected: every test passes, including the page quality tests at 360, 400, 700 and 1200px wide.
 - [ ] **Step 3:** Look at every screen, and play and review one 9x9 and one 13x13 game.
 - [ ] **Step 4:** Publish to the same artifact link.

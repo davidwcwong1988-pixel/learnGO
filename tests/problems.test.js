@@ -1,4 +1,4 @@
-// Proves the lesson and problem data. Works on the stand-in problem and on the full set.
+// Proves the lesson and problem data.
 const test=require("node:test"),assert=require("node:assert/strict");
 const {LESSONS,PUZZLES}=require("./load")(["40-problems.js"],["LESSONS","PUZZLES"]);
 const prove=require("./helpers/prove");

@@ -2,9 +2,12 @@
   "name": "learn-go",
   "private": true,
   "description": "Learn and play Go (Adv)",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node tools/build.js",
+    "ready": "node ready/install.js",
     "test": "node --test --test-concurrency=1",
     "check:tests": "node --test tests/solver.test.js tests/prove.test.js",
     "task1": "node --test tests/build.test.js",
@@ -17,5 +20,7 @@
     "task8": "node --test --test-concurrency=1 tests/source.test.js tests/review.test.js tests/browser/review.test.js",
     "task9": "node --test --test-concurrency=1"
   },
-  "devDependencies": { "playwright-core": "1.63.0" }
+  "devDependencies": {
+    "playwright-core": "1.63.0"
+  }
 }

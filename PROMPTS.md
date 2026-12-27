@@ -1,6 +1,6 @@
 # Prompts for the local model
 
-One prompt per task. Paste them in this order: **1, 3, 4, 5, 6**, then **8** once Claude's Task 7 has been merged. Tasks 2, 7 and 9 are Claude's.
+One prompt per task. Paste them in this order: **1, 3, 4, 5, 6, 8**. Claude has finished Tasks 2 and 7, and does Task 9 at the end.
 
 ## Before the first prompt (you, once)
 
@@ -18,14 +18,24 @@ git checkout -b local-build
 - Start a **new chat for every task**. Old chats fill the context window.
 - Give the model at least 64k of context.
 
+**Already started with an earlier copy of these prompts?** Commit your work, then run these three commands. The last one brings in Claude's finished files. Carry on with the next task from this version.
+
+```
+git fetch origin
+git merge origin/main
+npm run ready
+```
+
+If you haven't finished Task 1 yet, skip `npm run ready` for now. Task 4 runs it.
+
 ## After every task (you)
 
 ```
 npm run task1
-git diff --stat main -- tests original.html PLAN.md
+git diff --stat origin/main -- tests ready original.html PLAN.md
 ```
 
-Use the number of the task you just finished. The first command must pass. The second must print nothing: if it lists a file, the model changed something it was told not to, so undo that with `git checkout main -- tests original.html PLAN.md` and run the task again. Then `git push -u origin local-build`.
+Use the number of the task you just finished. The first command must pass. The second must print nothing: if it lists a file, the model changed something it was told not to, so undo that with `git checkout origin/main -- tests ready original.html PLAN.md` and run the task again. Then `git push -u origin local-build`.
 
 ---
 
@@ -51,7 +61,7 @@ LOOP: run "npm run task1", read the first failure, fix your code, run it again.
 Run one command at a time.
 
 RULES
-- Never edit anything in tests/, original.html or PLAN.md. If a test looks wrong, stop and tell me why.
+- Never edit anything in tests/ or ready/, original.html or PLAN.md. If a test looks wrong, stop and tell me why.
 - If the same test fails three times, stop. Show me the failure and what you tried.
 
 WHEN IT PASSES: run "node tools/split.js", then "node tools/build.js", then "npm run task1" again.
@@ -82,7 +92,7 @@ LOOP: run "npm run task3", read the first failure, fix your code, run it again.
 Run one command at a time.
 
 RULES
-- Never edit anything in tests/, original.html or PLAN.md. If a test looks wrong, stop and tell me why.
+- Never edit anything in tests/ or ready/, original.html or PLAN.md. If a test looks wrong, stop and tell me why.
 - If the same test fails three times, stop. Show me the failure and what you tried.
 
 WHEN IT PASSES (6 tests), commit with: git add -A, then git commit -m "add problem player"
@@ -98,12 +108,13 @@ You are working in the learnGO folder, a web page for the board game Go. Do Task
 
 READ FIRST: in PLAN.md, sections 3, 4 and 5 and "Task 4". Then these files, in this order:
 src/js/40-lessons.js and src/js/50-puzzles.js (the old screens, for the pattern), src/js/30-board.js,
-src/js/45-player.js, src/js/70-route.js, stub/40-problems.js, tests/browser/problems.test.js.
+src/js/45-player.js, src/js/70-route.js and tests/browser/problems.test.js.
+For the data format, read "Task 2" in PLAN.md. Do not open 40-problems.js. It is long and finished.
 In src/page-top.html, read only the sections v-learn and v-puzzles, the header, the tabs and the claude:search tag.
 
 CHANGE ONLY
 - Delete src/js/40-lessons.js and src/js/50-puzzles.js.
-- Copy stub/40-problems.js to src/js/40-problems.js without changing it.
+- Run "npm run ready". It copies the finished 40-problems.js and 20-bot.js into src/js. Never edit those two.
 - Create src/js/50-problems-ui.js.
 - Edit src/page-top.html and src/js/70-route.js.
 Do not touch src/js/60-game.js. That is Task 6.
@@ -127,10 +138,10 @@ WATCH OUT
 - Use textContent for all text.
 
 LOOP: run "npm run task4", read the first failure, fix your code, run it again. It builds the page for you.
-Run one command at a time. One skipped test is normal.
+Run one command at a time. The browser part takes about a minute.
 
 RULES
-- Never edit anything in tests/, original.html, index.html or PLAN.md. If a test looks wrong, stop and tell me why.
+- Never edit anything in tests/ or ready/, original.html, index.html or PLAN.md. If a test looks wrong, stop and tell me why.
 - If the same test fails three times, stop. Show me the failure and what you tried.
 
 WHEN IT PASSES, commit with: git add -A, then git commit -m "add lesson and problem screens"
@@ -144,15 +155,20 @@ Finish by telling me: the files you changed, the last test output, and anything 
 ```
 You are working in the learnGO folder, a web page for the board game Go. Do Task 5 of PLAN.md and nothing else.
 
-READ FIRST: in PLAN.md, sections 3 and 4 and "Task 5". Then src/js/10-rules.js, src/js/20-bot.js,
-src/js/45-player.js, tests/setup.test.js and tests/bot.test.js.
+READ FIRST: in PLAN.md, sections 3 and 4 and "Task 5". Then src/js/10-rules.js, src/js/45-player.js,
+tests/setup.test.js and tests/bot.test.js.
 
-CHANGE ONLY: create src/js/55-setup.js, and edit the function "search" in src/js/20-bot.js.
-55-setup.js holds functions only. It must not use document or window. Write ES5: var and function.
+CREATE ONLY: src/js/55-setup.js. It holds functions only. It must not use document or window.
+Write ES5: var and function, no arrow functions, no classes.
+Do not edit src/js/20-bot.js. The function "search" is finished. If src/js/20-bot.js is not the finished one,
+run "npm run ready" once.
 
 DO IT IN THIS ORDER
-1. 55-setup.js. Check it with: node --test tests/setup.test.js   (8 tests)
-2. The change to search. Check it with: node --test tests/bot.test.js   (3 tests)
+1. key, repeats, handicapPoints, newGameState.
+2. playMove, saveGame, restoreGame.
+3. shouldResign, needsConfirm.
+Check with: node --test tests/setup.test.js   (8 tests)
+Then: node --test tests/bot.test.js   (3 tests, they use your repeats)
 
 WATCH OUT
 - repeats(): work on a clone and set clone.ko = -1 first. Compare the key AFTER the move with the Set.
@@ -160,14 +176,12 @@ WATCH OUT
 - After a pass, set go.ko = -1. After a stone, set passes back to 0 and add the new key to seen.
 - With a handicap, White (2) moves first and komi is 0.5.
 - restoreGame(): one try/catch around everything. Return null for any text that is not a valid version 1 save.
-- search(): keep the way it thinks exactly as it is. Only add the top list, opts.seen and cancel().
-  After cancel(), done must never be called.
 
 LOOP: run "npm run task5", read the first failure, fix your code, run it again.
 Run one command at a time.
 
 RULES
-- Never edit anything in tests/, original.html or PLAN.md. If a test looks wrong, stop and tell me why.
+- Never edit anything in tests/ or ready/, original.html or PLAN.md. If a test looks wrong, stop and tell me why.
 - If the same test fails three times, stop. Show me the failure and what you tried.
 
 WHEN IT PASSES (11 tests), commit with: git add -A, then git commit -m "add game state, superko, handicap and saving"
@@ -211,7 +225,7 @@ LOOP: run "npm run task6", read the first failure, fix your code, run it again. 
 Run one command at a time.
 
 RULES
-- Never edit anything in tests/, original.html, index.html or PLAN.md. If a test looks wrong, stop and tell me why.
+- Never edit anything in tests/ or ready/, original.html, index.html or PLAN.md. If a test looks wrong, stop and tell me why.
 - If the same test fails three times, stop. Show me the failure and what you tried.
 
 WHEN IT PASSES (28 game tests and 4 source tests), commit with: git add -A, then git commit -m "rebuild game screen"
@@ -222,12 +236,10 @@ Finish by telling me: the files you changed, the last test output, and anything 
 
 ## Prompt for Task 8: game review
 
-Wait until Claude's stronger engine (Task 7) is on `main`, then run `git merge main` on your branch first.
-
 ```
 You are working in the learnGO folder, a web page for the board game Go. Do Task 8 of PLAN.md and nothing else.
 
-READ FIRST: in PLAN.md, sections 3, 4 and 5, the "Produces" part of Task 7, and "Task 8".
+READ FIRST: in PLAN.md, sections 3, 4 and 5, the "Produces" part of Task 7, and "Task 8". Do not open src/js/20-bot.js.
 Then src/js/60-game.js, src/js/55-setup.js, src/js/30-board.js, tests/review.test.js and tests/browser/review.test.js.
 In src/page-top.html, read only the section v-play.
 
@@ -255,7 +267,7 @@ LOOP: run "npm run task8", read the first failure, fix your code, run it again. 
 Run one command at a time. The browser part takes about a minute.
 
 RULES
-- Never edit anything in tests/, original.html, index.html or PLAN.md. If a test looks wrong, stop and tell me why.
+- Never edit anything in tests/ or ready/, original.html, index.html or PLAN.md. If a test looks wrong, stop and tell me why.
 - If the same test fails three times, stop. Show me the failure and what you tried.
 
 WHEN IT PASSES, commit with: git add -A, then git commit -m "add game review"
