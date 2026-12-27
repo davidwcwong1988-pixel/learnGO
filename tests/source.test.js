@@ -18,6 +18,6 @@ test("tested logic files run without a page",()=>{
     assert.doesNotThrow(()=>vm.runInContext((f.startsWith("10")?"":read("10-rules.js"))+read(f),vm.createContext({})),f);
 });
 test("no review comment is still open in the source",()=>{
-  const open=files.flatMap(f=>read(f).split("\n").map((l,i)=>/\bREVIEW \d/.test(l)?`${f}:${i+1} ${l.trim().slice(0,70)}`:null).filter(Boolean));
+  const open=[...files,"page-top.html"].flatMap(f=>(f==="page-top.html"?top:read(f)).split("\n").map((l,i)=>/\bREVIEW \d/.test(l)?`${f}:${i+1} ${l.trim().slice(0,70)}`:null).filter(Boolean));
   assert.deepEqual(open,[]);
 });

@@ -276,6 +276,12 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
 .rules{margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--ink);font-size:14px}
 .rules b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px}
 .rules p{margin:0 0 6px;max-width:none}.rules p:last-child{margin:0}
+/* REVIEW 9 (layout): on a phone the board comes after all the menus and rules. At max-width 760px, show the board of
+   #v-play first (order:-1 on its boardbox). Leave the lessons and problems as they are.
+   Test: "on a phone the board comes before". Delete this comment when it passes. */
+/* REVIEW 10b (layout): .rrec{display:block} beats the hidden attribute, so an empty box shows. Add .rrec[hidden]{display:none}.
+   Also give #rSwings the class "row", with some space below it, so its buttons do not touch each other or rCopy.
+   Tests: "the record box stays hidden" and "the mistake buttons do not touch". Delete this comment when they pass. */
 .review{grid-column:1/-1;margin-top:30px;padding-top:22px;border-top:1px solid var(--ink)}
 .rchart{display:block;width:100%;max-width:560px;height:auto;margin:12px 0 14px;border:1px solid var(--ink);border-radius:2px;background:var(--paper)}
 .rline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
@@ -347,6 +353,11 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
         </div>
       </div>
       <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg></div>
+      <!-- REVIEW 8 (layout): on a computer screen this panel starts far below the board, so you cannot see the board while stepping.
+           Move the whole rPanel div INSIDE the boardbox div above, right after the svg gBoard.
+           Inside the panel use this order: the step buttons, rText, rStatus, the chart, rSwings, rCopy, rRecord, the last note.
+           Then .review no longer needs grid-column, and less top margin. Test: "the step buttons sit right under the board".
+           Delete this comment when it passes. -->
       <div class="review" id="rPanel" hidden>
         <p class="count caps">Review</p>
         <p class="status" id="rStatus" role="status"></p>
@@ -988,6 +999,8 @@ function promptTurn(){
 function refresh(){
   $("gB").textContent=game.s.caps[1]+" captured";
   $("gW").textContent=game.s.caps[2]+" captured";
+  /* REVIEW 10a: turn gResign off as well when game.s.over is true. It must stay on while the computer is thinking.
+     Test: "Resign is off once the game is over". Delete this comment when it passes. */
   $("gPass").disabled=game.s.over||game.thinking;
   $("gUndo").disabled=game.thinking||!game.s.moves.length;
   hintSync();
@@ -1246,6 +1259,10 @@ function rChart(){
 
 /* The board at the position being viewed, with the computer's choice marked when it
    differs from the move played. */
+/* REVIEW 7 (bug): the mark disappears as soon as the mouse moves over the board.
+   Board() redraws through gameState(), which does not know these marks. Keep them on `review` (for example review.marks),
+   let gameState() pass them on, and end rDraw() with gBoard.render() instead of calling draw() itself.
+   Test: "the computer's choice stays marked". Delete this comment when it passes. */
 function rDraw(){
   var rv=review;if(!rv)return;
   var j=rv.view,st=rv.states[j],marks=[];
@@ -1307,6 +1324,10 @@ function rStop(){
 }
 
 /* The computer's top moves on the board while the hint box is checked. */
+/* REVIEW 6 (bug): this also searches while the computer is thinking. The two searches share the time,
+   so the computer plays weaker, and the board shows ITS best moves to the player.
+   Search only when it is the player's turn: not while game.thinking, and not on the computer's turn.
+   Test: "top moves appear only on your turn". Delete this comment when it passes. */
 function hintSync(){
   if(hintSearch){hintSearch.cancel();hintSearch=null}
   goMarks=[];
@@ -1344,6 +1365,9 @@ $("rCopy").addEventListener("click",function(){
   if(pr&&pr.then)pr.then(function(){rec.hidden=true},function(){show()});
   else show();
 });
+/* REVIEW 5 (bug): a click only OPENS a menu, but it already closes the review here.
+   Listen for "click" on the two buttons (gNew, gUndo) and for "change" on the five menus.
+   Tests: "opening a setup menu" and "changing the board size after a game". Delete this comment when they pass. */
 ["gNew","gUndo","gSize","gLevel","gColor","gKomi","gHandi"].forEach(function(id){
   $(id).addEventListener("click",rStop);
   $(id).addEventListener("change",rStop);

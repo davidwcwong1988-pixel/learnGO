@@ -134,3 +134,11 @@ test("on a phone, 13x13 previews on the first tap and plays on the second",()=>w
 test("on a phone, 9x9 plays on the first tap",()=>withPage({hash:"#play",width:400,height:800,touch:true},async page=>{
   await friend(page);await tap(page,B,"gg",true);assert.equal(stones(await board(page,B)),1);
 }));
+test("on a phone the board comes before the setup menus and the rules",()=>withPage({hash:"#play",width:400,height:800,touch:true},async page=>{
+  const y=async id=>(await page.locator(id).boundingBox()).y;
+  assert.ok(await y(B)<await y("#gPass"),"board above the Pass button");assert.ok(await y(B)<await y("#gSize"),"board above the menus");
+}));
+test("Resign is off once the game is over",()=>withPage({hash:"#play"},async page=>{
+  await friend(page);await tap(page,B,"ee");await page.click("#gResign");await page.click("#gResign");assert.equal(await page.isDisabled("#gResign"),true);
+  await page.click("#gNew");assert.equal(await page.isDisabled("#gResign"),false);
+}));

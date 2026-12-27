@@ -73,6 +73,10 @@ function rChart(){
 
 /* The board at the position being viewed, with the computer's choice marked when it
    differs from the move played. */
+/* REVIEW 7 (bug): the mark disappears as soon as the mouse moves over the board.
+   Board() redraws through gameState(), which does not know these marks. Keep them on `review` (for example review.marks),
+   let gameState() pass them on, and end rDraw() with gBoard.render() instead of calling draw() itself.
+   Test: "the computer's choice stays marked". Delete this comment when it passes. */
 function rDraw(){
   var rv=review;if(!rv)return;
   var j=rv.view,st=rv.states[j],marks=[];
@@ -134,6 +138,10 @@ function rStop(){
 }
 
 /* The computer's top moves on the board while the hint box is checked. */
+/* REVIEW 6 (bug): this also searches while the computer is thinking. The two searches share the time,
+   so the computer plays weaker, and the board shows ITS best moves to the player.
+   Search only when it is the player's turn: not while game.thinking, and not on the computer's turn.
+   Test: "top moves appear only on your turn". Delete this comment when it passes. */
 function hintSync(){
   if(hintSearch){hintSearch.cancel();hintSearch=null}
   goMarks=[];
@@ -171,6 +179,9 @@ $("rCopy").addEventListener("click",function(){
   if(pr&&pr.then)pr.then(function(){rec.hidden=true},function(){show()});
   else show();
 });
+/* REVIEW 5 (bug): a click only OPENS a menu, but it already closes the review here.
+   Listen for "click" on the two buttons (gNew, gUndo) and for "change" on the five menus.
+   Tests: "opening a setup menu" and "changing the board size after a game". Delete this comment when they pass. */
 ["gNew","gUndo","gSize","gLevel","gColor","gKomi","gHandi"].forEach(function(id){
   $(id).addEventListener("click",rStop);
   $(id).addEventListener("change",rStop);

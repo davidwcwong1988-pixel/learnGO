@@ -74,6 +74,8 @@ function promptTurn(){
 function refresh(){
   $("gB").textContent=game.s.caps[1]+" captured";
   $("gW").textContent=game.s.caps[2]+" captured";
+  /* REVIEW 10a: turn gResign off as well when game.s.over is true. It must stay on while the computer is thinking.
+     Test: "Resign is off once the game is over". Delete this comment when it passes. */
   $("gPass").disabled=game.s.over||game.thinking;
   $("gUndo").disabled=game.thinking||!game.s.moves.length;
   hintSync();

@@ -2,12 +2,12 @@
 
 Source for "Learn and play Go (Adv)", an interactive page for the board game Go.
 
-The advanced edition is being built. [PLAN.md](PLAN.md) has the nine tasks and who does each one. [PROMPTS.md](PROMPTS.md) has a ready-to-paste prompt for each local task.
+The advanced edition is finished and in use. [PLAN.md](PLAN.md) has the nine tasks and who does each one. [PROMPTS.md](PROMPTS.md) has a ready-to-paste prompt for each local task.
 
 | Path | What it is |
 |---|---|
 | `PLAN.md` | The build plan. Start here |
-| `REVIEW.md` | Open review comments. Fix these before Task 8 |
+| `REVIEW.md` | Open review comments, round 2 |
 | `AGENTS.md` | Rules for agents, each paired with the check that enforces it |
 | `original.html` | Today's page, the beginner version. Open it in a browser. Never edit it |
 | `tests/` | Tests for every task. They fail until each task is done |

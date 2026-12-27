@@ -2,7 +2,7 @@
 
 ## 项目概况
 
-learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面向已懂规则、想练 3–9 步算路的围棋学习者。`original.html` 是初级版页面（永不编辑）；**高级版**（8 个手筋课 + 12 道多步死活题 + 对局 + 复盘）按 `PLAN.md` 的九个任务逐步建造。当前进度：**全部九个任务已完成并发布**（2026-12-27 实测 `npm test` 176 项全过，`npm run task8` 23 项全过）。`docs/agents-update` 已合并回 `main`（fast-forward 到 `fad6928`）并推送到 origin/main。若之后发布到原 artifact 链接，直接用 `main` 上的 `index.html` 即可。
+learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面向已懂规则、想练 3–9 步算路的围棋学习者。`original.html` 是初级版页面（永不编辑）；**高级版**（8 个手筋课 + 12 道多步死活题 + 对局 + 复盘）按 `PLAN.md` 的九个任务逐步建造。当前进度：九个任务都已完成并合入 `main`，页面已更新到原 artifact 链接（2026-12-27，`main` 的 `dfcfcec`，`npm test` 176 项全过）。**下一步：处理 `REVIEW.md` 第二轮的六条审查意见（第 5–10 条，验收：`npm run review`，71 项全过）**。修好后推送，由 Claude 核对并更新页面。目前 `npm test`：185 项，176 过 / 9 败，9 项都来自这轮审查，是预期行为。
 
 技术栈：纯 JavaScript（ES5 风格，只用 `var` 和 `function`）、SVG，无任何库；所有 `src/js/*.js` 最终被拼进同一个函数生成单文件 `index.html`。测试用 Node 22+ 自带的 `node --test`；唯一依赖 `playwright-core`（devDependency，只给浏览器测试用，装一次 `npm install` 即可；页面本身不用任何包）。开发流程：只编辑 `src/`，用 `node tools/build.js` 重新拼出 `index.html`。
 
@@ -14,7 +14,7 @@ learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面�
 | `original.html` | 现在的初级版页面。**永不编辑**，是拆分（Task 1）的原料和引擎对局的基准 |
 | `package.json` | npm 脚本：`npm test`（全部）、`npm run taskN`（单任务验收，N=1–9）、`npm run check:tests`（测试工具自检）、`npm run build` |
 | `ready/` | Claude 完成的文件：`40-problems.js`（8 课 + 12 题）和 `20-bot.js`（电脑对手）。`npm run ready` 把它们拷进 `src/js`。**不可编辑** |
-| `REVIEW.md` | 对 Task 1/3/4/5/6 的四条审查意见，**已全部修复**（`npm run review` 通过），仅作历史记录 |
+| `REVIEW.md` | 第二轮审查意见（第 5–10 条，未修）。源码里对应位置有以 `REVIEW` 加编号开头的注释，修好一条删一条。第一轮四条已修好 |
 | `PROMPTS.md` | PLAN.md 各任务给本地模型的提示词 |
 | `src/js/` | 页面源码，现有 9 个文件：`10-rules`（棋盘/提子引擎）、`20-bot`（电脑对手，来自 `ready/`，勿改）、`30-board`（画盘）、`40-problems`（题集数据，来自 `ready/`，勿改）、`45-player`（题目步进器，纯函数）、`50-problems-ui`（课程/题目界面）、`55-setup`（对局状态、超级劫、让子、存档，纯函数）、`60-game`（对局界面）、`70-route`。Task 8 需新建 `65-review.js` 和 `68-review-ui.js` |
 | `tests/` | Task 1–9 的验收测试，已提供且**不可编辑**；对应任务完成前会失败。`tests/load.js` 把纯函数文件放进裸 vm 里跑；`tests/helpers/`（`solver.js`、`prove.js`）是 Task 2 要用的求解器工具；`tests/browser/` 是 Playwright 浏览器测试（需 Edge/Chrome + `npm install`）；`tests/match.js` 是 Task 7 的对局胜率跑分器 |
@@ -92,4 +92,5 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 - [x] 审查意见四条（`REVIEW.md`，2026-12-27 修复完成，`npm run review` 64 项全过：pass 结束劫、题目做完后忽略点击、Show answer 后可 Take back 回起点、电脑认输改用 `endByResign`）
 - [x] Task 8：写 `src/js/65-review.js` 和 `68-review-ui.js`（胜率图、三大失误、top-moves 提示、SGF 导出/复制，`npm run task8` 23 项全过）
 - [x] Task 9：最终检查与发布（`npm run task9` 176 项全过、浏览器全流程截图核对完成，修复了 disabled PASS 按钮的文字对比度，commits 已推送到 origin/docs/agents-update）
+- [ ] 第二轮审查意见六条（`REVIEW.md` 第 5–10 条，验收 `npm run review`）
 - [x] Task 8：写 src/js/65-review.js 和 68-review-ui.js（2026-12-27 实测 npm run task8 23 项全过、npm test 176 项全过）
