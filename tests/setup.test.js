@@ -26,6 +26,10 @@ test("two passes end the game; a saved game replays to the same position",()=>{
   playMove(s,"");assert.equal(s.over,true);assert.equal(playMove(s,"aa").reason,"over");
 });
 test("a damaged save is ignored",()=>{for(const t of [null,"","{","{\"v\":1}","{\"v\":9}"])assert.equal(restoreGame(t),null)});
+test("a save from another version is ignored even if it looks complete",()=>{
+  const text=saveGame(newGameState({size:9,handicap:0,komi:7.5}));assert.ok(restoreGame(text));
+  assert.equal(restoreGame(JSON.stringify({...JSON.parse(text),v:2})),null);
+});
 test("resign only late and only when hopeless three times running",()=>{
   assert.equal(shouldResign([.03,.02,.01],36,9),true);assert.equal(shouldResign([.03,.02,.01],20,9),false);assert.equal(shouldResign([.03,.20,.01],40,9),false);
 });

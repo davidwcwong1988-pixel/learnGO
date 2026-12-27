@@ -1,12 +1,17 @@
 const test=require("node:test"),assert=require("node:assert/strict");
-const {swings,chartPoints,reviewMs,toSgf,newGameState,playMove}=
-  require("./load")(["10-rules.js","45-player.js","55-setup.js","65-review.js"],["swings","chartPoints","reviewMs","toSgf","newGameState","playMove"]);
+const {swings,steady,chartPoints,reviewMs,toSgf,newGameState,playMove}=
+  require("./load")(["10-rules.js","45-player.js","55-setup.js","65-review.js"],["swings","steady","chartPoints","reviewMs","toSgf","newGameState","playMove"]);
 const plain=x=>JSON.parse(JSON.stringify(x));
-test("swings charges each loss to the player who moved, biggest first, 0.10 and up",()=>{
-  // rates[i] is Black's winning chance after i moves
-  const r=swings([.5,.52,.80,.55,.57],[{c:1,s:"ee"},{c:2,s:"gc"},{c:1,s:"cg"},{c:2,s:"cc"}]);
-  assert.deepEqual(plain(r.map(x=>[x.move,x.c,x.s,Math.round(x.loss*100)])),[[2,2,"gc",28],[3,1,"cg",25]]);
-  assert.deepEqual(plain(swings([.5],[])),[]);
+test("swings lists the costliest moves, biggest first, 0.10 and up, three at most",()=>{
+  const moves=["ee","gc","cg","cc","gg"].map((s,i)=>({c:i%2?2:1,s})),pick=r=>plain(r.map(x=>[x.move,x.c,x.s,x.loss]));
+  assert.deepEqual(pick(swings([0,.28,.25,.02,.09],moves)),[[2,2,"gc",.28],[3,1,"cg",.25]]);
+  assert.deepEqual(pick(swings([.1,.4,.2,.3,.5],moves)).map(x=>x[0]),[5,2,4]);
+  assert.deepEqual(plain(swings([],[])),[]);
+});
+test("steady removes the zigzag from whose turn it is, and keeps a real change",()=>{
+  const r=a=>plain(steady(a)).map(x=>Math.round(x*100)/100);
+  assert.deepEqual(r([.6,.4,.6,.4]),[.5,.5,.5,.5]);assert.deepEqual(r([.2,.2,.2,.8,.8,.8]),[.2,.2,.35,.65,.8,.8]);
+  assert.deepEqual(r([.7]),[.7]);assert.deepEqual(r([]),[]);
 });
 test("chart points fill the box, top is Black winning",()=>{
   assert.deepEqual(plain(chartPoints([.5,1,0],200,100)),[[0,50],[100,0],[200,100]]);
