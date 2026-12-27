@@ -2,7 +2,7 @@
 
 ## 项目概况
 
-learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面向已懂规则、想练 3–9 步算路的围棋学习者。`original.html` 是初级版页面（永不编辑）；**高级版**（8 个手筋课 + 12 道多步死活题 + 对局 + 复盘）按 `PLAN.md` 的九个任务逐步建造。当前进度：Task 1–8 及 `REVIEW.md` 四条审查意见全部完成（2026-12-27 实测 `npm test` 176 项全过，`npm run task8` 23 项全过），Task 9 本地步骤已完成，代码在 `docs/agents-update` 分支并已推送；**剩最后一步：把 `docs/agents-update` 合并到 `main` 并发布到原链接**（需用户/Claude 决定）。2026-12-27 实测 `npm test`：172 项，152 过 / 20 败。失败归属：Task 8 复盘 14 项、页面质量 6 项（Task 9 处理），这是预期行为。
+learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面向已懂规则、想练 3–9 步算路的围棋学习者。`original.html` 是初级版页面（永不编辑）；**高级版**（8 个手筋课 + 12 道多步死活题 + 对局 + 复盘）按 `PLAN.md` 的九个任务逐步建造。当前进度：**全部九个任务已完成并发布**（2026-12-27 实测 `npm test` 176 项全过，`npm run task8` 23 项全过）。`docs/agents-update` 已合并回 `main`（fast-forward 到 `fad6928`）并推送到 origin/main。若之后发布到原 artifact 链接，直接用 `main` 上的 `index.html` 即可。
 
 技术栈：纯 JavaScript（ES5 风格，只用 `var` 和 `function`）、SVG，无任何库；所有 `src/js/*.js` 最终被拼进同一个函数生成单文件 `index.html`。测试用 Node 22+ 自带的 `node --test`；唯一依赖 `playwright-core`（devDependency，只给浏览器测试用，装一次 `npm install` 即可；页面本身不用任何包）。开发流程：只编辑 `src/`，用 `node tools/build.js` 重新拼出 `index.html`。
 
