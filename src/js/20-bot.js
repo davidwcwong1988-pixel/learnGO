@@ -13,8 +13,9 @@ function prior(nd,g,p,c,cap){
   var o=3-c,i,q,lone=true;
   for(i=0;i<4;i++){q=p+g.d[i];if(g.b[q]===o&&g.libs(q)===1){nd.n=4;nd.w=4;return}if(g.b[q]===1||g.b[q]===2)lone=false}
   var xy=g.xy(p),N=g.N;if(lone&&(xy.x===0||xy.y===0||xy.x===N-1||xy.y===N-1)){nd.n=5;nd.w=1}}
-function search(root,color,komi,ms,done){
-  var top=new Node(-2,3-color),t0=performance.now();
+function search(root,color,komi,ms,done,opts){
+  opts=opts||{};
+  var top=new Node(-2,3-color),t0=performance.now(),cancelled=false;
   function iterate(){var g=root.clone(),node=top,c=color,path=[top],i;
     for(;;){
       if(node.untried===null){node.untried=[];node.kids=[];for(i=0;i<g.pts.length;i++){var p=g.pts[i];if(g.b[p]===0&&!g.eye(p,c))node.untried.push(p)}}
@@ -30,11 +31,20 @@ function search(root,color,komi,ms,done){
       if(path.length>70)break}
     var win=playout(g,c)>komi?1:2;
     for(i=0;i<path.length;i++){path[i].n++;if(path[i].c===win)path[i].w++}}
-  function slice(){var t=performance.now();while(performance.now()-t<12)iterate();
-    if(performance.now()-t0<ms){setTimeout(slice,0);return}
-    var best=null;(top.kids||[]).forEach(function(k){if(!best||k.n>best.n)best=k});
-    done(best?{p:best.p,rate:best.n?best.w/best.n:0,n:top.n}:{p:-1,rate:0,n:0})}
-  slice()}
+  function slice(){if(cancelled)return;
+    var t=performance.now();while(performance.now()-t<12)iterate();
+    if(!cancelled&&performance.now()-t0<ms){setTimeout(slice,0);return}
+    if(cancelled)return;
+    var seen=opts.seen,kids=[],i;
+    for(i=0;i<(top.kids||[]).length;i++){var k=top.kids[i];
+      if(k.p>=0&&(!seen||!repeats(root,k.p,color,seen)))kids.push(k)}
+    kids.sort(function(a,b){return b.n-a.n});
+    var list=[],best=null;
+    for(i=0;i<kids.length;i++){if(i<3)list.push({p:kids[i].p,rate:kids[i].n?kids[i].w/kids[i].n:0,n:kids[i].n});
+      if(!best)best=kids[i]}
+    done(best?{p:best.p,rate:best.n?best.w/best.n:0,n:top.n,top:list}:{p:-1,rate:0,n:top.n,top:list})}
+  slice();
+  return {cancel:function(){cancelled=true}}}
 // who owns each point at the end: majority over many random finishes
 function ownership(go,toPlay,runs){var L=go.b.length,own=new Float32Array(L),i,k;
   for(i=0;i<runs;i++){var g=go.clone();playout(g,toPlay);

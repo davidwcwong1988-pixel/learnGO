@@ -370,8 +370,9 @@ function prior(nd,g,p,c,cap){
   var o=3-c,i,q,lone=true;
   for(i=0;i<4;i++){q=p+g.d[i];if(g.b[q]===o&&g.libs(q)===1){nd.n=4;nd.w=4;return}if(g.b[q]===1||g.b[q]===2)lone=false}
   var xy=g.xy(p),N=g.N;if(lone&&(xy.x===0||xy.y===0||xy.x===N-1||xy.y===N-1)){nd.n=5;nd.w=1}}
-function search(root,color,komi,ms,done){
-  var top=new Node(-2,3-color),t0=performance.now();
+function search(root,color,komi,ms,done,opts){
+  opts=opts||{};
+  var top=new Node(-2,3-color),t0=performance.now(),cancelled=false;
   function iterate(){var g=root.clone(),node=top,c=color,path=[top],i;
     for(;;){
       if(node.untried===null){node.untried=[];node.kids=[];for(i=0;i<g.pts.length;i++){var p=g.pts[i];if(g.b[p]===0&&!g.eye(p,c))node.untried.push(p)}}
@@ -387,11 +388,20 @@ function search(root,color,komi,ms,done){
       if(path.length>70)break}
     var win=playout(g,c)>komi?1:2;
     for(i=0;i<path.length;i++){path[i].n++;if(path[i].c===win)path[i].w++}}
-  function slice(){var t=performance.now();while(performance.now()-t<12)iterate();
-    if(performance.now()-t0<ms){setTimeout(slice,0);return}
-    var best=null;(top.kids||[]).forEach(function(k){if(!best||k.n>best.n)best=k});
-    done(best?{p:best.p,rate:best.n?best.w/best.n:0,n:top.n}:{p:-1,rate:0,n:0})}
-  slice()}
+  function slice(){if(cancelled)return;
+    var t=performance.now();while(performance.now()-t<12)iterate();
+    if(!cancelled&&performance.now()-t0<ms){setTimeout(slice,0);return}
+    if(cancelled)return;
+    var seen=opts.seen,kids=[],i;
+    for(i=0;i<(top.kids||[]).length;i++){var k=top.kids[i];
+      if(k.p>=0&&(!seen||!repeats(root,k.p,color,seen)))kids.push(k)}
+    kids.sort(function(a,b){return b.n-a.n});
+    var list=[],best=null;
+    for(i=0;i<kids.length;i++){if(i<3)list.push({p:kids[i].p,rate:kids[i].n?kids[i].w/kids[i].n:0,n:kids[i].n});
+      if(!best)best=kids[i]}
+    done(best?{p:best.p,rate:best.n?best.w/best.n:0,n:top.n,top:list}:{p:-1,rate:0,n:top.n,top:list})}
+  slice();
+  return {cancel:function(){cancelled=true}}}
 // who owns each point at the end: majority over many random finishes
 function ownership(go,toPlay,runs){var L=go.b.length,own=new Float32Array(L),i,k;
   for(i=0;i<runs;i++){var g=go.clone();playout(g,toPlay);
@@ -584,7 +594,94 @@ function problemView(prefix,list,storeKey,words){
   return {load:load}}
 
 var lessonView=problemView("l",LESSONS,"lessons",{count:"Lesson",start:"You are Black. Tap the point you want to play.",nextLabel:"Next lesson",lastLabel:"Try the problems",nextHash:"puzzles"});
-var puzzleView=problemView("p",PUZZLES,"puzzles",{count:"Problem",start:"You are Black. Tap the point you want to play.",nextLabel:"Next puzzle",lastLabel:"Play a game",nextHash:"play"});/* ---------- the game ---------- */
+var puzzleView=problemView("p",PUZZLES,"puzzles",{count:"Problem",start:"You are Black. Tap the point you want to play.",nextLabel:"Next puzzle",lastLabel:"Play a game",nextHash:"play"});/* ---------- game state, superko, handicap and saving (pure) ---------- */
+/* The board as a string of 0, 1, 2 in go.pts order, so two equal boards have equal keys. */
+Go.prototype.key = function () {
+  var s = "", i;
+  for (i = 0; i < this.pts.length; i++) s += this.b[this.pts[i]];
+  return s;
+};
+
+/* True if colour playing at p recreates any position already in the Set `seen`. */
+function repeats(go, p, colour, seen) {
+  var g = go.clone();
+  if (g.play(p, colour) < 0) return false;
+  return seen.has(g.key());
+}
+
+/* Handicap stones in order: top right, bottom left, bottom right, top left, centre. */
+function handicapPoints(size, n) {
+  var d = size === 9 ? 2 : 3, L = size - 1 - d, m = size >> 1;
+  var ord = [[L, d], [d, L], [L, L], [d, d], [m, m]], out = [], i;
+  for (i = 0; i < n && i < 5; i++) out.push([ord[i][0], ord[i][1]]);
+  return out;
+}
+
+function newGameState(set) {
+  var g = new Go(set.size), hps = set.handicap ? handicapPoints(set.size, set.handicap) : [], i, moves = [];
+  for (i = 0; i < hps.length; i++) {
+    var p = g.pt(hps[i][0], hps[i][1]);
+    g.b[p] = 1;
+    moves.push({ c: 1, s: pointToSgf(g, p) });
+  }
+  return { settings: set, go: g, turn: hps.length ? 2 : 1, komi: hps.length ? 0.5 : set.komi,
+    moves: moves, caps: [0, 0, 0], passes: 0, over: false, seen: new Set([g.key()]) };
+}
+
+/* One move on the state: "" passes. A refused move changes nothing. */
+function playMove(state, s) {
+  if (state.over) return { ok: false, cap: 0, reason: "over" };
+  var turn = state.turn;
+  if (s === "") {
+    state.moves.push({ c: turn, s: "" });
+    state.passes++;
+    if (state.passes >= 2) state.over = true;
+    state.turn = 3 - turn;
+    return { ok: true, cap: 0, reason: "" };
+  }
+  var g = state.go, p = sgfToPoint(g, s);
+  if (p < 0 || g.b[p] !== 0) return { ok: false, cap: 0, reason: "occupied" };
+  if (repeats(g, p, turn, state.seen)) return { ok: false, cap: 0, reason: "ko" };
+  var t = g.clone(), cap = t.play(p, turn);
+  if (cap < 0) return { ok: false, cap: 0, reason: "suicide" };
+  state.go = t;
+  state.seen.add(t.key());
+  if (cap > 0) state.caps[turn] += cap;
+  state.moves.push({ c: turn, s: s });
+  state.passes = 0;
+  state.turn = 3 - turn;
+  return { ok: true, cap: cap, reason: "" };
+}
+
+function saveGame(state) {
+  return JSON.stringify({ v: 1, settings: state.settings, moves: state.moves.map(function (m) { return m.s; }) });
+}
+
+/* Replays a saved game. Anything unusable comes back as null. */
+function restoreGame(text) {
+  try {
+    var t = JSON.parse(text);
+    if (!t || typeof t !== "object" || t.v !== 1 || !t.settings || typeof t.settings !== "object" || !Array.isArray(t.moves)) return null;
+    var s = newGameState(t.settings), i;
+    for (i = 0; i < t.moves.length; i++) {
+      if (typeof t.moves[i] !== "string") return null;
+      if (!playMove(s, t.moves[i]).ok) return null;
+    }
+    return s;
+  } catch (e) { return null; }
+}
+
+/* True late in a long game when three searches in a row saw no hope. */
+function shouldResign(rates, moveCount, size) {
+  if (moveCount < size * 4 || rates.length < 3) return false;
+  var n = rates.length;
+  return rates[n - 1] < 0.04 && rates[n - 2] < 0.04 && rates[n - 3] < 0.04;
+}
+
+/* Small points on a phone need a second tap. */
+function needsConfirm(size, boardPx) {
+  return boardPx / (size + 1) < 30;
+}/* ---------- the game ---------- */
 var KOMI=5.5, game=null;
 var gBoard=Board($("gBoard"),function(){var risk=[];
   if($("gRisk").checked&&!game.over){var seen={};game.go.pts.forEach(function(p){if(game.go.b[p]&&!seen[p]){var f=game.go.info(p);f.stones.forEach(function(s){seen[s]=1});if(f.n===1)risk=risk.concat(f.stones)}})}
