@@ -34,9 +34,7 @@ function playMove(state, s) {
   if (state.over) return { ok: false, cap: 0, reason: "over" };
   var turn = state.turn;
   if (s === "") {
-    /* REVIEW 1 (bug): a pass must also end the ko: set state.go.ko = -1 here.
-       Now, after Black takes a ko and White passes, Black cannot fill it, because repeats() still sees the old go.ko.
-       Test: "after a pass the ko is over". Delete this comment when it passes. */
+    state.go.ko = -1; /* a pass ends the ko */
     state.moves.push({ c: turn, s: "" });
     state.passes++;
     if (state.passes >= 2) state.over = true;

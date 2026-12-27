@@ -15,6 +15,8 @@ function draw(svg,o){var go=o.go,N=go.N,c=40,pad=o.coords?45:26,size=(N-1)*c+pad
   (o.libs||[]).forEach(function(p){var q=go.xy(p);h+='<circle class="lib" cx="'+X(q.x)+'" cy="'+X(q.y)+'" r="6"/>'});
   if(o.last>=0&&go.b[o.last]){var lq=go.xy(o.last);h+='<circle class="last '+(go.b[o.last]===1?"onb":"onw")+'" cx="'+X(lq.x)+'" cy="'+X(lq.y)+'" r="5"/>'}
   if(o.ghost&&go.b[go.pt(o.ghost.x,o.ghost.y)]===0)h+='<circle class="ghost '+(o.ghost.c===1?"sb":"sw")+'" cx="'+X(o.ghost.x)+'" cy="'+X(o.ghost.y)+'" r="18.4"/>';
+  (o.marks||[]).forEach(function(mk){if(mk.p<0||go.b[mk.p]!==0)return;var mq=go.xy(mk.p);
+    h+='<circle class="mk" cx="'+X(mq.x)+'" cy="'+X(mq.y)+'" r="15"/><text class="mk" x="'+X(mq.x)+'" y="'+X(mq.y)+'">'+(mk.text||"")+'</text>'});
   if(o.cursor)h+='<rect class="cur" x="'+(X(o.cursor.x)-19)+'" y="'+(X(o.cursor.y)-19)+'" width="38" height="38" rx="5"/>';
   svg.innerHTML=h}
 function Board(svg,getState,onPlay){var cursor=null,ghost=null;

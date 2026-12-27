@@ -4,9 +4,17 @@ var TWO_PLAYERS="19 lines is for two players. The computer is too slow there to 
 var gBoard=Board($("gBoard"),gameState,gamePlay);
 function gameState(){
   var st=game.s,go=st.go,risk=[];
+  if(review&&game.view!==null){
+    /* the review screen is open: show the position being looked at, not the live game */
+    var rs=review.states[game.view],ov={go:rs.go,last:rs.last,coords:true};
+    if(goMarks.length)ov.marks=goMarks;
+    if(game.view===review.n&&game.terr)ov.terr=game.terr;
+    return ov
+  }
   if($("gRisk").checked&&!st.over){var seen={};go.pts.forEach(function(p){if(go.b[p]&&!seen[p]){var f=go.info(p);f.stones.forEach(function(s){seen[s]=1});if(f.n===1)risk=risk.concat(f.stones)}})}
   var idle=!st.over&&!game.thinking&&(!vsAI()||st.turn===humanColor());
   var o={go:go,last:game.last,coords:true,risk:risk,terr:game.terr,hover:idle?st.turn:0};
+  if(goMarks.length)o.marks=goMarks;
   if(confirmPt&&!st.over)o.ghost={x:confirmPt.x,y:confirmPt.y,c:st.turn};
   return o
 }
@@ -68,6 +76,7 @@ function refresh(){
   $("gW").textContent=game.s.caps[2]+" captured";
   $("gPass").disabled=game.s.over||game.thinking;
   $("gUndo").disabled=game.thinking||!game.s.moves.length;
+  hintSync();
   gBoard.render()
 }
 function gamePlay(x,y){
@@ -122,12 +131,8 @@ function computer(){
       if(game.id!==id||game.s.over)return;
       game.rates.push(r.rate);
       game.thinking=false;
+      if(shouldResign(game.rates,game.s.moves.length,game.s.go.N)){endByResign(game.s.turn);return}
       var s=r.p<0?"":pointToSgf(game.s.go,r.p);
-      /* REVIEW 4 (bug): this passes, but the plan says the computer resigns.
-         End the game here the way resign() does, with the human as the winner, and do not play or pass.
-         The end-of-game lines in resign() can move into one function, endByResign(loser), that both places call.
-         Message: "You win by resignation." Test: "the computer resigns a hopeless game". Delete this comment when it passes. */
-      if(shouldResign(game.rates,game.s.moves.length,game.s.go.N))s="";
       var played=s!==""&&playMove(game.s,s).ok;
       if(!played)playMove(game.s,"");
       game.last=played?sgfToPoint(game.s.go,s):-1;
@@ -152,6 +157,16 @@ function doUndo(){
   game.id++;
   begin()
 }
+function endByResign(loser){
+  var winner=3-loser;
+  if(game.search){game.search.cancel();game.search=null}
+  game.thinking=false;
+  game.s.over=true;game.s.passes=2;game.last=-1;confirmPt=null;
+  game.result=winner===1?"B+R":"W+R";
+  status(vsAI()&&winner===humanColor()?"You win by resignation.":name(winner)+" wins by resignation.","",vsAI()&&winner===humanColor()?"good":undefined);
+  save();refresh();
+  onGameOver(game)
+}
 function resign(){
   if(game.s.over)return;
   var b=$("gResign");
@@ -162,14 +177,7 @@ function resign(){
   }
   if(resignT){clearTimeout(resignT);resignT=null}
   b.textContent="Resign";
-  var loser=vsAI()?humanColor():game.s.turn,winner=3-loser;
-  if(game.search){game.search.cancel();game.search=null}
-  game.thinking=false;
-  game.s.over=true;game.s.passes=2;game.last=-1;confirmPt=null;
-  game.result=winner===1?"B+R":"W+R";
-  status(vsAI()&&winner===humanColor()?"You win by resignation.":name(winner)+" wins by resignation.","",vsAI()&&winner===humanColor()?"good":undefined);
-  save();refresh();
-  onGameOver(game)
+  endByResign(vsAI()?humanColor():game.s.turn)
 }
 function finish(){
   var st=game.s,g=st.go;
@@ -189,8 +197,7 @@ function finish(){
   save();refresh();
   onGameOver(game)
 }
-/* Task 8 replaces this empty hook. */
-var onGameOver=function(game){};
+/* onGameOver is defined in 68-review-ui.js: it opens the review when a game ends. */
 $("gPass").addEventListener("click",pass);
 $("gUndo").addEventListener("click",doUndo);
 $("gNew").addEventListener("click",function(){newGame(true)});

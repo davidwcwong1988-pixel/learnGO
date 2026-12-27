@@ -189,7 +189,7 @@ button,select{font:inherit;color:inherit}
 .coach.bad .cathead{transform-origin:24px 30px;animation:tilt .9s ease-in-out forwards}
 @keyframes tilt{0%{transform:rotate(0)}40%,100%{transform:rotate(-16deg)}}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.btn{background:transparent;border:1px solid var(--ink);border-radius:2px;padding:10px 20px 9px;cursor:pointer;font-weight:600;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
+.btn{background:transparent;border:1px solid var(--ink);border-radius:2px;padding:10px 20px 9px;min-height:44px;cursor:pointer;font-weight:600;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
 .btn:hover{background:var(--tint)}
 .btn.go{background:var(--ink);color:var(--paper)}
 .btn.go:hover{background:var(--ink);box-shadow:0 0 0 3px var(--wash)}
@@ -215,6 +215,9 @@ svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 .risk{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3.5}
 .tb{fill:#141414} .tw{fill:#FFFFFF;stroke:#4A4A4A;stroke-width:.8}
 .cur{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-dasharray:5 4}
+.mk{pointer-events:none}
+circle.mk{fill:var(--wash);opacity:.85}
+text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 </style>
   <main>
     <section class="view" id="v-learn" aria-label="Lessons">
@@ -265,12 +268,19 @@ svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 .tally dt .han{font-size:15px;letter-spacing:0;margin-left:auto}
 .tally dd{margin:3px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
 .opts{display:grid;gap:10px;margin:18px 0;font-size:15px}
-.opts label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.opts label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
+.opts select{min-height:44px}
 .opts select{background:var(--paper);border:1px solid var(--ink);border-radius:2px;padding:6px 10px}
 .opts input{accent-color:var(--ink);width:16px;height:16px}
 .rules{margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--ink);font-size:14px}
 .rules b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px}
 .rules p{margin:0 0 6px;max-width:none}.rules p:last-child{margin:0}
+.review{grid-column:1/-1;margin-top:30px;padding-top:22px;border-top:1px solid var(--ink)}
+.rchart{display:block;width:100%;max-width:560px;height:auto;margin:12px 0 14px;border:1px solid var(--ink);border-radius:2px;background:var(--paper)}
+.rline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.rhalf{stroke:var(--ink);stroke-width:1;stroke-dasharray:5 4;opacity:.45}
+.rtag{font:600 11.5px var(--sans);fill:var(--ink);letter-spacing:.08em}
+.rrec{display:block;width:100%;max-width:560px;margin:12px 0;padding:8px 10px;border:1px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font:14px var(--sans)}
 </style>
     <section class="view" id="v-play" aria-label="Play a game" hidden>
       <div class="text">
@@ -327,6 +337,7 @@ svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
             </select>
           </label>
           <label for="gRisk"><input type="checkbox" id="gRisk"> Ring any group that has one liberty left</label>
+          <label for="gHint"><input type="checkbox" id="gHint"> Show the computer's top moves</label>
         </div>
         <div class="rules">
           <p><b>Ending.</b> Pass when nothing is left to gain. Two passes in a row end the game.</p>
@@ -335,6 +346,29 @@ svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
         </div>
       </div>
       <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg></div>
+      <div class="review" id="rPanel" hidden>
+        <p class="count caps">Review</p>
+        <p class="status" id="rStatus" role="status"></p>
+        <svg class="rchart" id="rChart" viewBox="0 0 300 120" tabindex="0" role="img" aria-label="Winning chances through the game. Use the left and right arrow keys to step through the game.">
+          <line class="rhalf" x1="0" y1="60" x2="300" y2="60"/>
+          <text class="rtag" x="6" y="14">Black ahead</text>
+          <text class="rtag" x="6" y="114">White ahead</text>
+          <polyline class="rline" points=""/>
+        </svg>
+        <div class="row">
+          <button class="btn" id="rFirst" type="button">First</button>
+          <button class="btn" id="rPrev" type="button">Previous</button>
+          <button class="btn" id="rNext" type="button">Next</button>
+          <button class="btn" id="rLast" type="button">Last</button>
+        </div>
+        <p class="sub" id="rText"></p>
+        <div id="rSwings"></div>
+        <div class="row">
+          <button class="btn" id="rCopy" type="button">Copy game record</button>
+        </div>
+        <input class="rrec" id="rRecord" type="text" readonly hidden aria-label="Game record. Copy it from here."/>
+        <p class="sub">These are this page's own estimates, not a strong player's judgement.</p>
+      </div>
     </section>
   </main>
 </div>
@@ -527,6 +561,8 @@ function draw(svg,o){var go=o.go,N=go.N,c=40,pad=o.coords?45:26,size=(N-1)*c+pad
   (o.libs||[]).forEach(function(p){var q=go.xy(p);h+='<circle class="lib" cx="'+X(q.x)+'" cy="'+X(q.y)+'" r="6"/>'});
   if(o.last>=0&&go.b[o.last]){var lq=go.xy(o.last);h+='<circle class="last '+(go.b[o.last]===1?"onb":"onw")+'" cx="'+X(lq.x)+'" cy="'+X(lq.y)+'" r="5"/>'}
   if(o.ghost&&go.b[go.pt(o.ghost.x,o.ghost.y)]===0)h+='<circle class="ghost '+(o.ghost.c===1?"sb":"sw")+'" cx="'+X(o.ghost.x)+'" cy="'+X(o.ghost.y)+'" r="18.4"/>';
+  (o.marks||[]).forEach(function(mk){if(mk.p<0||go.b[mk.p]!==0)return;var mq=go.xy(mk.p);
+    h+='<circle class="mk" cx="'+X(mq.x)+'" cy="'+X(mq.y)+'" r="15"/><text class="mk" x="'+X(mq.x)+'" y="'+X(mq.y)+'">'+(mk.text||"")+'</text>'});
   if(o.cursor)h+='<rect class="cur" x="'+(X(o.cursor.x)-19)+'" y="'+(X(o.cursor.y)-19)+'" width="38" height="38" rx="5"/>';
   svg.innerHTML=h}
 function Board(svg,getState,onPlay){var cursor=null,ghost=null;
@@ -745,14 +781,14 @@ function readProgress(){try{var d=JSON.parse(localStorage.getItem("go-adv-progre
 function writeProgress(d){try{localStorage.setItem("go-adv-progress",JSON.stringify(d))}catch(e){}}
 
 function problemView(prefix,list,storeKey,words){
-  var i=0,st=null,disp=null,hist=[],pend=null,showT=null,showing=false,lastPt=-1;
+  var i=0,st=null,disp=null,hist=[],pend=null,showT=null,showing=false,shownOver=false,lastPt=-1;
   var done=readProgress()[storeKey];
   var board=Board($(prefix+"Board"),function(){return {go:disp,last:lastPt,hover:1}},play);
   function sayMsg(t,kind){say($(prefix+"Say"),t,kind)}
   function renderPips(){pips($(prefix+"Pips"),list.length,i,list.map(function(p){return !!done[p.id]}))}
-  function refreshButtons(){$(prefix+"Undo").disabled=hist.length===0&&!showing;$(prefix+"Back").disabled=i===0}
+  function refreshButtons(){$(prefix+"Undo").disabled=hist.length===0&&!showing&&!shownOver;$(prefix+"Back").disabled=i===0}
   function cancelAll(){if(pend){clearTimeout(pend);pend=null}if(showT){clearTimeout(showT);showT=null}showing=false}
-  function load(n){cancelAll();i=n;st=startProblem(list[n]);disp=st.go.clone();hist=[];lastPt=-1;
+  function load(n){cancelAll();shownOver=false;i=n;st=startProblem(list[n]);disp=st.go.clone();hist=[];lastPt=-1;
     $(prefix+"Count").textContent=words.count+" "+(n+1)+" of "+list.length;
     $(prefix+"Next").textContent=n===list.length-1?words.lastLabel:words.nextLabel;
     $(prefix+"Title").textContent=list[n].t;
@@ -760,10 +796,7 @@ function problemView(prefix,list,storeKey,words){
     var body=$(prefix+"Body");body.textContent="";
     list[n].body.forEach(function(t){var p=document.createElement("p");p.textContent=t;body.appendChild(p)});
     sayMsg(words.start);renderPips();refreshButtons();board.render()}
-  /* REVIEW 2 (bug): ignore taps when the line is finished (st.over), silently.
-     Now a tap after solving replaces the good message with "You cannot play there."
-     Test: "a tap after solving changes nothing". Delete this comment when it passes. */
-  function play(x,y){if(showing||pend)return;
+  function play(x,y){if(showing||pend||st.over||shownOver)return;
     var g=disp.clone(),s=pointToSgf(g,g.pt(x,y)),res=stepProblem(list[i],st,s);
     if(res.result==="illegal"){sayMsg(res.text,"bad");return}
     hist.push({st:st,go:disp,last:lastPt});refreshButtons();
@@ -783,12 +816,7 @@ function problemView(prefix,list,storeKey,words){
   function show(){cancelAll();load(i);showing=true;refreshButtons();
     var moves=mainLine(list[i]),j=0;
     (function step(){if(!showing)return;
-      /* REVIEW 3 (bug): the answer is on the board (disp), but st is still the start position and hist is empty.
-         So Take back is disabled, and the next tap is judged against the wrong position.
-         When the answer has finished: taps do nothing, Take back is enabled and returns to the start,
-         and the problem can then be solved normally. It must still not count as solved.
-         Tests: the two that start "after Show answer has finished" and "a tap after Show answer". Delete this comment when they pass. */
-      if(j>=moves.length){showing=false;refreshButtons();return}
+      if(j>=moves.length){showing=false;shownOver=true;refreshButtons();return}
       var k=j++,g=disp.clone(),sp=sgfToPoint(g,moves[k]);g.play(sp,k%2?2:1);disp=g;lastPt=sp;
       board.render();showT=setTimeout(step,700)})()}
   $(prefix+"Back").addEventListener("click",function(){if(i>0)load(i-1)});
@@ -834,9 +862,7 @@ function playMove(state, s) {
   if (state.over) return { ok: false, cap: 0, reason: "over" };
   var turn = state.turn;
   if (s === "") {
-    /* REVIEW 1 (bug): a pass must also end the ko: set state.go.ko = -1 here.
-       Now, after Black takes a ko and White passes, Black cannot fill it, because repeats() still sees the old go.ko.
-       Test: "after a pass the ko is over". Delete this comment when it passes. */
+    state.go.ko = -1; /* a pass ends the ko */
     state.moves.push({ c: turn, s: "" });
     state.passes++;
     if (state.passes >= 2) state.over = true;
@@ -891,9 +917,17 @@ var TWO_PLAYERS="19 lines is for two players. The computer is too slow there to 
 var gBoard=Board($("gBoard"),gameState,gamePlay);
 function gameState(){
   var st=game.s,go=st.go,risk=[];
+  if(review&&game.view!==null){
+    /* the review screen is open: show the position being looked at, not the live game */
+    var rs=review.states[game.view],ov={go:rs.go,last:rs.last,coords:true};
+    if(goMarks.length)ov.marks=goMarks;
+    if(game.view===review.n&&game.terr)ov.terr=game.terr;
+    return ov
+  }
   if($("gRisk").checked&&!st.over){var seen={};go.pts.forEach(function(p){if(go.b[p]&&!seen[p]){var f=go.info(p);f.stones.forEach(function(s){seen[s]=1});if(f.n===1)risk=risk.concat(f.stones)}})}
   var idle=!st.over&&!game.thinking&&(!vsAI()||st.turn===humanColor());
   var o={go:go,last:game.last,coords:true,risk:risk,terr:game.terr,hover:idle?st.turn:0};
+  if(goMarks.length)o.marks=goMarks;
   if(confirmPt&&!st.over)o.ghost={x:confirmPt.x,y:confirmPt.y,c:st.turn};
   return o
 }
@@ -955,6 +989,7 @@ function refresh(){
   $("gW").textContent=game.s.caps[2]+" captured";
   $("gPass").disabled=game.s.over||game.thinking;
   $("gUndo").disabled=game.thinking||!game.s.moves.length;
+  hintSync();
   gBoard.render()
 }
 function gamePlay(x,y){
@@ -1009,12 +1044,8 @@ function computer(){
       if(game.id!==id||game.s.over)return;
       game.rates.push(r.rate);
       game.thinking=false;
+      if(shouldResign(game.rates,game.s.moves.length,game.s.go.N)){endByResign(game.s.turn);return}
       var s=r.p<0?"":pointToSgf(game.s.go,r.p);
-      /* REVIEW 4 (bug): this passes, but the plan says the computer resigns.
-         End the game here the way resign() does, with the human as the winner, and do not play or pass.
-         The end-of-game lines in resign() can move into one function, endByResign(loser), that both places call.
-         Message: "You win by resignation." Test: "the computer resigns a hopeless game". Delete this comment when it passes. */
-      if(shouldResign(game.rates,game.s.moves.length,game.s.go.N))s="";
       var played=s!==""&&playMove(game.s,s).ok;
       if(!played)playMove(game.s,"");
       game.last=played?sgfToPoint(game.s.go,s):-1;
@@ -1039,6 +1070,16 @@ function doUndo(){
   game.id++;
   begin()
 }
+function endByResign(loser){
+  var winner=3-loser;
+  if(game.search){game.search.cancel();game.search=null}
+  game.thinking=false;
+  game.s.over=true;game.s.passes=2;game.last=-1;confirmPt=null;
+  game.result=winner===1?"B+R":"W+R";
+  status(vsAI()&&winner===humanColor()?"You win by resignation.":name(winner)+" wins by resignation.","",vsAI()&&winner===humanColor()?"good":undefined);
+  save();refresh();
+  onGameOver(game)
+}
 function resign(){
   if(game.s.over)return;
   var b=$("gResign");
@@ -1049,14 +1090,7 @@ function resign(){
   }
   if(resignT){clearTimeout(resignT);resignT=null}
   b.textContent="Resign";
-  var loser=vsAI()?humanColor():game.s.turn,winner=3-loser;
-  if(game.search){game.search.cancel();game.search=null}
-  game.thinking=false;
-  game.s.over=true;game.s.passes=2;game.last=-1;confirmPt=null;
-  game.result=winner===1?"B+R":"W+R";
-  status(vsAI()&&winner===humanColor()?"You win by resignation.":name(winner)+" wins by resignation.","",vsAI()&&winner===humanColor()?"good":undefined);
-  save();refresh();
-  onGameOver(game)
+  endByResign(vsAI()?humanColor():game.s.turn)
 }
 function finish(){
   var st=game.s,g=st.go;
@@ -1076,8 +1110,7 @@ function finish(){
   save();refresh();
   onGameOver(game)
 }
-/* Task 8 replaces this empty hook. */
-var onGameOver=function(game){};
+/* onGameOver is defined in 68-review-ui.js: it opens the review when a game ends. */
 $("gPass").addEventListener("click",pass);
 $("gUndo").addEventListener("click",doUndo);
 $("gNew").addEventListener("click",function(){newGame(true)});
@@ -1088,7 +1121,233 @@ $("gHandi").addEventListener("change",function(){
   if(+$("gHandi").value>0){lastKomi=k.value;k.value="0.5";k.disabled=true}
   else{k.value=lastKomi||"7.5";k.disabled=false}
   newGame(true)});
-$("gRisk").addEventListener("change",function(){gBoard.render()});/* ---------- sections ---------- */
+$("gRisk").addEventListener("change",function(){gBoard.render()});/* ---------- review maths and SGF (pure) ---------- */
+/* The biggest mistakes: losses[i] is what move i+1 gave up (best chance minus played
+   chance, both measured from the same position by the search's "also"). Losses under
+   0.10 are noise. Biggest first, three at most. */
+function swings(losses,moves){
+  var out=[],i;
+  for(i=0;i<losses.length&&i<moves.length;i++)
+    if(losses[i]>=0.10)out.push({move:i+1,c:moves[i].c,s:moves[i].s,loss:losses[i]});
+  out.sort(function(a,b){return b.loss-a.loss});
+  return out.slice(0,3);
+}
+/* Smooths out the zigzag from whose turn it is: each point becomes half itself plus
+   a quarter of each neighbour. The first and last points average with their one neighbour. */
+function steady(rates){
+  var n=rates.length,out=[],i;
+  if(n===1)return [rates[0]];
+  for(i=0;i<n;i++){
+    if(i===0)out.push((rates[0]+rates[1])/2);
+    else if(i===n-1)out.push((rates[n-1]+rates[n-2])/2);
+    else out.push(rates[i]/2+rates[i-1]/4+rates[i+1]/4);
+  }
+  return out;
+}
+/* Chart points inside a w by h box; y is 0 when Black is certain to win, h when White is. */
+function chartPoints(rates,w,h){
+  var n=rates.length,out=[],i;
+  for(i=0;i<n;i++)out.push([n>1?w*i/(n-1):0,h*(1-rates[i])]);
+  return out;
+}
+/* Milliseconds to spend on each position: 30 s on 9x9, 60 s on larger boards, shared
+   across the positions, kept between 150 and 600. */
+function reviewMs(size,count){
+  var budget=size===9?30000:60000,ms=count>0?budget/count:600;
+  if(ms<150)ms=150;
+  if(ms>600)ms=600;
+  return ms;
+}
+/* The game as SGF text. Tags in order: GM FF CA SZ KM RU, then HA and AB with a
+   handicap, then RE when there is a result, then the moves. A pass is "[]". */
+function toSgf(state,result){
+  var set=state.settings,hps=set.handicap>0?handicapPoints(set.size,set.handicap):[],s;
+  s="(;GM[1]FF[4]CA[UTF-8]SZ["+set.size+"]KM["+state.komi+"]RU[Chinese]";
+  if(hps.length){
+    s+="HA["+set.handicap+"]AB";
+    hps.forEach(function(q){s+="["+String.fromCharCode(97+q[0])+String.fromCharCode(97+q[1])+"]"});
+  }
+  if(result)s+="RE["+result+"]";
+  state.moves.forEach(function(m){s+=";"+(m.c===1?"B":"W")+"["+m.s+"]"});
+  return s+")";
+}/* ---------- the review screen ---------- */
+/* Runs after a game ends: a search on every position of the finished game, one chart
+   of Black's winning chance, the biggest mistakes, and a copyable SGF record.
+   Reviewing only draws; it never changes game.s or the saved game. */
+var review=null,reviewSeq=0,goMarks=[],hintSearch=null;
+var RW=300,RH=120; /* the chart's viewBox */
+
+/* Every position of the finished game, replayed on copies: {go, turn, last, seen}. */
+function rStates(gm){
+  var st=newGameState(gm.s.settings),out=[{go:st.go.clone(),turn:st.turn,last:-1,seen:new Set(st.seen)}],i,s;
+  for(i=0;i<gm.s.moves.length;i++){
+    s=gm.s.moves[i].s;playMove(st,s);
+    out.push({go:st.go.clone(),turn:st.turn,last:s===""?-1:sgfToPoint(st.go,s),seen:new Set(st.seen)});
+  }
+  return out;
+}
+
+function rSgfLabel(s){var go=review.states[0].go;return COLS[s.charCodeAt(0)-97]+(go.N-(s.charCodeAt(1)-97))}
+function rLabel(p){return rSgfLabel(pointToSgf(review.states[0].go,p))}
+
+function onGameOver(gm){
+  rStop();
+  var states=rStates(gm),n=states.length-1;
+  review={id:++reviewSeq,gm:gm,states:states,n:n,moves:gm.s.moves,rates:[],losses:[],prefs:[],
+    done:false,view:n,search:null,ms:reviewMs(gm.s.settings.size,Math.max(1,n))};
+  $("rPanel").hidden=false;
+  $("rRecord").hidden=true;
+  $("rSwings").textContent="";
+  $("rChart").querySelector("polyline").setAttribute("points","");
+  rDraw();rText();rButtons();
+  reviewRun();
+}
+
+/* One search per position, in turn, inside the review budget. */
+function reviewRun(){
+  var rv=review,j=0;
+  function step(){
+    if(!review||review!==rv)return;
+    if(j>rv.n){
+      rv.done=true;rv.search=null;
+      $("rStatus").textContent="Review finished.";
+      rChart();rSwingsList();return;
+    }
+    var st=rv.states[j],mv=j<rv.n?rv.moves[j]:null;
+    $("rStatus").textContent="Reviewing position "+(j+1)+" of "+(rv.n+1)+".";
+    var opts={seen:st.seen,least:800},also=(mv&&mv.s!=="")?sgfToPoint(st.go,mv.s):-1;
+    if(also>=0)opts.also=also;
+    rv.search=search(st.go,st.turn,rv.gm.s.komi,rv.ms,function(r){
+      if(!review||review!==rv)return;
+      rv.rates[j]=st.turn===1?r.rate:1-r.rate;
+      if(j<rv.n){
+        /* the loss is measured against the best move from the same position */
+        rv.losses[j]=(mv.s===""||!r.also)?0:Math.max(0,r.also.best-r.also.played);
+        rv.prefs[j]=(r.top&&r.top.length&&r.top[0].p>=0)?r.top[0].p:-1;
+      }
+      rChart();
+      j++;step();
+    },opts);
+  }
+  step();
+}
+
+function rChart(){
+  var rv=review,pts=[],i,nn=rv.n+1;
+  if(rv.done)pts=chartPoints(steady(rv.rates),RW,RH);
+  else for(i=0;i<rv.rates.length;i++){
+    if(rv.rates[i]===undefined)continue;
+    pts.push([nn>1?RW*i/(nn-1):0,RH*(1-rv.rates[i])]);
+  }
+  $("rChart").querySelector("polyline").setAttribute("points",
+    pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" "));
+}
+
+/* The board at the position being viewed, with the computer's choice marked when it
+   differs from the move played. */
+function rDraw(){
+  var rv=review;if(!rv)return;
+  var j=rv.view,st=rv.states[j],marks=[];
+  if(j>0&&rv.prefs[j-1]>=0&&rv.moves[j-1].s!==""){
+    var played=sgfToPoint(rv.states[j-1].go,rv.moves[j-1].s);
+    if(rv.prefs[j-1]!==played)marks.push({p:rv.prefs[j-1],text:""});
+  }
+  game.view=j;
+  var o={go:st.go,last:st.last,coords:true,marks:marks};
+  if(j===rv.n&&game.terr)o.terr=game.terr; /* the dead stones of the finished game stay marked */
+  draw($("gBoard"),o);
+}
+
+function rText(){
+  var rv=review,j=rv.view,el=$("rText");
+  if(j===0){el.textContent="The game starts here.";return}
+  var m=rv.moves[j-1],t;
+  if(m.s==="")t="Move "+j+": "+name(m.c)+" passes.";
+  else t="Move "+j+": "+name(m.c)+" "+rLabel(sgfToPoint(rv.states[j-1].go,m.s))+".";
+  if(m.s!==""&&rv.prefs[j-1]>=0&&rv.prefs[j-1]!==sgfToPoint(rv.states[j-1].go,m.s))
+    t+=" The computer preferred "+rLabel(rv.prefs[j-1])+".";
+  el.textContent=t;
+}
+
+function rButtons(){
+  var rv=review,j=rv.view;
+  $("rFirst").disabled=j===0;$("rPrev").disabled=j===0;
+  $("rNext").disabled=j===rv.n;$("rLast").disabled=j===rv.n;
+}
+
+function rGo(j){
+  var rv=review;if(!rv)return;
+  rv.view=Math.max(0,Math.min(rv.n,j));
+  rDraw();rText();rButtons();
+}
+
+function rSwingsList(){
+  var rv=review,box=$("rSwings"),list=swings(rv.losses,rv.moves);
+  box.textContent="";
+  if(!list.length){
+    var p=document.createElement("p");p.className="sub";
+    p.textContent="No big swings in this game.";box.appendChild(p);return;
+  }
+  list.forEach(function(sw){
+    var b=document.createElement("button");b.type="button";b.className="btn";
+    b.textContent="Move "+sw.move+", "+rSgfLabel(sw.s)+": "+Math.round(sw.loss*100)+" points of winning chance lost.";
+    b.addEventListener("click",function(){rGo(sw.move)});
+    box.appendChild(b);
+  });
+}
+
+/* Cancels a running review and hides the panel. New game and Undo call it, so the
+   review never outlives the game it describes. */
+function rStop(){
+  if(review){if(review.search)review.search.cancel();review=null}
+  $("rPanel").hidden=true;
+  $("rRecord").hidden=true;
+  if(game)game.view=null;
+}
+
+/* The computer's top moves on the board while the hint box is checked. */
+function hintSync(){
+  if(hintSearch){hintSearch.cancel();hintSearch=null}
+  goMarks=[];
+  if(!$("gHint").checked||game.s.over){gBoard.render();return}
+  var id=game.id,st=game.s;
+  hintSearch=search(st.go,st.turn,st.komi,1500,function(r){
+    hintSearch=null;
+    if(game.id!==id||game.s.over||!$("gHint").checked)return;
+    goMarks=r.top.filter(function(t){return t.p>=0}).slice(0,3)
+      .map(function(t){return {p:t.p,text:Math.round(t.rate*100)+"%"}});
+    gBoard.render();
+  },{seen:st.seen});
+}
+
+$("rFirst").addEventListener("click",function(){rGo(0)});
+$("rPrev").addEventListener("click",function(){if(review)rGo(review.view-1)});
+$("rNext").addEventListener("click",function(){if(review)rGo(review.view+1)});
+$("rLast").addEventListener("click",function(){if(review)rGo(review.n)});
+$("rChart").addEventListener("click",function(e){
+  var rv=review;if(!rv)return;
+  var r=this.getBoundingClientRect();
+  rGo(Math.round((e.clientX-r.left)/r.width*rv.n));
+});
+$("rChart").addEventListener("keydown",function(e){
+  if(!review)return;
+  if(e.key==="ArrowRight"){rGo(review.view+1);e.preventDefault()}
+  else if(e.key==="ArrowLeft"){rGo(review.view-1);e.preventDefault()}
+});
+$("rCopy").addEventListener("click",function(){
+  if(!review)return;
+  var text=toSgf(review.gm.s,review.gm.result),rec=$("rRecord");
+  function show(){rec.value=text;rec.hidden=false}
+  var pr;
+  try{pr=navigator.clipboard.writeText(text)}catch(e){show();return}
+  if(pr&&pr.then)pr.then(function(){rec.hidden=true},function(){show()});
+  else show();
+});
+["gNew","gUndo","gSize","gLevel","gColor","gKomi","gHandi"].forEach(function(id){
+  $(id).addEventListener("click",rStop);
+  $(id).addEventListener("change",rStop);
+});
+$("gHint").addEventListener("change",hintSync);/* ---------- sections ---------- */
 function route(){var h=(location.hash||"#learn").slice(1);if(["learn","puzzles","play"].indexOf(h)<0)h="learn";
   ["learn","puzzles","play"].forEach(function(v){$("v-"+v).hidden=v!==h});
   Array.prototype.forEach.call(document.querySelectorAll(".tabs a"),function(a){if(a.dataset.tab===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
