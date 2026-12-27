@@ -9,6 +9,8 @@ const col=(x,skip)=>[..."abcdefghi"].filter(y=>y!==skip).map(y=>x+y),zip=(a,b)=>
 const SETTLED=zip([...col("e"),...col("c")],[...col("f"),...col("h")]);
 // Black has just taken the stone at bb with cb. White retaking at bb would repeat the position.
 const KO=["ba","ca","ab","db","bc","cc","ii","bb","cb"];
+// Loose stones with open borders: the practice games that settle ownership disagree from one count to the next.
+const LOOSE=["ee","ec","gd","ge","fe","gf","ce","cd","de","dd","be","bd","hd","he","fc","fb","gb","gc","hc","eb","fd","ff","ef","eg","df","dg","cg","ch","bg","bh"];
 before(h.start);after(h.stop);
 
 test("the setup choices are all there, and the first game is 9x9 with 7.5 komi",()=>withPage({hash:"#play"},async page=>{
@@ -83,6 +85,24 @@ test("a reload brings back the position, the turn, the captures and the setup",(
 test("after a reload on the computer's turn, the computer moves",()=>withPage({hash:"#play",saved:savedGame(["ee"],{level:1000})},async page=>{
   await until("the computer's stone",()=>board(page,B),b=>stones(b)===2,8000);
 }));
+test("a resigned game is still resigned after a reload",()=>withPage({hash:"#play",saved:savedGame(["ee","gc","cg"])},async page=>{
+  await page.click("#gResign");await page.click("#gResign");const end=await status(page);assert.match(end,/Black wins by resignation/);
+  await page.reload();assert.equal(await status(page),end);assert.equal(await page.isDisabled("#gPass"),true);assert.equal(await page.isVisible("#rPanel"),true);
+}));
+test("a finished game keeps its score and its dead stones, however often the page is opened",()=>withPage({hash:"#play",saved:savedGame(LOOSE)},async page=>{
+  await page.click("#gPass");await page.click("#gPass");await until("the result",()=>status(page),t=>/wins by/.test(t),6000);
+  const look=async()=>[await both(page),await points(page,B,"circle.dead"),await points(page,B,"rect.tb"),await points(page,B,"rect.tw")],first=await look();
+  for(let i=0;i<8;i++){await page.reload();assert.deepEqual(await look(),first,`reload ${i+1}`)}
+}));
+test("Undo is remembered after a reload, also when it takes back a resignation",()=>withPage({hash:"#play",saved:savedGame(["ee","gc","cg"])},async page=>{
+  await page.click("#gUndo");await page.reload();await untilBoard(page,B,rowsAfter(empty(9),alt("ee","gc")));
+  await page.click("#gResign");await page.click("#gResign");await page.click("#gUndo");await page.reload();
+  assert.match(await status(page),/to play/);await untilBoard(page,B,rowsAfter(empty(9),alt("ee")));
+}));
+test("New game is remembered after a reload, with its setup",()=>withPage({hash:"#play",saved:savedGame(["ee","gc"])},async page=>{
+  await page.click("#gNew");await page.reload();assert.deepEqual(await board(page,B),empty(9));
+  await page.selectOption("#gSize","13");await page.reload();assert.deepEqual(await board(page,B),empty(13));
+}));
 for(const bad of ["{",'{"v":1}','{"v":1,"settings":{"size":9,"handicap":0,"komi":7.5,"level":0,"color":1},"moves":["ee","ee"]}'])
   test(`a damaged saved game starts a fresh one: ${bad.slice(0,12)}`,()=>withPage({hash:"#play",saved:{"go-adv-game":bad}},async page=>{
     assert.deepEqual(await board(page,B),empty(9));await friend(page);await tap(page,B,"ee");assert.equal(stones(await board(page,B)),1);
@@ -137,6 +157,14 @@ test("on a phone, 9x9 plays on the first tap",()=>withPage({hash:"#play",width:4
 test("on a phone the board comes before the setup menus and the rules",()=>withPage({hash:"#play",width:400,height:800,touch:true},async page=>{
   const y=async id=>(await page.locator(id).boundingBox()).y;
   assert.ok(await y(B)<await y("#gPass"),"board above the Pass button");assert.ok(await y(B)<await y("#gSize"),"board above the menus");
+}));
+test("on a phone the result and the messages sit right under the board, before the review and the buttons",()=>withPage({hash:"#play",width:390,height:844,touch:true,saved:savedGame(["ee","gc"])},async page=>{
+  const box=id=>page.locator(id).boundingBox(),under=async id=>{const b=await box(B),r=await box(id);return Math.round(r.y-b.y-b.height)};
+  assert.ok(await under("#gStatus")>=0&&await under("#gStatus")<=60,`Your turn is ${await under("#gStatus")}px below the board`);
+  await page.click("#gResign");await page.click("#gResign");await page.waitForSelector("#rPanel",{state:"visible"});
+  assert.ok(await under("#gStatus")>=0&&await under("#gStatus")<=60,`the result is ${await under("#gStatus")}px below the board`);
+  const [s,r,p]=[await box("#gSub"),await box("#rFirst"),await box("#gPass")];assert.ok(s.y+s.height<=r.y&&r.y<p.y,"result, then review, then buttons");
+  assert.ok(r.y-s.y-s.height<=60,`the step buttons are ${Math.round(r.y-s.y-s.height)}px below the result`);
 }));
 test("Resign is off once the game is over",()=>withPage({hash:"#play"},async page=>{
   await friend(page);await tap(page,B,"ee");await page.click("#gResign");await page.click("#gResign");assert.equal(await page.isDisabled("#gResign"),true);

@@ -2,7 +2,7 @@
 /* Runs after a game ends: a search on every position of the finished game, one chart
    of Black's winning chance, the biggest mistakes, and a copyable SGF record.
    Reviewing only draws; it never changes game.s or the saved game. */
-var review=null,reviewSeq=0,goMarks=[],hintSearch=null;
+var review=null,goMarks=[],hintSearch=null;
 var RW=300,RH=120; /* the chart's viewBox */
 
 /* Every position of the finished game, replayed on copies: {go, turn, last, seen}. */
@@ -19,53 +19,49 @@ function rPreferred(j){var p=j>0&&review.states[j].last>=0?review.prefs[j-1]:-1;
 
 function onGameOver(gm){
   rStop();
-  var states=rStates(gm),n=states.length-1;
-  review={id:++reviewSeq,gm:gm,states:states,n:n,moves:gm.s.moves,rates:[],losses:[],prefs:[],
-    done:false,view:n,search:null,ms:reviewMs(gm.s.settings.size,Math.max(1,n))};
+  var states=rStates(gm),n=states.length-1,key=toSgf(gm.s,""),kept=null;
+  try{kept=unpackReview(localStorage.getItem("go-adv-review"),key,n)}catch(e){}
+  if(!kept)kept={rates:[],losses:[],prefs:[]};
+  review={gm:gm,key:key,states:states,n:n,moves:gm.s.moves,rates:kept.rates,losses:kept.losses,prefs:kept.prefs,
+    marks:[],view:n,search:null,ms:reviewMs(gm.s.settings.size,Math.max(1,n))};
   $("rPanel").hidden=false;
   $("rRecord").hidden=true;
   $("rSwings").textContent="";
-  $("rChart").querySelector("polyline").setAttribute("points","");
+  $("rStatus").textContent="";
+  rChart();
   rDraw();rText();rButtons();
   reviewRun();
 }
 
-/* One search per position, in turn, inside the review budget. */
+/* One search per position, in turn, inside the review budget. Each answer is kept, so a reload goes on from there.
+   It only runs while Play is open: route() calls it again when you come back. */
 function reviewRun(){
-  var rv=review,j=0;
-  function step(){
-    if(!review||review!==rv)return;
-    if(j>rv.n){
-      rv.done=true;rv.search=null;
-      $("rStatus").textContent="Review finished.";
-      rChart();rSwingsList();return;
+  var rv=review;
+  if(!rv||rv.search||$("v-play").hidden)return;
+  var j=rv.rates.length;
+  if(j>rv.n){$("rStatus").textContent="Review finished.";rSwingsList();return}
+  var st=rv.states[j],mv=j<rv.n?rv.moves[j]:null;
+  $("rStatus").textContent="Reviewing position "+(j+1)+" of "+(rv.n+1)+".";
+  var opts={seen:st.seen,least:800},also=mv?sgfToPoint(st.go,mv.s):-1;
+  if(also>=0)opts.also=also;
+  rv.search=search(st.go,st.turn,rv.gm.s.komi,rv.ms,function(r){
+    rv.search=null;
+    rv.rates.push(st.turn===1?r.rate:1-r.rate);
+    if(mv){
+      /* the loss is measured against the best move from the same position */
+      rv.losses.push(also<0||!r.also?0:Math.max(0,r.also.best-r.also.played));
+      rv.prefs.push(r.top.length?r.top[0].p:-1);
     }
-    var st=rv.states[j],mv=j<rv.n?rv.moves[j]:null;
-    $("rStatus").textContent="Reviewing position "+(j+1)+" of "+(rv.n+1)+".";
-    var opts={seen:st.seen,least:800},also=(mv&&mv.s!=="")?sgfToPoint(st.go,mv.s):-1;
-    if(also>=0)opts.also=also;
-    rv.search=search(st.go,st.turn,rv.gm.s.komi,rv.ms,function(r){
-      if(!review||review!==rv)return;
-      rv.rates[j]=st.turn===1?r.rate:1-r.rate;
-      if(j<rv.n){
-        /* the loss is measured against the best move from the same position */
-        rv.losses[j]=(mv.s===""||!r.also)?0:Math.max(0,r.also.best-r.also.played);
-        rv.prefs[j]=(r.top&&r.top.length&&r.top[0].p>=0)?r.top[0].p:-1;
-      }
-      rChart();
-      j++;step();
-    },opts);
-  }
-  step();
+    try{localStorage.setItem("go-adv-review",packReview(rv.key,rv))}catch(e){}
+    rChart();
+    if(rv.view===j+1){rDraw();rText()} /* the move on screen now has its answer */
+    reviewRun();
+  },opts);
 }
 
+/* The line is smoothed once every position has its answer. */
 function rChart(){
-  var rv=review,pts=[],i,nn=rv.n+1;
-  if(rv.done)pts=chartPoints(steady(rv.rates),RW,RH);
-  else for(i=0;i<rv.rates.length;i++){
-    if(rv.rates[i]===undefined)continue;
-    pts.push([nn>1?RW*i/(nn-1):0,RH*(1-rv.rates[i])]);
-  }
+  var rv=review,pts=chartPoints(rv.rates.length>rv.n?steady(rv.rates):rv.rates,RW,RH,rv.n+1);
   $("rChart").querySelector("polyline").setAttribute("points",
     pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" "));
 }
@@ -154,7 +150,7 @@ $("rChart").addEventListener("keydown",function(e){
 });
 $("rCopy").addEventListener("click",function(){
   if(!review)return;
-  var text=toSgf(review.gm.s,review.gm.result),rec=$("rRecord");
+  var text=toSgf(review.gm.s,review.gm.s.result),rec=$("rRecord");
   function show(){rec.value=text;rec.hidden=false}
   var pr;
   try{pr=navigator.clipboard.writeText(text)}catch(e){show();return}

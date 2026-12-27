@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict");
-const {swings,steady,chartPoints,reviewMs,toSgf,newGameState,playMove}=
-  require("./load")(["10-rules.js","45-player.js","55-setup.js","65-review.js"],["swings","steady","chartPoints","reviewMs","toSgf","newGameState","playMove"]);
+const {swings,steady,chartPoints,reviewMs,toSgf,newGameState,playMove,packReview,unpackReview}=
+  require("./load")(["10-rules.js","45-player.js","55-setup.js","65-review.js"],["swings","steady","chartPoints","reviewMs","toSgf","newGameState","playMove","packReview","unpackReview"]);
 const plain=x=>JSON.parse(JSON.stringify(x));
 test("swings lists the costliest moves, biggest first, 0.10 and up, three at most",()=>{
   const moves=["ee","gc","cg","cc","gg"].map((s,i)=>({c:i%2?2:1,s})),pick=r=>plain(r.map(x=>[x.move,x.c,x.s,x.loss]));
@@ -23,4 +23,18 @@ test("time per position stays inside the budget",()=>{
 test("SGF export",()=>{
   const s=newGameState({size:9,handicap:2,komi:7.5});["ee","cc",""].forEach(m=>playMove(s,m));
   assert.equal(toSgf(s,"W+R"),"(;GM[1]FF[4]CA[UTF-8]SZ[9]KM[0.5]RU[Chinese]HA[2]AB[gc][cg]RE[W+R];W[ee];B[cc];W[])");
+});
+const PART={rates:[.5,.45678,.6],losses:[0,.12345,0],prefs:[24,-1,30]},KEY="(;GM[1]SZ[9];B[ee];W[gc];B[cg])";
+test("a kept review comes back unchanged, and for the same game only",()=>{
+  const text=packReview(KEY,PART);
+  assert.deepEqual(plain(unpackReview(text,KEY,3)),PART);
+  assert.equal(unpackReview(text,KEY+" ",3),null);
+});
+test("a finished review has one more rate than moves",()=>{
+  const full={rates:[.5,.4,.6,.7],losses:[0,.1,0],prefs:[24,-1,30]};assert.deepEqual(plain(unpackReview(packReview(KEY,full),KEY,3)),full);
+});
+test("a damaged review is ignored",()=>{
+  const good=JSON.parse(packReview(KEY,PART)),bad=o=>assert.equal(unpackReview(typeof o==="string"||o===null?o:JSON.stringify({...good,...o}),KEY,3),null,JSON.stringify(o));
+  for(const t of [null,"","{","[]","null","7"])bad(t);
+  bad({v:2});bad({rates:"x"});bad({rates:[.5,null,.6]});bad({rates:[.5,2,.6]});bad({losses:[0]});bad({prefs:[24,"a",30]});bad({rates:[1,1,1,1,1],losses:[0,0,0,0,0],prefs:[1,1,1,1,1]});
 });

@@ -70,6 +70,34 @@ test("New game stops and hides the review, and play is not disturbed by it",()=>
 test("reviewing never overwrites the saved game",()=>withPage({hash:"#play",saved:savedGame(SHORT)},async page=>{
   await finish(page);await page.click("#rFirst");await page.reload();await untilBoard(page,B,rowsAfter(empty(9),alt(SHORT)));
 }));
+const dots=page=>page.$eval("#rChart polyline.rline",e=>e.getAttribute("points").trim().split(/\s+/).filter(Boolean).length),go=(page,h)=>page.evaluate(h=>{location.hash=h},h);
+const ENDED=[...SHORT,"",""];
+test("a finished game is not reviewed while another tab is open, and is once Play opens",()=>withPage({hash:"#learn",saved:savedGame(ENDED)},async page=>{
+  await sleep(1500);assert.equal(await dots(page),0);
+  await go(page,"#play");await reviewed(page,ENDED.length+1);assert.match(await text(page,"#rStatus"),/finished/);
+}));
+test("leaving Play pauses the review, and coming back goes on from there",()=>withPage({hash:"#play",saved:savedGame(ENDED)},async page=>{
+  await until("some of the review",()=>dots(page),n=>n>=2,8000);await go(page,"#puzzles");await sleep(1200);
+  const n=await dots(page);assert.ok(n<ENDED.length+1,"paused before the end");await sleep(1500);assert.equal(await dots(page),n);
+  await go(page,"#play");await reviewed(page,ENDED.length+1);
+}));
+test("a finished review is still there after a reload, without being worked out again",()=>withPage({hash:"#play",saved:savedGame(BLUNDER)},async page=>{
+  await resign(page);await until("the review",()=>text(page,"#rStatus"),t=>/finished/.test(t),40000);
+  const look=async()=>[await text(page,"#rStatus"),await page.$eval("#rChart polyline.rline",e=>e.getAttribute("points")),await page.$$eval("#rSwings *",e=>e.map(x=>x.textContent))],first=await look();
+  await page.reload();assert.deepEqual(await look(),first);
+  await page.click("#rSwings button >> nth=0");assert.deepEqual(await points(page,B,"circle.mk"),["ge"]);
+}));
+test("a half-done review goes on after a reload instead of starting over",()=>withPage({hash:"#play",saved:savedGame(ENDED)},async page=>{
+  const n=await until("some of the review",()=>dots(page),n=>n>=3,8000);await page.reload();assert.ok(await dots(page)>=n);await reviewed(page,ENDED.length+1);
+}));
+test("a kept review is never shown for a different game",()=>withPage({hash:"#play",saved:savedGame(SHORT)},async page=>{
+  await finish(page);await until("the review",()=>text(page,"#rStatus"),t=>/finished/.test(t),40000);
+  await page.click("#gNew");for(const s of ["cc","gg","cg","gc"])await tap(page,B,s);await finish(page);
+  assert.ok(await dots(page)<SHORT.length+3);assert.match(await text(page,"#rStatus"),/\d+ of \d+/);
+}));
+test("the review works when the browser blocks saving",()=>withPage({hash:"#play",blockStorage:true},async page=>{
+  await page.selectOption("#gLevel","0");await tap(page,B,"ee");await finish(page);await reviewed(page,4);
+}));
 test("opening a setup menu without choosing anything keeps the review",()=>withPage({hash:"#play",saved:savedGame(SHORT)},async page=>{
   await resign(page);for(const id of ["#gSize","#gLevel","#gKomi"]){await page.click(id);await page.keyboard.press("Escape")}
   assert.equal(await page.isVisible("#rPanel"),true);

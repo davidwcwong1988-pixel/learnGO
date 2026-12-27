@@ -7,7 +7,7 @@ function gameState(){
   if(review){
     /* the review screen is open: show the position being looked at, not the live game */
     var rs=review.states[review.view];
-    return {go:rs.go,last:rs.last,coords:true,marks:review.marks,terr:review.view===review.n?game.terr:null}
+    return {go:rs.go,last:rs.last,coords:true,marks:review.marks,terr:review.view===review.n?game.s.terr:null}
   }
   if($("gRisk").checked&&!st.over){var seen={};go.pts.forEach(function(p){if(go.b[p]&&!seen[p]){var f=go.info(p);f.stones.forEach(function(s){seen[s]=1});if(f.n===1)risk=risk.concat(f.stones)}})}
   var o={go:go,last:lastPoint(st),coords:true,risk:risk,marks:goMarks,hover:playersTurn()?st.turn:0};
@@ -46,13 +46,15 @@ function newGame(fresh){
   if(!fresh){try{text=localStorage.getItem("go-adv-game");if(text)st=restoreGame(text)}catch(e){}}
   if(!st)st=newGameState(readSettings());
   syncControls(st.settings);
-  game={s:st,result:"",terr:null,thinking:false,search:null,rates:[],id:(game?game.id:0)+1};
+  game={s:st,thinking:false,search:null,rates:[],id:(game?game.id:0)+1};
   confirmPt=null;
-  begin()
+  nextTurn()
 }
-function begin(){
-  if(game.s.over)finish();
-  else if(computersTurn())computer();
+/* After anything that changes the game: save it, then end it, let the computer move, or wait for you. */
+function nextTurn(){
+  if(game.s.over){finish();return}
+  save();
+  if(computersTurn())computer();
   else{promptTurn();refresh()}
 }
 function promptTurn(){
@@ -96,14 +98,13 @@ function doPlay(s){
   }
   confirmPt=null;
   if(r.cap>0)mood($("gCoach"),"good");
-  afterMove()
+  nextTurn()
 }
-function afterMove(){save();begin()}
 function pass(){
   if(!playersTurn())return;
   playMove(game.s,"");
   confirmPt=null;
-  afterMove()
+  nextTurn()
 }
 function computer(){
   var id=game.id,ms=game.s.settings.level;
@@ -120,7 +121,7 @@ function computer(){
       if(shouldResign(game.rates,game.s.moves.length,game.s.go.N)){endByResign(game.s.turn);return}
       var s=r.p<0?"":pointToSgf(game.s.go,r.p);
       if(!playMove(game.s,s).ok)playMove(game.s,"");
-      afterMove()
+      nextTurn()
     },{seen:game.s.seen})
   },30)
 }
@@ -135,19 +136,11 @@ function doUndo(){
   if(vsAI())while(moves.length&&turnAfter(moves.length)!==you)moves.pop();
   game.s=newGameState(st.settings);
   moves.forEach(function(m){playMove(game.s,m.s)});
-  game.terr=null;game.rates=[];confirmPt=null;
+  game.rates=[];confirmPt=null;
   game.id++;
-  begin()
+  nextTurn()
 }
-function endByResign(loser){
-  var winner=3-loser;
-  stopSearch();
-  game.s.over=true;confirmPt=null;
-  game.result=winner===1?"B+R":"W+R";
-  status(vsAI()&&winner===humanColor()?"You win by resignation.":name(winner)+" wins by resignation.","",vsAI()&&winner===humanColor()?"good":undefined);
-  save();refresh();
-  onGameOver(game)
-}
+function endByResign(loser){resignGame(game.s,loser);finish()}
 function disarmResign(){clearTimeout(resignT);resignT=null;$("gResign").textContent="Resign"}
 function resign(){
   if(game.s.over)return;
@@ -159,14 +152,14 @@ function resign(){
   disarmResign();
   endByResign(vsAI()?humanColor():game.s.turn)
 }
+/* The end of a game, both when it ends and when a finished game is opened again. Only a new end is counted. */
 function finish(){
-  var st=game.s,g=st.go;
-  stopSearch();
-  game.terr=ownership(g,st.turn,300).terr;
-  var area=countArea(g,game.terr),sb=area[1],sw=area[2]+st.komi;
-  var winner=sb>sw?1:2,diff=Math.abs(sb-sw);
-  game.result=(winner===1?"B+":"W+")+diff;
-  status(name(winner)+" wins by "+diff+".","Black "+sb+". White "+(sw-st.komi)+" plus "+st.komi+" komi makes "+sw+".",vsAI()?(winner===humanColor()?"good":"bad"):undefined);
+  var st=game.s;
+  stopSearch();confirmPt=null;
+  if(!st.result)settleGame(st,ownership(st.go,st.turn,300).terr);
+  var winner=st.result.charAt(0)==="B"?1:2,you=vsAI()&&winner===humanColor();
+  if(st.terr)status(name(winner)+" wins by "+st.result.slice(2)+".","Black "+st.black+". White "+st.white+" plus "+st.komi+" komi makes "+(st.white+st.komi)+".",vsAI()?(you?"good":"bad"):undefined);
+  else status(you?"You win by resignation.":name(winner)+" wins by resignation.","",you?"good":undefined);
   save();refresh();
   onGameOver(game)
 }

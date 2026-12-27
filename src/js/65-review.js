@@ -21,10 +21,11 @@ function steady(rates){
   }
   return out;
 }
-/* Chart points inside a w by h box; y is 0 when Black is certain to win, h when White is. */
-function chartPoints(rates,w,h){
-  var n=rates.length,out=[],i;
-  for(i=0;i<n;i++)out.push([n>1?w*i/(n-1):0,h*(1-rates[i])]);
+/* Chart points inside a w by h box; y is 0 when Black is certain to win, h when White is.
+   count is how many points fill the whole width, when more are still to come. */
+function chartPoints(rates,w,h,count){
+  var n=count||rates.length,out=[],i;
+  for(i=0;i<rates.length;i++)out.push([n>1?w*i/(n-1):0,h*(1-rates[i])]);
   return out;
 }
 /* Milliseconds to spend on each position: 30 s on 9x9, 60 s on larger boards, shared
@@ -34,6 +35,18 @@ function reviewMs(size,count){
   if(ms<150)ms=150;
   if(ms>600)ms=600;
   return ms;
+}
+/* A review as text to save, and back. key is the game's own SGF, so a review never shows for another game.
+   A half-done review is fine. Anything unusable comes back as null. */
+function packReview(key,rv){return JSON.stringify({v:1,key:key,rates:rv.rates,losses:rv.losses,prefs:rv.prefs})}
+function unpackReview(text,key,moves){
+  function chance(x){return typeof x==="number"&&x>=0&&x<=1}
+  try{
+    var t=JSON.parse(text),n=Math.min(t.rates.length,moves);
+    if(t.v!==1||t.key!==key||t.rates.length>moves+1||t.losses.length!==n||t.prefs.length!==n)return null;
+    if(!t.rates.every(chance)||!t.losses.every(chance)||!t.prefs.every(function(p){return typeof p==="number"}))return null;
+    return {rates:t.rates,losses:t.losses,prefs:t.prefs};
+  }catch(e){return null}
 }
 /* The game as SGF text. Tags in order: GM FF CA SZ KM RU, then HA and AB with a
    handicap, then RE when there is a result, then the moves. A pass is "[]". */

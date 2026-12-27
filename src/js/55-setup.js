@@ -26,7 +26,8 @@ function newGameState(set) {
   var g = new Go(set.size), hps = set.handicap ? handicapPoints(set.size, set.handicap) : [], i;
   for (i = 0; i < hps.length; i++) g.b[g.pt(hps[i][0], hps[i][1])] = 1;
   return { settings: set, go: g, turn: hps.length ? 2 : 1, komi: hps.length ? 0.5 : set.komi,
-    moves: [], caps: [0, 0, 0], passes: 0, over: false, seen: new Set([g.key()]) };
+    moves: [], caps: [0, 0, 0], passes: 0, over: false, seen: new Set([g.key()]),
+    result: "", terr: null, black: 0, white: 0 };
 }
 
 /* One move on the state: "" passes. A refused move changes nothing. */
@@ -55,11 +56,27 @@ function playMove(state, s) {
   return { ok: true, cap: cap, reason: "" };
 }
 
-function saveGame(state) {
-  return JSON.stringify({ v: 1, settings: state.settings, moves: state.moves.map(function (m) { return m.s; }) });
+/* How a game ends. state.result is the SGF text: "B+R", "W+3.5", or "" while there is no result.
+   A counted game also keeps terr (who owns each point) and both areas without komi. */
+function resignGame(state, loser) {
+  state.over = true;
+  state.result = (loser === 2 ? "B" : "W") + "+R";
+}
+function settleGame(state, terr) {
+  var n = countArea(state.go, terr), lead = n[1] - n[2] - state.komi;
+  state.terr = terr; state.black = n[1]; state.white = n[2];
+  state.result = lead > 0 ? "B+" + lead : "W+" + -lead;
 }
 
-/* Replays a saved game. Anything unusable comes back as null. */
+/* A counted game is saved as its owners, one digit per point, and counted again from them. */
+function saveGame(state) {
+  var t = state.terr;
+  return JSON.stringify({ v: 1, settings: state.settings, moves: state.moves.map(function (m) { return m.s; }),
+    result: t ? undefined : state.result || undefined,
+    terr: t ? state.go.pts.map(function (p) { return t[p]; }).join("") : undefined });
+}
+
+/* Replays a saved game. An unusable game comes back as null; an unusable result is left out. */
 function restoreGame(text) {
   try {
     var t = JSON.parse(text);
@@ -68,6 +85,13 @@ function restoreGame(text) {
     for (i = 0; i < t.moves.length; i++) {
       if (typeof t.moves[i] !== "string") return null;
       if (!playMove(s, t.moves[i]).ok) return null;
+    }
+    if (!s.over) {
+      if (t.result === "B+R" || t.result === "W+R") resignGame(s, t.result === "B+R" ? 2 : 1);
+    } else if (typeof t.terr === "string" && t.terr.length === s.go.pts.length && /^[012]*$/.test(t.terr)) {
+      var terr = new Int8Array(s.go.b.length);
+      s.go.pts.forEach(function (p, k) { terr[p] = +t.terr.charAt(k); });
+      settleGame(s, terr);
     }
     return s;
   } catch (e) { return null; }

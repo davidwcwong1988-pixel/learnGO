@@ -275,11 +275,21 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
 .rules{margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--ink);font-size:14px}
 .rules b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px}
 .rules p{margin:0 0 6px;max-width:none}.rules p:last-child{margin:0}
-/* On a phone the board of #v-play comes first, before the menus and the rules. */
-@media (max-width:760px){#v-play .boardbox{order:-1}}
+/* On a phone the two columns become one: the board, what the game says, the review, the captures and the buttons,
+   then the menus and the rules. */
+@media (max-width:760px){
+  #v-play{gap:0}
+  #v-play .text,#v-play .boardbox{display:contents}
+  #gBoard{order:-5;max-width:670px;justify-self:center}
+  #v-play .talk{order:-4;margin-top:18px}
+  #rPanel{order:-3;margin:0 0 24px}
+  #v-play .tally{order:-2}
+  #v-play .text>.row{order:-1;margin-bottom:28px}
+}
 /* .rrec{display:block} below would beat the hidden attribute, so hide it explicitly. */
 .rrec[hidden]{display:none}
 .review{margin-top:16px}
+.review .sub{margin:10px 0 4px}
 .rchart{display:block;width:100%;max-width:560px;height:auto;margin:12px 0 14px;border:1px solid var(--ink);border-radius:2px;background:var(--paper)}
 .rline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .rhalf{stroke:var(--ink);stroke-width:1;stroke-dasharray:5 4;opacity:.45}
@@ -851,7 +861,8 @@ function newGameState(set) {
   var g = new Go(set.size), hps = set.handicap ? handicapPoints(set.size, set.handicap) : [], i;
   for (i = 0; i < hps.length; i++) g.b[g.pt(hps[i][0], hps[i][1])] = 1;
   return { settings: set, go: g, turn: hps.length ? 2 : 1, komi: hps.length ? 0.5 : set.komi,
-    moves: [], caps: [0, 0, 0], passes: 0, over: false, seen: new Set([g.key()]) };
+    moves: [], caps: [0, 0, 0], passes: 0, over: false, seen: new Set([g.key()]),
+    result: "", terr: null, black: 0, white: 0 };
 }
 
 /* One move on the state: "" passes. A refused move changes nothing. */
@@ -880,11 +891,27 @@ function playMove(state, s) {
   return { ok: true, cap: cap, reason: "" };
 }
 
-function saveGame(state) {
-  return JSON.stringify({ v: 1, settings: state.settings, moves: state.moves.map(function (m) { return m.s; }) });
+/* How a game ends. state.result is the SGF text: "B+R", "W+3.5", or "" while there is no result.
+   A counted game also keeps terr (who owns each point) and both areas without komi. */
+function resignGame(state, loser) {
+  state.over = true;
+  state.result = (loser === 2 ? "B" : "W") + "+R";
+}
+function settleGame(state, terr) {
+  var n = countArea(state.go, terr), lead = n[1] - n[2] - state.komi;
+  state.terr = terr; state.black = n[1]; state.white = n[2];
+  state.result = lead > 0 ? "B+" + lead : "W+" + -lead;
 }
 
-/* Replays a saved game. Anything unusable comes back as null. */
+/* A counted game is saved as its owners, one digit per point, and counted again from them. */
+function saveGame(state) {
+  var t = state.terr;
+  return JSON.stringify({ v: 1, settings: state.settings, moves: state.moves.map(function (m) { return m.s; }),
+    result: t ? undefined : state.result || undefined,
+    terr: t ? state.go.pts.map(function (p) { return t[p]; }).join("") : undefined });
+}
+
+/* Replays a saved game. An unusable game comes back as null; an unusable result is left out. */
 function restoreGame(text) {
   try {
     var t = JSON.parse(text);
@@ -893,6 +920,13 @@ function restoreGame(text) {
     for (i = 0; i < t.moves.length; i++) {
       if (typeof t.moves[i] !== "string") return null;
       if (!playMove(s, t.moves[i]).ok) return null;
+    }
+    if (!s.over) {
+      if (t.result === "B+R" || t.result === "W+R") resignGame(s, t.result === "B+R" ? 2 : 1);
+    } else if (typeof t.terr === "string" && t.terr.length === s.go.pts.length && /^[012]*$/.test(t.terr)) {
+      var terr = new Int8Array(s.go.b.length);
+      s.go.pts.forEach(function (p, k) { terr[p] = +t.terr.charAt(k); });
+      settleGame(s, terr);
     }
     return s;
   } catch (e) { return null; }
@@ -924,7 +958,7 @@ function gameState(){
   if(review){
     /* the review screen is open: show the position being looked at, not the live game */
     var rs=review.states[review.view];
-    return {go:rs.go,last:rs.last,coords:true,marks:review.marks,terr:review.view===review.n?game.terr:null}
+    return {go:rs.go,last:rs.last,coords:true,marks:review.marks,terr:review.view===review.n?game.s.terr:null}
   }
   if($("gRisk").checked&&!st.over){var seen={};go.pts.forEach(function(p){if(go.b[p]&&!seen[p]){var f=go.info(p);f.stones.forEach(function(s){seen[s]=1});if(f.n===1)risk=risk.concat(f.stones)}})}
   var o={go:go,last:lastPoint(st),coords:true,risk:risk,marks:goMarks,hover:playersTurn()?st.turn:0};
@@ -963,13 +997,15 @@ function newGame(fresh){
   if(!fresh){try{text=localStorage.getItem("go-adv-game");if(text)st=restoreGame(text)}catch(e){}}
   if(!st)st=newGameState(readSettings());
   syncControls(st.settings);
-  game={s:st,result:"",terr:null,thinking:false,search:null,rates:[],id:(game?game.id:0)+1};
+  game={s:st,thinking:false,search:null,rates:[],id:(game?game.id:0)+1};
   confirmPt=null;
-  begin()
+  nextTurn()
 }
-function begin(){
-  if(game.s.over)finish();
-  else if(computersTurn())computer();
+/* After anything that changes the game: save it, then end it, let the computer move, or wait for you. */
+function nextTurn(){
+  if(game.s.over){finish();return}
+  save();
+  if(computersTurn())computer();
   else{promptTurn();refresh()}
 }
 function promptTurn(){
@@ -1013,14 +1049,13 @@ function doPlay(s){
   }
   confirmPt=null;
   if(r.cap>0)mood($("gCoach"),"good");
-  afterMove()
+  nextTurn()
 }
-function afterMove(){save();begin()}
 function pass(){
   if(!playersTurn())return;
   playMove(game.s,"");
   confirmPt=null;
-  afterMove()
+  nextTurn()
 }
 function computer(){
   var id=game.id,ms=game.s.settings.level;
@@ -1037,7 +1072,7 @@ function computer(){
       if(shouldResign(game.rates,game.s.moves.length,game.s.go.N)){endByResign(game.s.turn);return}
       var s=r.p<0?"":pointToSgf(game.s.go,r.p);
       if(!playMove(game.s,s).ok)playMove(game.s,"");
-      afterMove()
+      nextTurn()
     },{seen:game.s.seen})
   },30)
 }
@@ -1052,19 +1087,11 @@ function doUndo(){
   if(vsAI())while(moves.length&&turnAfter(moves.length)!==you)moves.pop();
   game.s=newGameState(st.settings);
   moves.forEach(function(m){playMove(game.s,m.s)});
-  game.terr=null;game.rates=[];confirmPt=null;
+  game.rates=[];confirmPt=null;
   game.id++;
-  begin()
+  nextTurn()
 }
-function endByResign(loser){
-  var winner=3-loser;
-  stopSearch();
-  game.s.over=true;confirmPt=null;
-  game.result=winner===1?"B+R":"W+R";
-  status(vsAI()&&winner===humanColor()?"You win by resignation.":name(winner)+" wins by resignation.","",vsAI()&&winner===humanColor()?"good":undefined);
-  save();refresh();
-  onGameOver(game)
-}
+function endByResign(loser){resignGame(game.s,loser);finish()}
 function disarmResign(){clearTimeout(resignT);resignT=null;$("gResign").textContent="Resign"}
 function resign(){
   if(game.s.over)return;
@@ -1076,14 +1103,14 @@ function resign(){
   disarmResign();
   endByResign(vsAI()?humanColor():game.s.turn)
 }
+/* The end of a game, both when it ends and when a finished game is opened again. Only a new end is counted. */
 function finish(){
-  var st=game.s,g=st.go;
-  stopSearch();
-  game.terr=ownership(g,st.turn,300).terr;
-  var area=countArea(g,game.terr),sb=area[1],sw=area[2]+st.komi;
-  var winner=sb>sw?1:2,diff=Math.abs(sb-sw);
-  game.result=(winner===1?"B+":"W+")+diff;
-  status(name(winner)+" wins by "+diff+".","Black "+sb+". White "+(sw-st.komi)+" plus "+st.komi+" komi makes "+sw+".",vsAI()?(winner===humanColor()?"good":"bad"):undefined);
+  var st=game.s;
+  stopSearch();confirmPt=null;
+  if(!st.result)settleGame(st,ownership(st.go,st.turn,300).terr);
+  var winner=st.result.charAt(0)==="B"?1:2,you=vsAI()&&winner===humanColor();
+  if(st.terr)status(name(winner)+" wins by "+st.result.slice(2)+".","Black "+st.black+". White "+st.white+" plus "+st.komi+" komi makes "+(st.white+st.komi)+".",vsAI()?(you?"good":"bad"):undefined);
+  else status(you?"You win by resignation.":name(winner)+" wins by resignation.","",you?"good":undefined);
   save();refresh();
   onGameOver(game)
 }
@@ -1121,10 +1148,11 @@ function steady(rates){
   }
   return out;
 }
-/* Chart points inside a w by h box; y is 0 when Black is certain to win, h when White is. */
-function chartPoints(rates,w,h){
-  var n=rates.length,out=[],i;
-  for(i=0;i<n;i++)out.push([n>1?w*i/(n-1):0,h*(1-rates[i])]);
+/* Chart points inside a w by h box; y is 0 when Black is certain to win, h when White is.
+   count is how many points fill the whole width, when more are still to come. */
+function chartPoints(rates,w,h,count){
+  var n=count||rates.length,out=[],i;
+  for(i=0;i<rates.length;i++)out.push([n>1?w*i/(n-1):0,h*(1-rates[i])]);
   return out;
 }
 /* Milliseconds to spend on each position: 30 s on 9x9, 60 s on larger boards, shared
@@ -1134,6 +1162,18 @@ function reviewMs(size,count){
   if(ms<150)ms=150;
   if(ms>600)ms=600;
   return ms;
+}
+/* A review as text to save, and back. key is the game's own SGF, so a review never shows for another game.
+   A half-done review is fine. Anything unusable comes back as null. */
+function packReview(key,rv){return JSON.stringify({v:1,key:key,rates:rv.rates,losses:rv.losses,prefs:rv.prefs})}
+function unpackReview(text,key,moves){
+  function chance(x){return typeof x==="number"&&x>=0&&x<=1}
+  try{
+    var t=JSON.parse(text),n=Math.min(t.rates.length,moves);
+    if(t.v!==1||t.key!==key||t.rates.length>moves+1||t.losses.length!==n||t.prefs.length!==n)return null;
+    if(!t.rates.every(chance)||!t.losses.every(chance)||!t.prefs.every(function(p){return typeof p==="number"}))return null;
+    return {rates:t.rates,losses:t.losses,prefs:t.prefs};
+  }catch(e){return null}
 }
 /* The game as SGF text. Tags in order: GM FF CA SZ KM RU, then HA and AB with a
    handicap, then RE when there is a result, then the moves. A pass is "[]". */
@@ -1151,7 +1191,7 @@ function toSgf(state,result){
 /* Runs after a game ends: a search on every position of the finished game, one chart
    of Black's winning chance, the biggest mistakes, and a copyable SGF record.
    Reviewing only draws; it never changes game.s or the saved game. */
-var review=null,reviewSeq=0,goMarks=[],hintSearch=null;
+var review=null,goMarks=[],hintSearch=null;
 var RW=300,RH=120; /* the chart's viewBox */
 
 /* Every position of the finished game, replayed on copies: {go, turn, last, seen}. */
@@ -1168,53 +1208,49 @@ function rPreferred(j){var p=j>0&&review.states[j].last>=0?review.prefs[j-1]:-1;
 
 function onGameOver(gm){
   rStop();
-  var states=rStates(gm),n=states.length-1;
-  review={id:++reviewSeq,gm:gm,states:states,n:n,moves:gm.s.moves,rates:[],losses:[],prefs:[],
-    done:false,view:n,search:null,ms:reviewMs(gm.s.settings.size,Math.max(1,n))};
+  var states=rStates(gm),n=states.length-1,key=toSgf(gm.s,""),kept=null;
+  try{kept=unpackReview(localStorage.getItem("go-adv-review"),key,n)}catch(e){}
+  if(!kept)kept={rates:[],losses:[],prefs:[]};
+  review={gm:gm,key:key,states:states,n:n,moves:gm.s.moves,rates:kept.rates,losses:kept.losses,prefs:kept.prefs,
+    marks:[],view:n,search:null,ms:reviewMs(gm.s.settings.size,Math.max(1,n))};
   $("rPanel").hidden=false;
   $("rRecord").hidden=true;
   $("rSwings").textContent="";
-  $("rChart").querySelector("polyline").setAttribute("points","");
+  $("rStatus").textContent="";
+  rChart();
   rDraw();rText();rButtons();
   reviewRun();
 }
 
-/* One search per position, in turn, inside the review budget. */
+/* One search per position, in turn, inside the review budget. Each answer is kept, so a reload goes on from there.
+   It only runs while Play is open: route() calls it again when you come back. */
 function reviewRun(){
-  var rv=review,j=0;
-  function step(){
-    if(!review||review!==rv)return;
-    if(j>rv.n){
-      rv.done=true;rv.search=null;
-      $("rStatus").textContent="Review finished.";
-      rChart();rSwingsList();return;
+  var rv=review;
+  if(!rv||rv.search||$("v-play").hidden)return;
+  var j=rv.rates.length;
+  if(j>rv.n){$("rStatus").textContent="Review finished.";rSwingsList();return}
+  var st=rv.states[j],mv=j<rv.n?rv.moves[j]:null;
+  $("rStatus").textContent="Reviewing position "+(j+1)+" of "+(rv.n+1)+".";
+  var opts={seen:st.seen,least:800},also=mv?sgfToPoint(st.go,mv.s):-1;
+  if(also>=0)opts.also=also;
+  rv.search=search(st.go,st.turn,rv.gm.s.komi,rv.ms,function(r){
+    rv.search=null;
+    rv.rates.push(st.turn===1?r.rate:1-r.rate);
+    if(mv){
+      /* the loss is measured against the best move from the same position */
+      rv.losses.push(also<0||!r.also?0:Math.max(0,r.also.best-r.also.played));
+      rv.prefs.push(r.top.length?r.top[0].p:-1);
     }
-    var st=rv.states[j],mv=j<rv.n?rv.moves[j]:null;
-    $("rStatus").textContent="Reviewing position "+(j+1)+" of "+(rv.n+1)+".";
-    var opts={seen:st.seen,least:800},also=(mv&&mv.s!=="")?sgfToPoint(st.go,mv.s):-1;
-    if(also>=0)opts.also=also;
-    rv.search=search(st.go,st.turn,rv.gm.s.komi,rv.ms,function(r){
-      if(!review||review!==rv)return;
-      rv.rates[j]=st.turn===1?r.rate:1-r.rate;
-      if(j<rv.n){
-        /* the loss is measured against the best move from the same position */
-        rv.losses[j]=(mv.s===""||!r.also)?0:Math.max(0,r.also.best-r.also.played);
-        rv.prefs[j]=(r.top&&r.top.length&&r.top[0].p>=0)?r.top[0].p:-1;
-      }
-      rChart();
-      j++;step();
-    },opts);
-  }
-  step();
+    try{localStorage.setItem("go-adv-review",packReview(rv.key,rv))}catch(e){}
+    rChart();
+    if(rv.view===j+1){rDraw();rText()} /* the move on screen now has its answer */
+    reviewRun();
+  },opts);
 }
 
+/* The line is smoothed once every position has its answer. */
 function rChart(){
-  var rv=review,pts=[],i,nn=rv.n+1;
-  if(rv.done)pts=chartPoints(steady(rv.rates),RW,RH);
-  else for(i=0;i<rv.rates.length;i++){
-    if(rv.rates[i]===undefined)continue;
-    pts.push([nn>1?RW*i/(nn-1):0,RH*(1-rv.rates[i])]);
-  }
+  var rv=review,pts=chartPoints(rv.rates.length>rv.n?steady(rv.rates):rv.rates,RW,RH,rv.n+1);
   $("rChart").querySelector("polyline").setAttribute("points",
     pts.map(function(p){return p[0].toFixed(1)+","+p[1].toFixed(1)}).join(" "));
 }
@@ -1303,7 +1339,7 @@ $("rChart").addEventListener("keydown",function(e){
 });
 $("rCopy").addEventListener("click",function(){
   if(!review)return;
-  var text=toSgf(review.gm.s,review.gm.result),rec=$("rRecord");
+  var text=toSgf(review.gm.s,review.gm.s.result),rec=$("rRecord");
   function show(){rec.value=text;rec.hidden=false}
   var pr;
   try{pr=navigator.clipboard.writeText(text)}catch(e){show();return}
@@ -1313,7 +1349,8 @@ $("rCopy").addEventListener("click",function(){
 $("gHint").addEventListener("change",refresh);/* ---------- sections ---------- */
 function route(){var h=(location.hash||"#learn").slice(1);if(["learn","puzzles","play"].indexOf(h)<0)h="learn";
   ["learn","puzzles","play"].forEach(function(v){$("v-"+v).hidden=v!==h});
-  Array.prototype.forEach.call(document.querySelectorAll(".tabs a"),function(a){if(a.dataset.tab===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+  Array.prototype.forEach.call(document.querySelectorAll(".tabs a"),function(a){if(a.dataset.tab===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  if(h==="play")reviewRun()}
 window.addEventListener("hashchange",route);
 lessonView.load(0);puzzleView.load(0);newGame();route();
 })();

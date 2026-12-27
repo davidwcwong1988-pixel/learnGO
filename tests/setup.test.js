@@ -1,6 +1,6 @@
 const test=require("node:test"),assert=require("node:assert/strict");
-const {fromRows,sgfToPoint,repeats,handicapPoints,newGameState,playMove,saveGame,restoreGame,shouldResign,needsConfirm}=
-  require("./load")(["10-rules.js","45-player.js","55-setup.js"],["fromRows","sgfToPoint","repeats","handicapPoints","newGameState","playMove","saveGame","restoreGame","shouldResign","needsConfirm"]);
+const {fromRows,sgfToPoint,repeats,handicapPoints,newGameState,playMove,saveGame,restoreGame,shouldResign,needsConfirm,countArea,resignGame,settleGame}=
+  require("./load")(["10-rules.js","45-player.js","55-setup.js"],["fromRows","sgfToPoint","repeats","handicapPoints","newGameState","playMove","saveGame","restoreGame","shouldResign","needsConfirm","countArea","resignGame","settleGame"]);
 const plain=x=>JSON.parse(JSON.stringify(x));
 test("a retake that restores an earlier position is a repeat even when go.ko is clear",()=>{
   const g=fromRows([".XO..","XO.O.",".XO..",".....","....."]),seen=new Set([g.key()]);
@@ -42,4 +42,35 @@ test("resign only late and only when hopeless three times running",()=>{
 });
 test("small targets ask for a second tap",()=>{
   assert.equal(needsConfirm(9,368),false);assert.equal(needsConfirm(13,368),true);assert.equal(needsConfirm(19,368),true);assert.equal(needsConfirm(13,640),false);
+});
+// Black holds columns a to d, White f to i, and column e is empty. `owners` says who owns each point, row by row.
+const SMALL={size:9,handicap:0,komi:7.5,level:0,color:1},ended=()=>{const s=newGameState(SMALL);["dd","fd","",""].forEach(m=>playMove(s,m));return s};
+const owners=(s,f)=>{const t=new Int8Array(s.go.b.length);s.go.pts.forEach(p=>{const q=s.go.xy(p);t[p]=f(q.x,q.y)});return t};
+test("area counting: owned points count for their owner, and a neutral stone counts for its own colour",()=>{
+  const s=ended(),halves=owners(s,x=>x<4?1:x>4?2:0);assert.deepEqual(plain(countArea(s.go,halves)).slice(1),[36,36]);
+  assert.deepEqual(plain(countArea(s.go,owners(s,()=>0))).slice(1),[1,1]);
+  assert.deepEqual(plain(countArea(s.go,owners(s,()=>2))).slice(1),[0,81]);   // the Black stone is dead
+});
+test("a counted game knows its result",()=>{
+  const a=ended();settleGame(a,owners(a,x=>x<4?1:x>4?2:0));assert.equal(a.result,"W+7.5");assert.deepEqual([a.black,a.white],[36,36]);
+  const b=ended();settleGame(b,owners(b,x=>x<6?1:2));assert.equal(b.result,"B+19.5");
+});
+test("a resigned game is over, and the other side wins",()=>{
+  const s=newGameState(SMALL);playMove(s,"ee");assert.equal(s.result,"");
+  resignGame(s,1);assert.equal(s.over,true);assert.equal(s.result,"W+R");assert.equal(playMove(s,"cc").reason,"over");
+});
+test("the result is saved: a resigned game stays resigned, a counted game keeps its count and dead stones",()=>{
+  const r=newGameState(SMALL);playMove(r,"ee");resignGame(r,2);const r2=restoreGame(saveGame(r));
+  assert.deepEqual([r2.over,r2.result,r2.moves.length],[true,"B+R",1]);
+  const c=ended(),t=owners(c,x=>x<5?1:2);settleGame(c,t);const c2=restoreGame(saveGame(c));
+  assert.deepEqual([c2.over,c2.result,c2.black,c2.white],[true,c.result,c.black,c.white]);assert.deepEqual([...c2.terr],[...t]);
+});
+test("a save from before results were kept still opens, and is counted afresh",()=>{
+  const s=restoreGame(JSON.stringify({v:1,settings:SMALL,moves:["dd","fd","",""]}));assert.deepEqual([s.over,s.result,s.terr],[true,"",null]);
+});
+test("a damaged result is ignored, and the game itself is kept",()=>{
+  const save=(moves,more)=>JSON.stringify({v:1,settings:SMALL,moves,...more});
+  for(const more of [{result:"B+99"},{result:7},{result:"<b>"}]){const s=restoreGame(save(["dd"],more));assert.deepEqual([s.over,s.result,s.moves.length],[false,"",1],JSON.stringify(more))}
+  for(const terr of ["12","3".repeat(81),5,null,"1".repeat(82)]){const s=restoreGame(save(["dd","fd","",""],{terr}));assert.deepEqual([s.over,s.result,s.terr],[true,"",null],String(terr))}
+  assert.equal(restoreGame(save(["dd"],{terr:"1".repeat(81)})).over,false);   // a count without an ended game
 });
