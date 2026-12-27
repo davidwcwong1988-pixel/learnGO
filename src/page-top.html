@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn and play Go (Adv)</title>
-<meta name="claude:search" content="Learn and play Go teaches the board game Go in about ten minutes. Five short interactive lessons cover liberties, capture, groups and scoring, six capture puzzles follow, and then you play a full 9x9 game against a computer opponent or a friend. It looks like a fine print in red ink on ivory paper, with a high-contrast serif title, Chinese captions under the headings, a traditional wooden board with black and white stones, and animated line-drawn figures and a cat that reacts to your moves. Also called weiqi or baduk, a Go tutorial, Go trainer or beginner Go game.">
+<meta name="claude:search" content="Learn and play Go, advanced edition. Eight interactive lessons cover ladders, nets, snapback, eye shape, capturing races, ko and endgame. Twelve multi-move problems follow, where White answers every move. Then play 9x9 or 13x13 against the computer and review the game. Looks like a fine print in red ink on ivory with a wooden board. Also called weiqi or baduk, tsumego trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
@@ -86,9 +86,9 @@ button,select{font:inherit;color:inherit}
 <div class="wrap">
   <header class="poster">
     <div>
-      <p class="kicker caps">A beginner's course in the oldest board game still played</p>
+      <p class="kicker caps">An advanced course in reading, life and death, and the endgame</p>
       <h1 aria-label="Learn and play Go"><span>Learn and</span> <span>play G<i></i></span></h1>
-      <p class="sub-han han" lang="zh-Hans" title="Learn Go, play Go">学围棋 下围棋</p>
+      <p class="sub-han han" lang="zh-Hans" title="Life and death, tesuji, endgame">死活 手筋 官子</p>
     </div>
     <svg class="scene" viewBox="0 0 560 182" role="img" aria-label="Line-drawn figures around a low Go board: one stands holding a stone up to look at it, two sit and play, and a child lies on the floor watching with legs kicking.">
       <path class="fig" d="M6 170H554" fill="none"/>
@@ -155,15 +155,15 @@ button,select{font:inherit;color:inherit}
   <nav class="tabs" aria-label="Sections">
     <a href="#learn" data-tab="learn">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 4V44M4 24H44"/><circle cx="24" cy="24" r="8" fill="currentColor" stroke="none"/><circle cx="24" cy="8" r="3"/><circle cx="24" cy="40" r="3"/><circle cx="8" cy="24" r="3"/><circle cx="40" cy="24" r="3"/></svg>
-      <b>Learn</b><small><span class="caps">5 lessons</span><span class="han" lang="zh-Hans">学习</span></small>
+      <b>Learn</b><small><span class="caps">8 lessons</span><span class="han" lang="zh-Hans">学习</span></small>
     </a>
     <a href="#puzzles" data-tab="puzzles">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 10H44M6 24H44M6 38H44M6 10V44M20 10V44M34 10V44" opacity=".55"/><path d="M6 10V44M6 10H44" stroke-width="2.4"/><circle cx="20" cy="24" r="6.4" fill="currentColor" stroke="none"/><circle cx="34" cy="24" r="6" stroke-dasharray="3 2.6"/><path d="M32.3 22.2a2 2 0 1 1 2.6 2c-.7.3-.9.7-.9 1.4M34 27.6v.2" stroke-width="1.5"/></svg>
-      <b>Puzzles</b><small><span class="caps">6 puzzles</span><span class="han" lang="zh-Hans">练习</span></small>
+      <b>Puzzles</b><small><span class="caps">12 problems</span><span class="han" lang="zh-Hans">练习</span></small>
     </a>
     <a href="#play" data-tab="play">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 24H44M16 6V42M32 6V42" opacity=".55"/><circle cx="16" cy="24" r="9.5" fill="currentColor" stroke="none"/><circle cx="32" cy="24" r="9" fill="var(--bgc)"/></svg>
-      <b>Play</b><small><span class="caps">1 real game</span><span class="han" lang="zh-Hans">对局</span></small>
+      <b>Play</b><small><span class="caps">9, 13 or 19 lines</span><span class="han" lang="zh-Hans">对局</span></small>
     </a>
   </nav>
 
@@ -227,6 +227,8 @@ svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
         <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="lSay" role="status">Place a stone anywhere on the board.</p></div>
         <div class="row">
           <button class="btn" id="lBack" type="button">Back</button>
+          <button class="btn" id="lUndo" type="button">Take back</button>
+          <button class="btn" id="lShow" type="button">Show answer</button>
           <button class="btn go" id="lNext" type="button">Next lesson</button>
         </div>
       </div>
@@ -243,6 +245,8 @@ svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
         <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="pSay" role="status">You are Black. Tap the point you want to play.</p></div>
         <div class="row">
           <button class="btn" id="pBack" type="button">Back</button>
+          <button class="btn" id="pUndo" type="button">Take back</button>
+          <button class="btn" id="pShow" type="button">Show answer</button>
           <button class="btn go" id="pNext" type="button">Next puzzle</button>
         </div>
       </div>

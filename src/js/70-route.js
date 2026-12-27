@@ -4,4 +4,4 @@ function route(){var h=(location.hash||"#learn").slice(1);if(["learn","puzzles",
   Array.prototype.forEach.call(document.querySelectorAll(".tabs a"),function(a){if(a.dataset.tab===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 window.addEventListener("hashchange",route);
 window.__go={Go:Go,fromRows:fromRows,LESSONS:LESSONS,PUZZLES:PUZZLES,search:search,ownership:ownership,playout:playout,get game(){return game},pass:pass,gamePlay:gamePlay};
-loadLesson(0);loadPuzzle(0);newGame();route();
+lessonView.load(0);puzzleView.load(0);newGame();route();
