@@ -12,7 +12,6 @@ function draw(svg,o){var go=o.go,N=go.N,c=40,pad=o.coords?45:26,size=(N-1)*c+pad
     if(v){var dead=t&&t!==v;if(!dead)h+='<circle class="sh" cx="'+(cx+1)+'" cy="'+(cy+2.2)+'" r="18.4"/>';h+='<circle class="'+(v===1?"sb":"sw")+(dead?" dead":"")+'" cx="'+cx+'" cy="'+cy+'" r="18.4"/>'}
     if(t&&(!v||t!==v))h+='<rect class="'+(t===1?"tb":"tw")+'" x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12" rx="2"/>'});
   (o.risk||[]).forEach(function(p){var q=go.xy(p);h+='<circle class="risk" cx="'+X(q.x)+'" cy="'+X(q.y)+'" r="21.5"/>'});
-  (o.libs||[]).forEach(function(p){var q=go.xy(p);h+='<circle class="lib" cx="'+X(q.x)+'" cy="'+X(q.y)+'" r="6"/>'});
   if(o.last>=0&&go.b[o.last]){var lq=go.xy(o.last);h+='<circle class="last '+(go.b[o.last]===1?"onb":"onw")+'" cx="'+X(lq.x)+'" cy="'+X(lq.y)+'" r="5"/>'}
   if(o.ghost&&go.b[go.pt(o.ghost.x,o.ghost.y)]===0)h+='<circle class="ghost '+(o.ghost.c===1?"sb":"sw")+'" cx="'+X(o.ghost.x)+'" cy="'+X(o.ghost.y)+'" r="18.4"/>';
   (o.marks||[]).forEach(function(mk){if(mk.p<0||go.b[mk.p]!==0)return;var mq=go.xy(mk.p);

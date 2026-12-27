@@ -212,7 +212,6 @@ svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 .sb{fill:url(#gBlack)} .sw{fill:url(#gWhite);stroke:#9A9485;stroke-width:.5}
 .dead{opacity:.35} .ghost{opacity:.42;pointer-events:none}
 .last.onb{fill:#F6F1E4} .last.onw{fill:var(--ink)}
-.lib{fill:rgba(251,247,238,.9);stroke:var(--ink);stroke-width:2.2}
 .risk{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:3 3.5}
 .tb{fill:#141414} .tw{fill:#FFFFFF;stroke:#4A4A4A;stroke-width:.8}
 .cur{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-dasharray:5 4}
@@ -224,9 +223,9 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
     <section class="view" id="v-learn" aria-label="Lessons">
       <div class="text">
         <ol class="pips" id="lPips" aria-hidden="true"></ol>
-        <p class="count caps" id="lCount">Lesson 1 of 5</p>
-        <h2 id="lTitle">A stone and its liberties</h2>
-        <p class="zh han" id="lZh" lang="zh-Hant">棋子與氣</p>
+        <p class="count caps" id="lCount"></p>
+        <h2 id="lTitle"></h2>
+        <p class="zh han" id="lZh" lang="zh-Hant"></p>
         <div id="lBody"><p>Go is played on the points where the lines cross. Black goes first, then the players take turns placing one stone. Stones never move.</p><p>Tap any point to place a stone. The rings that appear are its liberties: the empty points right next to it.</p></div>
         <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="lSay" role="status">Place a stone anywhere on the board.</p></div>
         <div class="row">
@@ -242,9 +241,9 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
     <section class="view" id="v-puzzles" aria-label="Puzzles" hidden>
       <div class="text">
         <ol class="pips" id="pPips" aria-hidden="true"></ol>
-        <p class="count caps" id="pCount">Puzzle 1 of 6</p>
-        <h2 id="pTitle">On the edge</h2>
-        <p class="zh han" id="pZh" lang="zh-Hant">邊上</p>
+        <p class="count caps" id="pCount"></p>
+        <h2 id="pTitle"></h2>
+        <p class="zh han" id="pZh" lang="zh-Hant"></p>
         <div id="pBody"><p>Black to play. Capture the white stone in one move.</p></div>
         <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="pSay" role="status">You are Black. Tap the point you want to play.</p></div>
         <div class="row">
@@ -416,12 +415,6 @@ Go.prototype.info=function(p){var l=this.libs(p),st=this.stamp,stones=[],libs=[]
   for(var i=0;i<this.gn;i++)stones.push(this.grp[i]);
   for(var k=0;k<this.pts.length;k++){var q=this.pts[k];if(this.mark[q]===st&&this.b[q]===0)libs.push(q)}
   return {stones:stones,libs:libs,n:l}};
-Go.prototype.territory=function(){var b=this.b,d=this.d,L=b.length,t=new Int8Array(L),seen=new Uint8Array(L),bl=0,wh=0;
-  for(var i=0;i<this.pts.length;i++){var p=this.pts[i];if(b[p]===1){bl++;continue}if(b[p]===2){wh++;continue}if(seen[p])continue;
-    var st=[p],reg=[],m=0;seen[p]=1;
-    while(st.length){var q=st.pop();reg.push(q);for(var k=0;k<4;k++){var r=q+d[k],v=b[r];if(v===1)m|=1;else if(v===2)m|=2;else if(v===0&&!seen[r]){seen[r]=1;st.push(r)}}}
-    if(m===1||m===2){reg.forEach(function(q){t[q]=m});if(m===1)bl+=reg.length;else wh+=reg.length}}
-  return {b:bl,w:wh,terr:t}};
 function fromRows(rows){var g=new Go(rows.length);rows.forEach(function(r,y){r.replace(/ /g,"").split("").forEach(function(ch,x){
   if(ch==="X")g.b[g.pt(x,y)]=1;else if(ch==="O")g.b[g.pt(x,y)]=2})});return g}
 
@@ -563,7 +556,6 @@ function draw(svg,o){var go=o.go,N=go.N,c=40,pad=o.coords?45:26,size=(N-1)*c+pad
     if(v){var dead=t&&t!==v;if(!dead)h+='<circle class="sh" cx="'+(cx+1)+'" cy="'+(cy+2.2)+'" r="18.4"/>';h+='<circle class="'+(v===1?"sb":"sw")+(dead?" dead":"")+'" cx="'+cx+'" cy="'+cy+'" r="18.4"/>'}
     if(t&&(!v||t!==v))h+='<rect class="'+(t===1?"tb":"tw")+'" x="'+(cx-6)+'" y="'+(cy-6)+'" width="12" height="12" rx="2"/>'});
   (o.risk||[]).forEach(function(p){var q=go.xy(p);h+='<circle class="risk" cx="'+X(q.x)+'" cy="'+X(q.y)+'" r="21.5"/>'});
-  (o.libs||[]).forEach(function(p){var q=go.xy(p);h+='<circle class="lib" cx="'+X(q.x)+'" cy="'+X(q.y)+'" r="6"/>'});
   if(o.last>=0&&go.b[o.last]){var lq=go.xy(o.last);h+='<circle class="last '+(go.b[o.last]===1?"onb":"onw")+'" cx="'+X(lq.x)+'" cy="'+X(lq.y)+'" r="5"/>'}
   if(o.ghost&&go.b[go.pt(o.ghost.x,o.ghost.y)]===0)h+='<circle class="ghost '+(o.ghost.c===1?"sb":"sw")+'" cx="'+X(o.ghost.x)+'" cy="'+X(o.ghost.y)+'" r="18.4"/>';
   (o.marks||[]).forEach(function(mk){if(mk.p<0||go.b[mk.p]!==0)return;var mq=go.xy(mk.p);
@@ -1359,7 +1351,6 @@ function route(){var h=(location.hash||"#learn").slice(1);if(["learn","puzzles",
   ["learn","puzzles","play"].forEach(function(v){$("v-"+v).hidden=v!==h});
   Array.prototype.forEach.call(document.querySelectorAll(".tabs a"),function(a){if(a.dataset.tab===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
 window.addEventListener("hashchange",route);
-window.__go={Go:Go,fromRows:fromRows,LESSONS:LESSONS,PUZZLES:PUZZLES,search:search,ownership:ownership,playout:playout,get game(){return game},pass:pass,gamePlay:gamePlay};
 lessonView.load(0);puzzleView.load(0);newGame();route();
 })();
 </script>

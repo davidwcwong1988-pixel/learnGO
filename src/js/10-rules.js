@@ -31,12 +31,6 @@ Go.prototype.info=function(p){var l=this.libs(p),st=this.stamp,stones=[],libs=[]
   for(var i=0;i<this.gn;i++)stones.push(this.grp[i]);
   for(var k=0;k<this.pts.length;k++){var q=this.pts[k];if(this.mark[q]===st&&this.b[q]===0)libs.push(q)}
   return {stones:stones,libs:libs,n:l}};
-Go.prototype.territory=function(){var b=this.b,d=this.d,L=b.length,t=new Int8Array(L),seen=new Uint8Array(L),bl=0,wh=0;
-  for(var i=0;i<this.pts.length;i++){var p=this.pts[i];if(b[p]===1){bl++;continue}if(b[p]===2){wh++;continue}if(seen[p])continue;
-    var st=[p],reg=[],m=0;seen[p]=1;
-    while(st.length){var q=st.pop();reg.push(q);for(var k=0;k<4;k++){var r=q+d[k],v=b[r];if(v===1)m|=1;else if(v===2)m|=2;else if(v===0&&!seen[r]){seen[r]=1;st.push(r)}}}
-    if(m===1||m===2){reg.forEach(function(q){t[q]=m});if(m===1)bl+=reg.length;else wh+=reg.length}}
-  return {b:bl,w:wh,terr:t}};
 function fromRows(rows){var g=new Go(rows.length);rows.forEach(function(r,y){r.replace(/ /g,"").split("").forEach(function(ch,x){
   if(ch==="X")g.b[g.pt(x,y)]=1;else if(ch==="O")g.b[g.pt(x,y)]=2})});return g}
 
