@@ -1,6 +1,6 @@
 # Prompts for the local model
 
-One prompt per task. Paste them in this order: **1, 3, 4, 5, 6, the review fixes, 8**. Claude has finished Tasks 2 and 7, and does Task 9 at the end.
+One prompt per task. All nine tasks are done. **Only the review fixes, round 2, are open.** The task prompts stay here for reference.
 
 ## Before the first prompt (you, once)
 
@@ -234,35 +234,37 @@ Finish by telling me: the files you changed, the last test output, and anything 
 
 ---
 
-## Prompt for the review fixes (do this before Task 8)
+## Prompt for the review fixes, round 2
 
 ```
 You are working in the learnGO folder, a web page for the board game Go. Fix the review comments and nothing else.
 
-READ FIRST: AGENTS.md, then REVIEW.md. Then find the comments with: git grep -n "REVIEW [0-9]" -- src
+FIRST: git checkout docs/agents-update, then git pull.
+READ: AGENTS.md, then REVIEW.md. Then find the comments with: git grep -n "REVIEW [0-9]" -- src
 
-CHANGE ONLY: src/js/55-setup.js, src/js/50-problems-ui.js and src/js/60-game.js.
-About ten lines change in total. Do not rewrite these files and do not change their style.
+CHANGE ONLY: src/js/68-review-ui.js, src/js/60-game.js and src/page-top.html.
+Do not rewrite these files and do not change their style.
 
-DO IT IN THIS ORDER, one item at a time
-1. Item 1 in 55-setup.js. Check with: node --test tests/setup.test.js   (9 tests)
-2. Items 2 and 3 in 50-problems-ui.js. Check with: npm run task4
-3. Item 4 in 60-game.js. Check with: npm run task6
-Delete each REVIEW comment when its item is fixed. One test stays red until all four are gone.
+DO IT IN THIS ORDER, one item at a time, running "npm run review" after each
+Items 5, 6 and 7 in 68-review-ui.js and 60-game.js. Then item 10a in 60-game.js. Then items 8, 9 and 10b in page-top.html.
+Delete each REVIEW comment when its item is fixed. One test stays red until all of them are gone.
 
 WATCH OUT
-- Item 3: when the answer has finished, st must no longer be the start position, or the next tap is judged wrongly.
-  Keep the start position in hist, so that Take back finds it. Do not mark the problem as solved.
-- Item 4: the loser is the computer. After the game has ended, do not play, pass or save another move.
+- Item 6: with a friend, every turn is the player's turn. Against the computer, only when game.s.turn is humanColor().
+- Item 7: gameState() is what every redraw uses. If the marks are not in what it returns, they disappear.
+- Item 8: move the panel, do not copy it. Every id must exist only once. The chart and its texts stay as they are.
+- Item 9: only #v-play changes. In lessons and problems the text stays first.
 
 LOOP: run "npm run review", read the first failure, fix your code, run it again. Run one command at a time.
+It opens a real browser and takes a few minutes.
 
 RULES
 - Never edit anything in tests/ or ready/, original.html, index.html or PLAN.md. If a test looks wrong, stop and tell me why.
 - If the same test fails three times, stop. Show me the failure and what you tried.
 
-WHEN "npm run review" PASSES (64 tests, 0 failures), run: node tools/build.js, then node tools/check.js
-Tick the review line in AGENTS.md. Commit with: git add -A, then git commit -m "fix review comments 1 to 4"
+WHEN "npm run review" PASSES (71 tests, 0 failures), run: node tools/build.js, then node tools/check.js, then npm test
+Tick the round 2 line in AGENTS.md. Commit with: git add -A, then git commit -m "fix review comments 5 to 10"
+Then: git push. Do not merge into main.
 Finish by telling me: what you changed for each item, the last test output, and anything you were unsure about.
 ```
 

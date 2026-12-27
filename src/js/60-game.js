@@ -7,7 +7,8 @@ function gameState(){
   if(review&&game.view!==null){
     /* the review screen is open: show the position being looked at, not the live game */
     var rs=review.states[game.view],ov={go:rs.go,last:rs.last,coords:true};
-    if(goMarks.length)ov.marks=goMarks;
+    var mk=review.marks&&review.marks.length?review.marks:goMarks;
+    if(mk.length)ov.marks=mk;
     if(game.view===review.n&&game.terr)ov.terr=game.terr;
     return ov
   }
@@ -75,6 +76,7 @@ function refresh(){
   $("gB").textContent=game.s.caps[1]+" captured";
   $("gW").textContent=game.s.caps[2]+" captured";
   $("gPass").disabled=game.s.over||game.thinking;
+  $("gResign").disabled=game.s.over; /* Resign stays on while the computer is thinking */
   $("gUndo").disabled=game.thinking||!game.s.moves.length;
   hintSync();
   gBoard.render()

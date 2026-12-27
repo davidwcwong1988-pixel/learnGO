@@ -276,7 +276,11 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
 .rules{margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--ink);font-size:14px}
 .rules b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px}
 .rules p{margin:0 0 6px;max-width:none}.rules p:last-child{margin:0}
-.review{grid-column:1/-1;margin-top:30px;padding-top:22px;border-top:1px solid var(--ink)}
+/* On a phone the board of #v-play comes first, before the menus and the rules. */
+@media (max-width:760px){#v-play .boardbox{order:-1}}
+/* .rrec{display:block} below would beat the hidden attribute, so hide it explicitly. */
+.rrec[hidden]{display:none}
+.review{margin-top:16px}
 .rchart{display:block;width:100%;max-width:560px;height:auto;margin:12px 0 14px;border:1px solid var(--ink);border-radius:2px;background:var(--paper)}
 .rline{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .rhalf{stroke:var(--ink);stroke-width:1;stroke-dasharray:5 4;opacity:.45}
@@ -346,29 +350,29 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
           <p><b>Ko.</b> You may not recreate any earlier position. Play a threat elsewhere first.</p>
         </div>
       </div>
-      <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg></div>
-      <div class="review" id="rPanel" hidden>
-        <p class="count caps">Review</p>
-        <p class="status" id="rStatus" role="status"></p>
-        <svg class="rchart" id="rChart" viewBox="0 0 300 120" tabindex="0" role="img" aria-label="Winning chances through the game. Use the left and right arrow keys to step through the game.">
-          <line class="rhalf" x1="0" y1="60" x2="300" y2="60"/>
-          <text class="rtag" x="6" y="14">Black ahead</text>
-          <text class="rtag" x="6" y="114">White ahead</text>
-          <polyline class="rline" points=""/>
-        </svg>
-        <div class="row">
-          <button class="btn" id="rFirst" type="button">First</button>
-          <button class="btn" id="rPrev" type="button">Previous</button>
-          <button class="btn" id="rNext" type="button">Next</button>
-          <button class="btn" id="rLast" type="button">Last</button>
+      <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg>
+        <div class="review" id="rPanel" hidden>
+          <div class="row">
+            <button class="btn" id="rFirst" type="button">First</button>
+            <button class="btn" id="rPrev" type="button">Previous</button>
+            <button class="btn" id="rNext" type="button">Next</button>
+            <button class="btn" id="rLast" type="button">Last</button>
+          </div>
+          <p class="sub" id="rText"></p>
+          <p class="status" id="rStatus" role="status"></p>
+          <svg class="rchart" id="rChart" viewBox="0 0 300 120" tabindex="0" role="img" aria-label="Winning chances through the game. Use the left and right arrow keys to step through the game.">
+            <line class="rhalf" x1="0" y1="60" x2="300" y2="60"/>
+            <text class="rtag" x="6" y="14">Black ahead</text>
+            <text class="rtag" x="6" y="114">White ahead</text>
+            <polyline class="rline" points=""/>
+          </svg>
+          <div class="row" id="rSwings" style="margin-bottom:12px"></div>
+          <div class="row">
+            <button class="btn" id="rCopy" type="button">Copy game record</button>
+          </div>
+          <input class="rrec" id="rRecord" type="text" readonly hidden aria-label="Game record. Copy it from here."/>
+          <p class="sub">These are this page's own estimates, not a strong player's judgement.</p>
         </div>
-        <p class="sub" id="rText"></p>
-        <div id="rSwings"></div>
-        <div class="row">
-          <button class="btn" id="rCopy" type="button">Copy game record</button>
-        </div>
-        <input class="rrec" id="rRecord" type="text" readonly hidden aria-label="Game record. Copy it from here."/>
-        <p class="sub">These are this page's own estimates, not a strong player's judgement.</p>
       </div>
     </section>
   </main>

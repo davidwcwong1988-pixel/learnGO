@@ -70,6 +70,43 @@ test("New game stops and hides the review, and play is not disturbed by it",()=>
 test("reviewing never overwrites the saved game",()=>withPage({hash:"#play",saved:savedGame(SHORT)},async page=>{
   await finish(page);await page.click("#rFirst");await page.reload();await untilBoard(page,B,rowsAfter(empty(9),alt(SHORT)));
 }));
+test("opening a setup menu without choosing anything keeps the review",()=>withPage({hash:"#play",saved:savedGame(SHORT)},async page=>{
+  await resign(page);for(const id of ["#gSize","#gLevel","#gKomi"]){await page.click(id);await page.keyboard.press("Escape")}
+  assert.equal(await page.isVisible("#rPanel"),true);
+}));
+test("changing the board size after a game closes the review and starts a clean board",()=>withPage({hash:"#play",saved:savedGame(SHORT)},async page=>{
+  await resign(page);await page.click("#rFirst");await page.selectOption("#gSize","13");
+  assert.equal(await page.isVisible("#rPanel"),false);assert.deepEqual(await board(page,B),empty(13));
+}));
+test("the computer's choice stays marked while the mouse moves over the board",()=>withPage({hash:"#play",saved:savedGame(BLUNDER)},async page=>{
+  await resign(page);await reviewed(page,BLUNDER.length+1);await page.waitForSelector("#rSwings button");await page.click("#rSwings button >> nth=0");
+  assert.deepEqual(await points(page,B,"circle.mk"),["ge"]);
+  await page.$eval(B,e=>e.scrollIntoView({block:"center"}));const b=await page.locator(B).boundingBox();
+  for(const [x,y] of [[.2,.2],[.5,.5],[.8,.3]])await page.mouse.move(b.x+b.width*x,b.y+b.height*y,{steps:4});
+  assert.deepEqual(await points(page,B,"circle.mk"),["ge"]);
+}));
+test("on a computer screen the step buttons sit right under the board, so both are in view",()=>withPage({hash:"#play",saved:savedGame(SHORT)},async page=>{
+  await resign(page);const b=await page.locator(B).boundingBox();
+  for(const id of ["#rFirst","#rPrev","#rNext","#rLast","#rText"]){const r=await page.locator(id).boundingBox();
+    assert.ok(r.x>=b.x-2&&r.x+r.width<=b.x+b.width+2,`${id} is not in the board's column`);
+    assert.ok(r.y>=b.y+b.height&&r.y+r.height<=b.y+b.height+180,`${id} is ${Math.round(r.y+r.height-b.y-b.height)}px below the board`)}
+}));
+test("the record box stays hidden until copying fails",()=>withPage({hash:"#play",saved:savedGame(SHORT)},async page=>{
+  await resign(page);assert.equal(await page.isVisible("#rRecord"),false);
+}));
+test("the mistake buttons do not touch each other",()=>withPage({hash:"#play",width:400,saved:savedGame(BLUNDER)},async page=>{
+  await resign(page);await reviewed(page,BLUNDER.length+1);await page.waitForSelector("#rSwings button");
+  // compare every pair, padded by 7px: with a gap of at least 8px none of them overlap
+  const hit=await page.$$eval("#rSwings button, #rCopy",e=>{const r=e.map(x=>x.getBoundingClientRect());let n=0;
+    for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++)if(r[i].left<r[j].right+7&&r[j].left<r[i].right+7&&r[i].top<r[j].bottom+7&&r[j].top<r[i].bottom+7)n++;return n});
+  assert.equal(hit,0);
+}));
+test("top moves appear only on your turn, never while the computer is thinking",()=>withPage({hash:"#play",saved:savedGame(["ee","gc"],{level:3000})},async page=>{
+  await page.check("#gHint");await until("marks on your turn",()=>points(page,B,"circle.mk"),a=>a.length>0,6000);await tap(page,B,"cg");
+  const seen=new Set();for(;;){if(!/thinking/i.test(await text(page,"#gStatus")))break;for(const m of await points(page,B,"circle.mk"))seen.add(m);await sleep(60)}
+  assert.deepEqual([...seen],[]);
+  await until("marks on your next turn",()=>points(page,B,"circle.mk"),a=>a.length>0,6000);
+}));
 test("top moves: up to three marks with percentages on empty points, gone after a move or when switched off",()=>withPage({hash:"#play"},async page=>{
   await page.selectOption("#gLevel","0");await tap(page,B,"ee");await page.check("#gHint");
   const m=await until("the marks",()=>points(page,B,"circle.mk"),a=>a.length>0,6000);assert.ok(m.length<=3&&!m.includes("ee"));

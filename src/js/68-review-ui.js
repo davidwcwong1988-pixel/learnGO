@@ -72,18 +72,18 @@ function rChart(){
 }
 
 /* The board at the position being viewed, with the computer's choice marked when it
-   differs from the move played. */
+   differs from the move played. The marks live on `review` so gameState() can pass
+   them on to every redraw, including the hover redraws. */
 function rDraw(){
   var rv=review;if(!rv)return;
-  var j=rv.view,st=rv.states[j],marks=[];
+  var j=rv.view,marks=[];
   if(j>0&&rv.prefs[j-1]>=0&&rv.moves[j-1].s!==""){
     var played=sgfToPoint(rv.states[j-1].go,rv.moves[j-1].s);
     if(rv.prefs[j-1]!==played)marks.push({p:rv.prefs[j-1],text:""});
   }
+  rv.marks=marks;
   game.view=j;
-  var o={go:st.go,last:st.last,coords:true,marks:marks};
-  if(j===rv.n&&game.terr)o.terr=game.terr; /* the dead stones of the finished game stay marked */
-  draw($("gBoard"),o);
+  gBoard.render();
 }
 
 function rText(){
@@ -133,12 +133,14 @@ function rStop(){
   if(game)game.view=null;
 }
 
-/* The computer's top moves on the board while the hint box is checked. */
+/* The computer's top moves on the board while the hint box is checked.
+   Search only on the player's turn: not while the computer is thinking, not on its turn. */
 function hintSync(){
   if(hintSearch){hintSearch.cancel();hintSearch=null}
   goMarks=[];
-  if(!$("gHint").checked||game.s.over){gBoard.render();return}
-  var id=game.id,st=game.s;
+  var st=game.s;
+  if(!$("gHint").checked||st.over||game.thinking||(vsAI()&&st.turn!==humanColor())){gBoard.render();return}
+  var id=game.id;
   hintSearch=search(st.go,st.turn,st.komi,1500,function(r){
     hintSearch=null;
     if(game.id!==id||game.s.over||!$("gHint").checked)return;
@@ -171,8 +173,6 @@ $("rCopy").addEventListener("click",function(){
   if(pr&&pr.then)pr.then(function(){rec.hidden=true},function(){show()});
   else show();
 });
-["gNew","gUndo","gSize","gLevel","gColor","gKomi","gHandi"].forEach(function(id){
-  $(id).addEventListener("click",rStop);
-  $(id).addEventListener("change",rStop);
-});
+["gNew","gUndo"].forEach(function(id){$(id).addEventListener("click",rStop)});
+["gSize","gLevel","gColor","gKomi","gHandi"].forEach(function(id){$(id).addEventListener("change",rStop)});
 $("gHint").addEventListener("change",hintSync);
