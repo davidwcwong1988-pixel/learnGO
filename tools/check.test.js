@@ -79,7 +79,7 @@ test("a call to a name no file declares is refused", () => {
 });
 
 test("the finished problem file passes the lint", () => {
-  const data = fs.readFileSync(path.join(root, "ready", "40-problems.js"), "utf8");
+  const data = fs.readFileSync(path.join(root, "src", "js", "40-problems.js"), "utf8");
   assert.deepEqual(lint([{ name: "40-problems.js", code: data }]), []);
 });
 

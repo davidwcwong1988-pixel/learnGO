@@ -7,19 +7,10 @@
   },
   "scripts": {
     "build": "node tools/build.js",
-    "ready": "node ready/install.js",
+    "check": "node tools/check.js && node tools/verify-problems.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\" \"tools/**/*.test.js\"",
-    "check:tests": "node --test tests/solver.test.js tests/prove.test.js",
-    "review": "node --test --test-concurrency=1 tests/source.test.js tests/review.test.js tests/browser/game.test.js tests/browser/review.test.js tests/browser/quality.test.js",
-    "task1": "node --test tests/build.test.js",
-    "task2": "node --test tests/problems.test.js tests/problem-set.test.js",
-    "task3": "node --test tests/player.test.js",
-    "task4": "node --test --test-concurrency=1 tests/source.test.js tests/problems.test.js tests/browser/problems.test.js",
-    "task5": "node --test tests/setup.test.js tests/bot.test.js",
-    "task6": "node --test --test-concurrency=1 tests/source.test.js tests/browser/game.test.js",
-    "task7": "node --test tests/bot.test.js tests/strength.test.js && node tests/match.js",
-    "task8": "node --test --test-concurrency=1 tests/source.test.js tests/review.test.js tests/browser/review.test.js",
-    "task9": "node --test --test-concurrency=1 \"tests/**/*.test.js\" \"tools/**/*.test.js\""
+    "problems": "node --test tests/problems.test.js tests/problem-set.test.js",
+    "match": "node tests/match.js"
   },
   "devDependencies": {
     "playwright-core": "1.63.0"
