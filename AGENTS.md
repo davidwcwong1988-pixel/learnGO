@@ -91,4 +91,4 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 - [x] Task 7：强化电脑对手（Claude 完成，对原版引擎 65 胜 0 负）
 - [x] 审查意见四条（`REVIEW.md`，2026-12-27 修复完成，`npm run review` 64 项全过：pass 结束劫、题目做完后忽略点击、Show answer 后可 Take back 回起点、电脑认输改用 `endByResign`）
 - [x] Task 8：写 `src/js/65-review.js` 和 `68-review-ui.js`（胜率图、三大失误、top-moves 提示、SGF 导出/复制，`npm run task8` 23 项全过）
-- [ ] Task 9：最终检查与发布（`npm run task9` 176 项全过、截图核对完成，并修复了 disabled PASS 按钮的文字对比度；剩下发布到同一链接和推送 commits）
+- [x] Task 9：最终检查与发布（`npm run task9` 176 项全过、浏览器全流程截图核对完成，修复了 disabled PASS 按钮的文字对比度，commits 已推送到 origin/docs/agents-update）
