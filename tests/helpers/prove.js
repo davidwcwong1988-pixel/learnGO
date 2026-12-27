@@ -7,7 +7,7 @@ module.exports=function prove(prob){
   if(prob.rows.some(r=>r.length!==size||/[^XO.]/.test(r))){bad([],"rows are not a square of X, O and .");return faults}
   const pos=new Pos(prob.rows),area=prob.area;
   for(let p=0;p<pos.b.length;p++)if((pos.b[p]===1||pos.b[p]===2)&&!pos.chain(p).libs.size)bad([],`stone at ${pos.name(p)} has no liberties`);
-  const endgame=prob.kind==="endgame",target=prob.target;
+  const endgame=!prob.target,target=prob.target;    // no target stone: judged by the final score
   if(!endgame&&!pos.b[pos.at(target)]){bad([],`target ${target} is empty`);return faults}
   const goalIsCapture=!endgame&&pos.b[pos.at(target)]===2;
   // Does Black still reach the goal? ko: "strict" means White wins every ko, "loose" means Black does.

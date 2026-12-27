@@ -1,12 +1,17 @@
 // Does the computer play sound moves? The right answers here are forced, or basic opening sense.
 const test=require("node:test"),assert=require("node:assert/strict");
-const {fromRows,Go,search,pointToSgf,sgfToPoint}=require("./load")(["10-rules.js","20-bot.js","45-player.js","55-setup.js"],["fromRows","Go","search","pointToSgf","sgfToPoint"]);
+const {fromRows,Go,search,pointToSgf,sgfToPoint,put,playout}=require("./load")(["10-rules.js","20-bot.js","45-player.js","55-setup.js"],["fromRows","Go","search","pointToSgf","sgfToPoint","put","playout"]);
 const pick=(g,c,ms)=>new Promise(r=>search(g,c,7.5,ms,x=>r(x.p<0?"pass":pointToSgf(g,x.p)),{}));
 const ask=(g,c,ms,opts)=>new Promise(r=>search(g,c,7.5,ms,r,opts));
 const play=moves=>{const g=new Go(9);moves.forEach((s,i)=>assert.ok(g.play(sgfToPoint(g,s),i%2?2:1)>=0,s));return g};
 async function always(g,c,want,runs=5){for(let i=0;i<runs;i++){const m=await pick(g.clone(),c,800);assert.ok([].concat(want).includes(m),`run ${i+1} chose ${m}, not ${want}`)}}
+test("the engine's fast board update never disagrees with the rules",()=>{
+  for(const [N,games] of [[5,400],[9,60]])for(let i=0;i<games;i++){const a=new Go(N),b=new Go(N);let c=1;
+    for(let m=0;m<N*N*3;m++){const p=a.pts[Math.random()*a.pts.length|0],x=a.play(p,c),y=put(b,p,c);
+      assert.equal(y,x,`captures at move ${m}`);assert.equal(b.ko,a.ko,"ko point");assert.ok(b.b.every((v,k)=>v===a.b[k]),"stones");c=3-c}}
+});
 test("never opens a 9x9 game on the first or second line",async()=>{
-  for(let i=0;i<10;i++){const m=await pick(new Go(9),1,500);assert.match(m,/^[c-g][c-g]$/,`run ${i+1} opened at ${m}`)}
+  for(let i=0;i<12;i++){const m=await pick(new Go(9),1,i%3?500:1500);assert.match(m,/^[c-g][c-g]$/,`run ${i+1} opened at ${m}`)}
 });
 test("when both sides can capture, it captures first",()=>
   always(play(["aa","da","ba","db","ca","gg","ab","gc","bb","ge","bd","ac","cb","hc","ad","bc"]),1,"cc"));
