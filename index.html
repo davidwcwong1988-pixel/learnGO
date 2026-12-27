@@ -387,62 +387,129 @@ function fromRows(rows){var g=new Go(rows.length);rows.forEach(function(r,y){r.r
   if(ch==="X")g.b[g.pt(x,y)]=1;else if(ch==="O")g.b[g.pt(x,y)]=2})});return g}
 
 /* ---------- computer player: Monte Carlo tree search ---------- */
-function playout(g,c){var b=g.b,pts=g.pts,pass=0,moves=0,max=pts.length*3,cand=new Int16Array(pts.length);
-  while(pass<2&&moves<max){var m=0,i;for(i=0;i<pts.length;i++)if(b[pts[i]]===0)cand[m++]=pts[i];
-    var played=false;
-    while(m>0){var r=(Math.random()*m)|0,p=cand[r];cand[r]=cand[--m];if(g.eye(p,c))continue;if(g.play(p,c)>=0){played=true;break}}
-    if(played)pass=0;else{pass++;g.ko=-1}
-    c=3-c;moves++}
+// The engine plays thousands of quick practice games from the current position and prefers the moves that win most.
+// SHAPES lists 3x3 patterns worth answering near the last move: hanes, cuts and edge moves.
+var SHAPES=(function(){
+  var src=["XOX/.../???","XO./.../?.?","XO?/X../x.?","XOO/.../?.?|","XO?/O.x/?x?","XO?/O.X/???","?X?/O.O/ooo","OX?/o.O/???","X.?/O.?/   ","OX?/X.O/   ","?X?/x.O/   ","?XO/x.x/   ","?OX/X.O/   "],
+    table=new Uint8Array(65536),slot=[0,1,2,3,5,6,7,8],all=[];
+  function turn(a){return [a[6],a[3],a[0],a[7],a[4],a[1],a[8],a[5],a[2]]}
+  function flip(a){return [a[2],a[1],a[0],a[5],a[4],a[3],a[8],a[7],a[6]]}
+  function swap(ch){return {X:"O",O:"X",x:"o",o:"x"}[ch]||ch}
+  function fits(ch,v){return ch==="?"?true:ch==="."?v===0:ch==="X"?v===1:ch==="O"?v===2:ch==="x"?v!==1:ch==="o"?v!==2:v===3}
+  src.forEach(function(s){var a=s.replace("|","").split("/").join("").split("");
+    for(var f=0;f<2;f++){for(var r=0;r<4;r++){all.push(a,a.map(swap));a=turn(a)}a=flip(a)}});
+  for(var i=0;i<65536;i++)table[i]=all.some(function(a){return slot.every(function(k,j){return fits(a[k],(i>>(2*j))&3)})})?1:0;
+  return table})();
+function shapeAt(g,p){var b=g.b,S=g.S;
+  return SHAPES[b[p-S-1]|b[p-S]<<2|b[p-S+1]<<4|b[p-1]<<6|b[p+1]<<8|b[p+S-1]<<10|b[p+S]<<12|b[p+S+1]<<14]===1}
+// Counts the liberties of the chain at p, but stops at `max`. g.l1 is one of them, g.gn the stones seen so far.
+function few(g,p,max){var b=g.b,c=b[p],st=++g.stamp,mk=g.mark,sk=g.stack,d=g.d,sp=0,n=0,l=0;sk[sp++]=p;mk[p]=st;
+  while(sp){var q=sk[--sp];g.grp[n++]=q;
+    for(var i=0;i<4;i++){var r=q+d[i];if(mk[r]===st)continue;var v=b[r];
+      if(v===0){mk[r]=st;g.l1=r;if(++l>=max){g.gn=n;return l}}else if(v===c){mk[r]=st;sk[sp++]=r}}}
+  g.gn=n;return l}
+// The same rules as go.play, but it only counts as far as it must. Returns stones captured, or -1.
+function put(g,p,c){var b=g.b,d=g.d,o=3-c,cap=0,at=-1,room=false,i,k,q;if(b[p]!==0||p===g.ko)return -1;b[p]=c;
+  for(i=0;i<4;i++){q=p+d[i];if(b[q]===o&&few(g,q,1)===0){for(k=0;k<g.gn;k++)b[g.grp[k]]=0;cap+=g.gn;at=g.grp[0]}}
+  if(cap===0){for(i=0;i<4;i++)if(b[p+d[i]]===0){room=true;break}
+    if(!room&&few(g,p,1)===0){b[p]=0;return -1}g.ko=-1}
+  else g.ko=cap===1&&few(g,p,2)===1&&g.gn===1?at:-1;
+  return cap}
+// How many of c's stones would be left with one liberty after c plays p? 0 when the move is safe.
+function selfAtari(g,p,c){var b=g.b,d=g.d,e=0,i,q;for(i=0;i<4;i++)if(b[p+d[i]]===0)e++;if(e>1)return 0;
+  for(i=0;i<4;i++){q=p+d[i];if(b[q]===3-c&&few(g,q,2)===1)return 0;if(b[q]===c&&few(g,q,3)>2)return 0}
+  b[p]=c;var l=few(g,p,2),n=g.gn;b[p]=0;return l<2?n:0}
+// Moves that answer the last move at once: take it, or save a chain it put in atari (by capturing or by running).
+var NEAR=new Int16Array(400);
+function urgent(g,last,c,out){var b=g.b,d=g.d,n=0,i,j,k,p,q,r,size;if(few(g,last,2)===1)out[n++]=g.l1;
+  for(i=0;i<4;i++){q=last+d[i];if(b[q]!==c||few(g,q,2)!==1)continue;p=g.l1;size=g.gn;for(k=0;k<size;k++)NEAR[k]=g.grp[k];
+    for(k=0;k<size;k++)for(j=0;j<4;j++){r=NEAR[k]+d[j];if(b[r]===3-c&&n<60&&few(g,r,2)===1)out[n++]=g.l1}
+    if(!selfAtari(g,p,c))out[n++]=p}
+  return n}
+var PICK=new Int16Array(400),OPEN=new Int16Array(400),WHERE=new Int16Array(500);
+// One practice game to the end. `first`, if given, notes who first played each point. Returns Black's area minus White's.
+function playout(g,c,last,first){var b=g.b,pts=g.pts,d=g.d,dd=g.dd,pass=0,moves=0,max=pts.length*2.5,m=0,i,n,p,q,r,w,done,cap,sa;
+  function list(){m=0;for(var i=0;i<pts.length;i++)if(b[pts[i]]===0){OPEN[m]=pts[i];WHERE[pts[i]]=m++}}
+  if(last===undefined)last=-1;list();
+  while(pass<2&&moves<max){done=-1;cap=0;
+    if(last>=0&&b[last]){n=urgent(g,last,c,PICK);
+      while(n>0&&done<0){r=(Math.random()*n)|0;p=PICK[r];PICK[r]=PICK[--n];if(b[p]===0&&!g.eye(p,c)&&(cap=put(g,p,c))>=0)done=p}
+      if(done<0&&Math.random()<.9){n=0;for(i=0;i<4;i++){p=last+d[i];if(b[p]===0&&shapeAt(g,p))PICK[n++]=p;p=last+dd[i];if(b[p]===0&&shapeAt(g,p))PICK[n++]=p}
+        while(n>0&&done<0){r=(Math.random()*n)|0;p=PICK[r];PICK[r]=PICK[--n];if(!selfAtari(g,p,c)&&(cap=put(g,p,c))>=0)done=p}}}
+    if(done<0)for(w=m;w>0;){r=(Math.random()*w)|0;p=OPEN[r];q=OPEN[--w];OPEN[r]=q;WHERE[q]=r;OPEN[w]=p;WHERE[p]=w;
+      if(g.eye(p,c))continue;sa=selfAtari(g,p,c);if(sa>5||(sa>0&&w>0&&Math.random()<.8))continue;
+      if((cap=put(g,p,c))>=0){done=p;break}}
+    if(done<0){pass++;g.ko=-1}
+    else{pass=0;if(first&&!first[done])first[done]=c;
+      if(cap>0)list();else{r=WHERE[done];q=OPEN[--m];OPEN[r]=q;WHERE[q]=r}}
+    last=done;c=3-c;moves++}
   return g.area()}
-function Node(p,c){this.p=p;this.c=c;this.w=0;this.n=0;this.kids=null;this.untried=null}
-function prior(nd,g,p,c,cap){
-  if(cap>0){nd.n=6;nd.w=6;return}
-  var l=g.libs(p);if(l===1){nd.n=6;nd.w=0;return}
-  var o=3-c,i,q,lone=true;
-  for(i=0;i<4;i++){q=p+g.d[i];if(g.b[q]===o&&g.libs(q)===1){nd.n=4;nd.w=4;return}if(g.b[q]===1||g.b[q]===2)lone=false}
-  var xy=g.xy(p),N=g.N;if(lone&&(xy.x===0||xy.y===0||xy.x===N-1||xy.y===N-1)){nd.n=5;nd.w=1}}
-function search(root,color,komi,ms,done,opts){
-  opts=opts||{};
-  var top=new Node(-2,3-color),t0=performance.now(),cancelled=false;
-  function iterate(){var g=root.clone(),node=top,c=color,path=[top],i;
-    for(;;){
-      if(node.untried===null){node.untried=[];node.kids=[];for(i=0;i<g.pts.length;i++){var p=g.pts[i];if(g.b[p]===0&&!g.eye(p,c))node.untried.push(p)}}
-      var child=null;
-      while(node.untried.length){var k=(Math.random()*node.untried.length)|0,mv=node.untried[k];
-        node.untried[k]=node.untried[node.untried.length-1];node.untried.pop();
-        var cap=g.play(mv,c);if(cap<0)continue;child=new Node(mv,c);prior(child,g,mv,c,cap);node.kids.push(child);break}
-      if(!child&&node.kids.length===0){child=new Node(-1,c);node.kids.push(child);g.ko=-1}
-      if(child){path.push(child);c=3-c;break}
+// A position in the tree. n and w count practice games through it; rn and rw also count games where the move came later.
+function Node(p,c){this.p=p;this.c=c;this.w=0;this.n=0;this.rw=0;this.rn=0;this.kids=null}
+function lend(k,v,n){k.rn+=n;k.rw+=v*n}
+function legal(g,p,c){var b=g.b,i,q,v;if(p===g.ko)return false;
+  for(i=0;i<4;i++){q=p+g.d[i];v=b[q];if(v===0||(v===c&&few(g,q,2)>1)||(v===3-c&&few(g,q,2)===1))return true}return false}
+function lonely(g,x,y){for(var j=Math.max(0,y-2);j<=Math.min(g.N-1,y+2);j++)for(var i=Math.max(0,x-2);i<=Math.min(g.N-1,x+2);i++)if(g.b[g.pt(i,j)]!==0)return false;return true}
+// Lists the moves from here, with a head start for captures, rescues and good shape, and a handicap for self-atari.
+function grow(node,g,c,last){node.kids=[];var N=g.N,b=g.b,lx=last>=0?last%g.S-1:0,ly=last>=0?(last/g.S|0)-1:0;
+  for(var i=0;i<g.pts.length;i++){var p=g.pts[i];if(b[p]!==0||g.eye(p,c)||!legal(g,p,c))continue;
+    var x=p%g.S-1,y=(p/g.S|0)-1,e=Math.min(x,y,N-1-x,N-1-y),cap=0,save=false,touch=false,atari=false;
+    for(var k=0;k<4;k++){var q=p+g.d[k];if(b[q]===3-c){touch=true;var l=few(g,q,3);if(l===1)cap+=g.gn;else if(l===2)atari=true}else if(b[q]===c){touch=true;if(few(g,q,2)===1)save=true}}
+    if(!touch&&e<2&&lonely(g,x,y))continue;
+    var kid=new Node(p,c),sa=selfAtari(g,p,c),near=last>=0?Math.max(Math.abs(lx-x),Math.abs(ly-y)):9;
+    lend(kid,.5,10);if(cap)lend(kid,1,cap>1?30:15);if(save&&!sa)lend(kid,1,15);if(sa)lend(kid,sa>1?0:.25,sa>1?20:8);if(atari&&!sa)lend(kid,1,4);
+    if(near<=2){lend(kid,1,5);if(shapeAt(g,p))lend(kid,1,10)}
+    if(!touch){if(e===0)lend(kid,0,40);else if(e===1)lend(kid,0,25);else lend(kid,1,e===2?10:6)}
+    node.kids.push(kid)}
+  var stay=new Node(-1,c);lend(stay,.05,20);node.kids.push(stay)}
+function mostPlayed(kids){return kids.filter(function(k){return k.n>0&&k.p>=0}).sort(function(a,b){return b.n-a.n})}
+// done({p,rate,n,top,also}): p is the move, or -1 to pass. opts: seen (positions that may not come back),
+// also (a move to compare with the best one), least (fewest practice games, however slow the device).
+function search(root,color,komi,ms,done,opts){opts=opts||{};
+  var off=false,seen=opts.seen,also=opts.also===undefined?-1:opts.also,least=opts.least||0,duel=null,
+    top=new Node(-2,3-color),t0=performance.now(),L=root.b.length,own=new Int32Array(L),runs=0;
+  function start(){grow(top,root,color,-1);if(seen)top.kids=top.kids.filter(function(k){return k.p<0||!repeats(root,k.p,color,seen)})}
+  function iterate(force){var g=root.clone(),node=top,c=color,path=[top],last=-1,first=new Uint8Array(L),passes=0,i,j,k;
+    function step(nd){path.push(nd);node=nd;if(nd.p<0){g.ko=-1;last=-1;passes++;return true}
+      if(put(g,nd.p,c)<0)return false;if(!first[nd.p])first[nd.p]=c;last=nd.p;passes=0;return true}
+    if(force){step(force);c=3-c}
+    while(passes<2&&path.length<80){
+      if(!node.kids){if(node.n<2)break;grow(node,g,c,last)}
       var best=null,bv=-1,ln=Math.log(node.n+1);
-      for(i=0;i<node.kids.length;i++){var kd=node.kids[i],v=kd.w/kd.n+.9*Math.sqrt(ln/kd.n);if(v>bv){bv=v;best=kd}}
-      node=best;if(node.p>=0)g.play(node.p,node.c);else g.ko=-1;path.push(node);c=3-c;
-      if(path.length>70)break}
-    var win=playout(g,c)>komi?1:2;
-    for(i=0;i<path.length;i++){path[i].n++;if(path[i].c===win)path[i].w++}}
-  function slice(){if(cancelled)return;
-    var t=performance.now();while(performance.now()-t<12)iterate();
-    if(!cancelled&&performance.now()-t0<ms){setTimeout(slice,0);return}
-    if(cancelled)return;
-    var seen=opts.seen,kids=[],i;
-    for(i=0;i<(top.kids||[]).length;i++){var k=top.kids[i];
-      if(k.p>=0&&(!seen||!repeats(root,k.p,color,seen)))kids.push(k)}
-    kids.sort(function(a,b){return b.n-a.n});
-    var list=[],best=null;
-    for(i=0;i<kids.length;i++){if(i<3)list.push({p:kids[i].p,rate:kids[i].n?kids[i].w/kids[i].n:0,n:kids[i].n});
-      if(!best)best=kids[i]}
-    done(best?{p:best.p,rate:best.n?best.w/best.n:0,n:top.n,top:list}:{p:-1,rate:0,n:top.n,top:list})}
-  slice();
-  return {cancel:function(){cancelled=true}}}
-// who owns each point at the end: majority over many random finishes
-function ownership(go,toPlay,runs){var L=go.b.length,own=new Float32Array(L),i,k;
+      for(i=0;i<node.kids.length;i++){k=node.kids[i];var be=k.rn/(k.rn+k.n+k.rn*k.n*.0012),v=(k.n?k.w/k.n:0)*(1-be)+(k.rn?k.rw/k.rn:.5)*be+.04*Math.sqrt(ln/(k.n+1));if(v>bv){bv=v;best=k}}
+      if(!step(best)){best.n+=5;best.rn+=50;return 0}
+      c=3-c}
+    var win=(passes>1?g.area():playout(g,c,last,first))>komi?1:2;runs++;
+    for(i=0;i<g.pts.length;i++){var p=g.pts[i],o=g.b[p];for(j=0;!o&&j<4;j++)if(g.b[p+g.d[j]]!==3)o=g.b[p+g.d[j]];own[p]+=o===1?1:o===2?-1:0}
+    for(i=0;i<path.length;i++){node=path[i];node.n++;if(node.c===win)node.w++;
+      if(node.kids)for(c=3-node.c,j=0;j<node.kids.length;j++){k=node.kids[j];if(k.p>=0&&first[k.p]===c){k.rn++;if(win===c)k.rw++}}}
+    return win}
+  function settled(){return root.pts.every(function(p){return root.b[p]!==0||Math.abs(own[p])>runs*.95})}
+  function openDuel(){var a=mostPlayed(top.kids)[0],b=top.kids.filter(function(k){return k.p===also})[0];if(!a)return;
+    if(!b){b=new Node(also,color);top.kids.push(b)}duel={a:a,b:b,n:0,wa:0,wb:0}}
+  function report(pass){var t=mostPlayed(top.kids).slice(0,3).map(function(k){return {p:k.p,rate:k.w/k.n,n:k.n}});
+    if(pass||!t.length)t.unshift({p:-1,rate:top.n?1-top.w/top.n:0,n:top.n});
+    var r={p:t[0].p,rate:t[0].rate,n:top.n,top:t.slice(0,3)};
+    if(also>=0)r.also=!duel||duel.a===duel.b?{best:r.rate,played:r.rate}:{best:duel.wa/duel.n,played:duel.wb/duel.n};
+    done(r)}
+  function slice(){if(off)return;var t=performance.now(),spent;
+    while(performance.now()-t<12){
+      if(!duel&&also>=0&&top.n>=least/2&&performance.now()-t0>=ms/2)openDuel();
+      if(duel){if(iterate(duel.a)===color)duel.wa++;if(iterate(duel.b)===color)duel.wb++;duel.n++}else iterate()}
+    spent=performance.now()-t0;if(spent<ms||top.n<least){setTimeout(slice,0);return}
+    var best=mostPlayed(top.kids)[0];
+    if(!best||also>=0||opts.probe||!settled()){report(!best);return}
+    // The game looks finished. Pass only if the other side would gain nothing by moving first.
+    search(root,3-color,komi,Math.max(150,ms*.3),function(r){if(!off)report(1-r.rate>=best.w/best.n-.08)},{seen:seen,probe:true})}
+  start();slice();return {cancel:function(){off=true}}}
+// Who owns each point at the end: the majority over many practice games.
+function ownership(go,toPlay,runs){var L=go.b.length,own=new Float32Array(L),t=new Int8Array(L),bl=0,wh=0,i,k;
   for(i=0;i<runs;i++){var g=go.clone();playout(g,toPlay);
     for(k=0;k<g.pts.length;k++){var p=g.pts[k],v=g.b[p];
-      if(v===0){var h1=false,h2=false;for(var d=0;d<4;d++){var w=g.b[p+g.d[d]];if(w===1)h1=true;else if(w===2)h2=true}v=h1&&!h2?1:h2&&!h1?2:0}
+      if(v===0){var h=0;for(var d=0;d<4;d++){var w=g.b[p+g.d[d]];if(w!==3)h|=w}v=h===3?0:h}
       if(v===1)own[p]++;else if(v===2)own[p]--}}
-  var t=new Int8Array(L),bl=0,wh=0;
   for(k=0;k<go.pts.length;k++){var q=go.pts[k],r=own[q]/runs;if(r>.2){t[q]=1;bl++}else if(r<-.2){t[q]=2;wh++}}
   return {b:bl,w:wh,terr:t}}
-
 /* ---------- board drawing ---------- */
 var COLS="ABCDEFGHJKLMNOPQRST";
 function draw(svg,o){var go=o.go,N=go.N,c=40,pad=o.coords?45:26,size=(N-1)*c+pad*2,h="",i,X=function(x){return pad+x*c};
@@ -484,15 +551,113 @@ function mood(el,kind){if(!el)return;el.className="coach";void el.offsetWidth;if
 function say(el,text,kind){el.textContent=text;el.className="say"+(kind?" "+kind:"");mood(el.parentNode.querySelector(".coach"),kind)}
 function pips(el,n,cur,done){el.textContent="";for(var i=0;i<n;i++){var li=document.createElement("li");li.className=(done[i]?"done":"")+(i===cur?" on":"");el.appendChild(li)}}
 
-/* ---------- problems (stand-in until Task 2 delivers the real set) ---------- */
-var SNAP={id:"snapback",kind:"capture",level:1,t:"Give one, take five",zh:"倒扑",
-  body:["White's four stones on the left look connected to the living group above. They are not, yet.","Black to play and capture them."],
+/* ---------- lessons and problems ---------- */
+// Every answer here is proved by tests/problems.test.js. Points are two letters, column then row from the top left.
+var LESSONS=[
+{id:"ladder",kind:"capture",level:1,t:"Read the ladder first",zh:"征子",
+  body:["A ladder chases a stone in atari, one step at a time, until it runs into the edge or into a friend. Before you start one, read where it ends.", "White's lone stone in the middle can be put in atari from two sides. One way it reaches another White stone and gets away. The other way it is caught. Black to play."],
+  rows:[".......",".......",".O.....",".OXXO..","...O...","...XX..",".O....."],
+  target:"de",area:["ad","ae","af","ag","be","bf","ce","cf","cg","dg","ee"],
+  tree:{ee:{r:"ok",w:"ce",next:{be:{r:"ok",w:"cf",next:{bf:{r:"ok",w:"cg",next:{dg:{r:"ok",end:"dead",say:"Caught. Every step was atari, and the edge stopped it."},"*":{r:"no",w:"dg",end:"escapes"}}},"*":{r:"no",w:"bf",end:"escapes"}}},"*":{r:"no",w:"be",end:"escapes"}}},ce:{r:"no",w:"ee",end:"escapes",say:"That drives it into White's other stone. This way the ladder is broken."},"*":{r:"no",w:"ee",end:"escapes"}}},
+{id:"net",kind:"capture",level:1,t:"When the ladder fails, net",zh:"枷",
+  body:["White's stone near the top has two ways out, and another White stone is waiting below. Either atari lets it go.", "Don't give atari. Play the loose move that covers both ways out. Black to play and capture."],
+  rows:["..XX...","...OX..",".......","..OX...",".......",".......","......."],
+  target:"db",area:["ba","ca","da","ea","fa","bb","cb","db","eb","fb","bc","cc","dc","ec","fc","bd","cd","dd","ed","fd"],
+  tree:{cc:{r:"ok",w:"cb",next:{bb:{r:"ok",w:"dc",next:{ec:{r:"ok",end:"captured",say:"Caught in the net. Whichever way it runs, it is one step short."},bc:{r:"no",w:"ec",end:"escapes"},"*":{r:"no",w:"bc",end:"escapes"}}},"*":{r:"no",w:"bb",end:"escapes"}}},bb:{r:"no",w:"dc",end:"escapes"},cb:{r:"no",w:"dc",end:"escapes"},"*":{r:"no",w:"cb",end:"escapes"}}},
+{id:"snapback",kind:"capture",level:1,t:"Give one, take five",zh:"倒扑",
+  body:["White's four stones on the left look connected to the living group above. They are not, yet.", "Black to play and capture them."],
   rows:[".O.OX..","OOOOX..","OXXXX..",".OOX...",".OOX...","XXXX...","......."],
   target:"bd",area:["ad","ae","bd","cd","be","ce"],
-  tree:{ad:{r:"ok",w:"ae",next:{ad:{r:"ok",end:"captured",say:"Snapback. You gave one stone and took five."},
-        "*":{r:"no",w:"ad",end:"escapes"}}},
-        ae:{r:"no",w:"ad",end:"escapes"},"*":{r:"no",w:"ad",end:"escapes"}}};
-var LESSONS=[SNAP],PUZZLES=[SNAP];/* ---------- problem player: steps through a problem tree (pure) ---------- */
+  tree:{ad:{r:"ok",w:"ae",next:{ad:{r:"ok",end:"captured",say:"Snapback. You gave one stone and took five."},"*":{r:"no",w:"ad",end:"escapes"}}},"*":{r:"no",w:"ad",end:"escapes"}}},
+{id:"connect-and-die",kind:"capture",level:1,t:"Connect and die",zh:"接不归",
+  body:["White's two stones look joined to the group on the right. But joining takes a move, and every stone White adds uses up a liberty.", "Give up one stone on the edge and White runs short. Black to play and capture."],
+  rows:["....OO.","XOO.XO.","XXXXX..",".......",".......",".......","......."],
+  target:"bb",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb"],
+  tree:{da:{r:"ok",w:"db",next:{ba:{r:"ok",w:"ca",next:{da:{r:"ok",end:"captured",say:"White ran out of liberties before the stones could join. This is called connect and die."},"*":{r:"no",w:"da",end:"escapes"}}},ca:{r:"no",w:"ba",end:"escapes"},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"da",end:"escapes"}}},
+{id:"vital-point",kind:"kill",level:1,t:"The vital point",zh:"点眼",
+  body:["Some eye spaces have one key point: three in a row, a T of four, or the bulky five shown here. Whoever plays it first decides the group.", "Not every shape works that way. Four in a row lives even if Black starts, and a square of four dies even if White starts. Black to play and kill."],
+  rows:[".......","XXXXXXX","XOOOOOX","XO...OX","XO..OOX","XOOOOXX","XXXXXX."],
+  target:"bc",area:["cd","dd","ed","ce","de"],
+  tree:{dd:{r:"ok",w:"cd",next:{de:{r:"ok",end:"dead",say:"Dead. The space can no longer be split into two eyes."},"*":{r:"no",w:"de",end:"lives"}}},"*":{r:"no",w:"dd",end:"lives"}}},
+{id:"race",kind:"race",level:1,t:"Win the race",zh:"对杀",
+  body:["White's stones on the left edge and Black's stones beside them are both cut off, and neither side can make two eyes. One must capture the other.", "Fill the liberties that only White has, and leave the shared one until last. Black to play and win the race."],
+  rows:[".X.O...","OX.O...","OXO....","OO.X...",".XX....","X......","......."],
+  target:"ab",area:["aa","ba","ca","ab","bb","cb","ac","bc","ad","bd","cd","ae"],
+  tree:{cd:{r:"ok",w:"ca",next:{ae:{r:"ok",w:"cb",next:{aa:{r:"ok",end:"captured",say:"You win the race by one move. The shared liberty came last."},"*":{r:"no",w:"aa",end:"dies"}}},cb:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"cb",end:"dies"}}},"*":{r:"no",w:"cd",end:"dies"}}},
+{id:"ko",kind:"ko",level:1,t:"Fight the ko",zh:"打劫",
+  body:["White can start a ko at the bottom. When White takes, you may not take straight back, because that would repeat the position.", "Play a threat worth more than the ko, and retake after White answers. With best play Black finishes 5 points ahead on the board, before komi. Black to play."],
+  rows:["XX..OOO",".XX.OO.","XXXXOOO","XXXXOOO","XXX.XOO",".XX..O.","XX..OOO"],
+  area:["ca","da","db","de","ee","df","ef","cg","dg"],
+  tree:{df:{r:"ok",w:"ef",next:{dg:{r:"ok",w:"de",next:{db:{r:"ok",w:"da",next:{ee:{r:"ok",w:"ca",next:{de:{r:"ok",end:"won",say:"You win the ko. White had to answer at the top, and that gave you time to retake."},"*":{r:"no",w:"de",end:"short"}}},"*":{r:"no",w:"ee",end:"short"}}},ca:{r:"no",w:"ee",end:"short"},da:{r:"no",w:"db",end:"short"},"*":{r:"no",w:"da",end:"short"}}},ca:{r:"no",w:"da",end:"short"},da:{r:"no",w:"db",end:"short"},db:{r:"no",w:"da",end:"short"},de:{r:"no",w:"dg",end:"short"},"*":{r:"no",w:"ca",end:"short"}}},ca:{r:"no",w:"da",end:"short"},da:{r:"no",w:"db",end:"short"},db:{r:"no",w:"da",end:"short"},de:{r:"no",w:"df",end:"short"},ef:{r:"no",w:"df",end:"short"},cg:{r:"no",w:"da",end:"short"},dg:{r:"no",w:"df",end:"short"},"*":{r:"no",w:"ca",end:"short"}}},
+{id:"endgame",kind:"endgame",level:1,t:"Count the endgame",zh:"官子",
+  body:["A sente move makes White answer, so you keep the next turn. A gote move ends your turn. Take your sente first.", "There is no komi here. The right first move wins by 1 point, and every other first move loses. Black to play."],
+  rows:[".XX..OO","XXXOOO.","XXXXOOO","XXXOOOO","XXX.OO.","XXX.OOO",".XX.OOO"],
+  area:["da","ea","db","de","df","dg"],
+  tree:{da:{r:"ok",w:"ea",next:{de:{r:"ok",w:"df",next:{dg:{r:"ok",end:"won",say:"Sente first, then gote. Black wins by 1 point."},"*":{r:"no",w:"dg",end:"short"}}},df:{r:"ok",w:"de",next:{dg:{r:"ok",end:"won",say:"Sente first, then gote. Black wins by 1 point."},"*":{r:"no",w:"dg",end:"short"}}},dg:{r:"ok",w:"de",next:{df:{r:"ok",end:"won",say:"Sente first, then gote. Black wins by 1 point."},"*":{r:"no",w:"df",end:"short"}}},"*":{r:"no",w:"de",end:"short"}}},"*":{r:"no",w:"da",end:"short"}}}
+];
+var PUZZLES=[
+{id:"small-corner",kind:"live",level:1,t:"A small corner",zh:"小角",
+  body:["Black to play and live. The corner is small, but one point in it is special."],
+  rows:["...XO..","..XXO..",".XXO...","OOO....",".......",".......","......."],
+  target:"da",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc","cc"],
+  tree:{ba:{r:"ok",w:"ac",next:{ab:{r:"ok",end:"alive"},"*":{r:"no",w:"ab",end:"dies"}}},"*":{r:"no",w:"ba",end:"dies"}}},
+{id:"one-eye-only",kind:"kill",level:1,t:"One eye only",zh:"破眼",
+  body:["Black to play and kill. White already has an eye on the left. Don't allow a second one."],
+  rows:[".O.OX..",".O..X..","OOOX...","XXX....",".......",".......","......."],
+  target:"ba",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc","cc"],
+  tree:{cb:{r:"ok",w:"db",next:{ca:{r:"ok",w:"da",next:{db:{r:"ok",end:"dead"},"*":{r:"no",w:"db",end:"lives"}}},"*":{r:"no",w:"ca",end:"lives"}}},ca:{r:"ko",w:"cb",end:"ko"},db:{r:"ko",w:"cb",end:"ko"},"*":{r:"no",w:"db",end:"lives"}}},
+{id:"cut-first",kind:"capture",level:1,t:"Cut before you catch",zh:"先断后吃",
+  body:["Black to play and capture the two White stones before they join the stones below."],
+  rows:["....X..","..OOX..","O.XX...","OO.....",".......",".......","......."],
+  target:"cb",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc"],
+  tree:{bb:{r:"ok",w:"ba",next:{ca:{r:"ok",w:"bc",next:{da:{r:"ok",end:"captured"},aa:{r:"ok",w:"ab",next:{da:{r:"ok",end:"captured"},ba:{r:"no",w:"da",end:"escapes"},"*":{r:"no",w:"ba",end:"escapes"}}},ab:{r:"no",w:"aa",end:"escapes"},"*":{r:"no",w:"ab",end:"escapes"}}},da:{r:"ok",w:"bc",next:{ca:{r:"ok",end:"captured"},ab:{r:"no",w:"aa",end:"escapes"},"*":{r:"no",w:"ab",end:"escapes"}}},bc:{r:"ok",w:"ca",next:{ab:{r:"ok",end:"dead"},da:{r:"ok",w:"aa",next:{ab:{r:"ok",end:"captured"},"*":{r:"no",w:"ab",end:"escapes"}}},"*":{r:"no",w:"ab",end:"escapes"}}},ab:{r:"no",w:"bc",end:"escapes"},"*":{r:"no",w:"ab",end:"escapes"}}},"*":{r:"no",w:"bb",end:"escapes"}}},
+{id:"guests",kind:"live",level:2,t:"Two unwelcome guests",zh:"做活",
+  body:["Black to play and live. White's two stones in the corner are weaker than they look."],
+  rows:["....XO.","OOX.XO.","XXX.O..","OOOO...",".......",".......","......."],
+  target:"cb",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb","ac","bc","cc","dc"],
+  tree:{db:{r:"ok",w:"ca",next:{ba:{r:"ok",w:"aa",next:{ba:{r:"ok",end:"alive"},da:{r:"no",w:"dc",end:"dies"},"*":{r:"no",w:"ba",end:"dies"}}},da:{r:"no",w:"dc",end:"dies"},"*":{r:"no",w:"ba",end:"dies"}}},ba:{r:"ko",w:"db",end:"ko"},da:{r:"ko",w:"dc",end:"ko"},dc:{r:"no",w:"ca",end:"dies"},"*":{r:"no",w:"db",end:"dies"}}},
+{id:"two-rooms",kind:"kill",level:2,t:"Two rooms",zh:"两处眼位",
+  body:["Black to play and kill. White has space along the top and more at the side."],
+  rows:[".....X.","OOOOX..","..OX...",".OX....","XX.....",".......","......."],
+  target:"ab",area:["aa","ba","ca","da","ea","ab","bb","cb","db","ac","bc","cc","ad","bd"],
+  tree:{ac:{r:"ok",w:"da",next:{ba:{r:"ok",w:"ad",next:{bc:{r:"ok",w:"bd",next:{ad:{r:"ok",end:"dead"},"*":{r:"no",w:"ad",end:"lives"}}},"*":{r:"no",w:"bc",end:"lives"}}},"*":{r:"no",w:"ba",end:"lives"}}},bc:{r:"ko",w:"ac",end:"ko"},ad:{r:"ko",w:"ba",end:"ko"},"*":{r:"no",w:"ad",end:"lives"}}},
+{id:"block-of-four",kind:"capture",level:2,t:"A block of four",zh:"方块",
+  body:["Black to play and capture the four White stones before they reach the group below."],
+  rows:[".OOX...",".OOX...","...X...","..X....","OO.....",".......","......."],
+  target:"ba",area:["aa","ba","ca","ab","bb","cb","ac","bc","cc","ad","bd"],
+  tree:{bc:{r:"ok",w:"ac",next:{ab:{r:"ok",w:"aa",next:{cc:{r:"ok",w:"ab",next:{ad:{r:"ok",end:"captured"},"*":{r:"no",w:"ad",end:"escapes"}}},ad:{r:"ok",w:"bd",next:{cc:{r:"ok",w:"ab",next:{ad:{r:"ok",end:"captured"},"*":{r:"no",w:"ad",end:"escapes"}}},"*":{r:"no",w:"cc",end:"escapes"}}},"*":{r:"no",w:"ad",end:"escapes"}}},ad:{r:"no",w:"bd",end:"escapes"},bd:{r:"no",w:"ad",end:"escapes"},"*":{r:"no",w:"ab",end:"escapes"}}},ad:{r:"no",w:"bd",end:"escapes"},bd:{r:"no",w:"ad",end:"escapes"},"*":{r:"no",w:"bc",end:"escapes"}}},
+{id:"order",kind:"endgame",level:2,t:"Order matters",zh:"次序",
+  body:["Black to play. There is no komi here. The best order wins by 1 point, and every other first move loses."],
+  rows:[".XX.OOO","XX..OO.","XX..OOO","XXXXOOO","XXXOOOO",".XX.OOO","XXX..O."],
+  area:["ca","da","cb","db","cc","dc","df","dg","eg"],
+  tree:{dc:{r:"ok",w:"db",next:{cb:{r:"ok",w:"df",next:{dg:{r:"ok",w:"da",next:{eg:{r:"ok",end:"won",say:"The right order. Black wins by 1 point."},"*":{r:"no",w:"eg",end:"short"}}},da:{r:"no",w:"dg",end:"short"},eg:{r:"no",w:"dg",end:"short"},"*":{r:"no",w:"da",end:"short"}}},da:{r:"no",w:"cb",end:"short"},df:{r:"no",w:"cb",end:"short"},dg:{r:"no",w:"cb",end:"short"},"*":{r:"no",w:"da",end:"short"}}},da:{r:"no",w:"db",end:"short"},cb:{r:"no",w:"dc",end:"short"},db:{r:"no",w:"dc",end:"short"},df:{r:"no",w:"db",end:"short"},dg:{r:"no",w:"db",end:"short"},"*":{r:"no",w:"da",end:"short"}}},
+{id:"no-ko",kind:"kill",level:3,t:"The tempting ko",zh:"避劫",
+  body:["Black to play and kill, with no ko. Several first moves only lead to a ko."],
+  rows:["X..OX..","...OX..",".OOX...","OOX....","XX.....",".......","......."],
+  target:"bc",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc","cc","ad","bd"],
+  tree:{cb:{r:"ok",w:"bb",next:{ba:{r:"ok",w:"ca",next:{cb:{r:"ok",w:"ca",next:{da:{r:"ok",end:"dead"},ab:{r:"ko",w:"ac",end:"ko"},db:{r:"ko",w:"ab",end:"ko"},"*":{r:"no",w:"ab",end:"lives"}}},ab:{r:"no",w:"ac",end:"lives"},"*":{r:"no",w:"ab",end:"lives"}}},ca:{r:"ok",w:"ba",next:{ab:{r:"ok",w:"da",next:{db:{r:"ok",end:"dead"},ac:{r:"ok",end:"captured"},"*":{r:"no",w:"db",end:"lives"}}},"*":{r:"no",w:"ab",end:"lives"}}},"*":{r:"no",w:"ca",end:"lives"}}},ba:{r:"ko",w:"cb",end:"ko"},ca:{r:"ko",w:"cb",end:"ko"},ab:{r:"ko",w:"bb",end:"ko"},bb:{r:"ko",w:"cb",end:"ko"},"*":{r:"no",w:"bb",end:"lives"}}},
+{id:"give-up-four",kind:"race",level:3,t:"Give up four",zh:"弃子",
+  body:["Black's corner stones are in a race with White's stones on the left edge. Black to play and win it, even if some stones have to go."],
+  rows:["XXO....","XX.O...",".O.X...","OO.X...","XXX....",".......","......."],
+  target:"bc",area:["aa","ba","ab","bb","cb","ac","bc","cc","ad","bd","cd"],
+  tree:{cc:{r:"ok",w:"cb",next:{cd:{r:"ok",w:"ac",next:{bb:{r:"ok",w:"ab",next:{aa:{r:"ok",end:"captured"},ba:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"ba",end:"dies"}}},"*":{r:"no",w:"bb",end:"dies"}}},"*":{r:"no",w:"ac",end:"dies"}}},"*":{r:"no",w:"cc",end:"dies"}}},
+{id:"under-the-stones",kind:"kill",level:3,t:"Under the stones",zh:"倒脱靴",
+  body:["Black to play and kill. Losing stones is not always the end of the story."],
+  rows:["XXOOX..","..XO.X.","..OOX..","OOXX...","XX.....",".......","......."],
+  target:"ca",area:["aa","ba","ca","da","ab","bb","cb","db","eb","ac","bc","cc","dc","ad","bd"],
+  tree:{bb:{r:"ok",w:"bc",next:{ab:{r:"ok",w:"ac",next:{bb:{r:"ok",w:"ba",next:{ab:{r:"ok",end:"dead"},"*":{r:"no",w:"ab",end:"lives"}}},"*":{r:"no",w:"bb",end:"lives"}}},"*":{r:"no",w:"ab",end:"lives"}}},"*":{r:"no",w:"bb",end:"lives"}}},
+{id:"narrow-corner",kind:"live",level:3,t:"A narrow path",zh:"活路",
+  body:["Black to play and live. White will test every step, and the full answer is nine moves long."],
+  rows:[".O..XO.","..X.XO.",".XXXO..","OOOO...",".......",".......","......."],
+  target:"cb",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb","ac","bc","cc","dc"],
+  tree:{ca:{r:"ok",w:"da",next:{db:{r:"ok",w:"ac",next:{ab:{r:"ok",w:"bb",next:{aa:{r:"ok",w:"ba",next:{bb:{r:"ok",end:"alive"},"*":{r:"no",w:"bb",end:"dies"}}},"*":{r:"no",w:"da",end:"dies"}}},bb:{r:"ko",w:"ab",end:"ko"},"*":{r:"no",w:"ab",end:"dies"}}},"*":{r:"no",w:"db",end:"dies"}}},"*":{r:"no",w:"ca",end:"dies"}}},
+{id:"first-line",kind:"capture",level:3,t:"Along the edge",zh:"一路",
+  body:["Black to play and capture the three White stones on the second line. The full answer is nine moves long."],
+  rows:[".....X.","OOO.OO.","XXXXX..",".......",".......",".......","......."],
+  target:"ab",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb"],
+  tree:{db:{r:"ok",w:"da",next:{ba:{r:"ok",w:"ea",next:{ca:{r:"ok",w:"aa",next:{ca:{r:"ok",w:"ba",next:{ca:{r:"ok",end:"captured"},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"ca",end:"escapes"}}},ca:{r:"ko",w:"ba",end:"ko"},ea:{r:"ko",w:"ba",end:"ko"},"*":{r:"no",w:"ea",end:"escapes"}}},"*":{r:"no",w:"db",end:"escapes"}}}
+];
+/* ---------- problem player: steps through a problem tree (pure) ---------- */
 var PROBLEM_END_TEXT = {
   captured: "Captured.",
   dead: "White is dead: there is no way to make two eyes.",
@@ -595,6 +760,9 @@ function problemView(prefix,list,storeKey,words){
     var body=$(prefix+"Body");body.textContent="";
     list[n].body.forEach(function(t){var p=document.createElement("p");p.textContent=t;body.appendChild(p)});
     sayMsg(words.start);renderPips();refreshButtons();board.render()}
+  /* REVIEW 2 (bug): ignore taps when the line is finished (st.over), silently.
+     Now a tap after solving replaces the good message with "You cannot play there."
+     Test: "a tap after solving changes nothing". Delete this comment when it passes. */
   function play(x,y){if(showing||pend)return;
     var g=disp.clone(),s=pointToSgf(g,g.pt(x,y)),res=stepProblem(list[i],st,s);
     if(res.result==="illegal"){sayMsg(res.text,"bad");return}
@@ -615,6 +783,11 @@ function problemView(prefix,list,storeKey,words){
   function show(){cancelAll();load(i);showing=true;refreshButtons();
     var moves=mainLine(list[i]),j=0;
     (function step(){if(!showing)return;
+      /* REVIEW 3 (bug): the answer is on the board (disp), but st is still the start position and hist is empty.
+         So Take back is disabled, and the next tap is judged against the wrong position.
+         When the answer has finished: taps do nothing, Take back is enabled and returns to the start,
+         and the problem can then be solved normally. It must still not count as solved.
+         Tests: the two that start "after Show answer has finished" and "a tap after Show answer". Delete this comment when they pass. */
       if(j>=moves.length){showing=false;refreshButtons();return}
       var k=j++,g=disp.clone(),sp=sgfToPoint(g,moves[k]);g.play(sp,k%2?2:1);disp=g;lastPt=sp;
       board.render();showT=setTimeout(step,700)})()}
@@ -661,6 +834,9 @@ function playMove(state, s) {
   if (state.over) return { ok: false, cap: 0, reason: "over" };
   var turn = state.turn;
   if (s === "") {
+    /* REVIEW 1 (bug): a pass must also end the ko: set state.go.ko = -1 here.
+       Now, after Black takes a ko and White passes, Black cannot fill it, because repeats() still sees the old go.ko.
+       Test: "after a pass the ko is over". Delete this comment when it passes. */
     state.moves.push({ c: turn, s: "" });
     state.passes++;
     if (state.passes >= 2) state.over = true;
@@ -834,6 +1010,10 @@ function computer(){
       game.rates.push(r.rate);
       game.thinking=false;
       var s=r.p<0?"":pointToSgf(game.s.go,r.p);
+      /* REVIEW 4 (bug): this passes, but the plan says the computer resigns.
+         End the game here the way resign() does, with the human as the winner, and do not play or pass.
+         The end-of-game lines in resign() can move into one function, endByResign(loser), that both places call.
+         Message: "You win by resignation." Test: "the computer resigns a hopeless game". Delete this comment when it passes. */
       if(shouldResign(game.rates,game.s.moves.length,game.s.go.N))s="";
       var played=s!==""&&playMove(game.s,s).ok;
       if(!played)playMove(game.s,"");

@@ -5,7 +5,7 @@
 // instead of a careful reader.
 //
 // Usage:  node tools/verify-problems.js [file.js]
-// Default file: src/js/40-problems.js if it exists, else stub/40-problems.js.
+// Default file: src/js/40-problems.js if it exists, else ready/40-problems.js.
 // The engine comes from src/js/10-rules.js when present, else from original.html.
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -143,8 +143,8 @@ function walk(node, board, N, tag, where, engine, errors) {
 
 function main() {
   const srcDefault = path.join(root, "src", "js", "40-problems.js");
-  const stub = path.join(root, "stub", "40-problems.js");
-  const file = process.argv[2] || (fs.existsSync(srcDefault) ? srcDefault : stub);
+  const ready = path.join(root, "ready", "40-problems.js");
+  const file = process.argv[2] || (fs.existsSync(srcDefault) ? srcDefault : ready);
   if (!fs.existsSync(file)) { console.error("no problems file at " + file); process.exit(1) }
   const isReal = path.resolve(file) === path.resolve(srcDefault);
   const engine = loadEngine();

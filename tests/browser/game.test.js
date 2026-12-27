@@ -114,6 +114,14 @@ test("Resign needs a second tap, forgets the first after 3 seconds, then ends th
   await page.click("#gResign");await page.click("#gResign");
   assert.match(await both(page),/Black wins by resignation/);assert.equal(await page.isDisabled("#gPass"),true);
 }));
+test("the computer resigns a hopeless game instead of playing or passing on",()=>{
+  // Black owns three full columns and White has nothing on the board, 54 moves in.
+  const moves=["c","f","h"].flatMap(x=>[..."abcdefghi"].flatMap(y=>[x+y,""]));
+  return withPage({hash:"#play",saved:savedGame(moves,{level:1000})},async page=>{
+    for(const s of ["aa","da","ga","ai"]){const t=await until("your turn, or the end",()=>both(page),t=>/Your move|resign/i.test(t),6000);if(/resign/i.test(t))break;await tap(page,B,s);await sleep(150)}
+    await until("the computer to resign",()=>both(page),t=>/(You win|Black wins) by resignation/.test(t),6000);assert.equal(await page.isDisabled("#gPass"),true);
+  });
+});
 test("the one-liberty rings appear only when switched on",()=>withPage({hash:"#play",saved:savedGame(["aa","ba"])},async page=>{
   assert.deepEqual(await points(page,B,"circle.risk"),[]);await page.check("#gRisk");assert.deepEqual(await points(page,B,"circle.risk"),["aa"]);
 }));

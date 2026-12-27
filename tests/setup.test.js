@@ -25,6 +25,13 @@ test("two passes end the game; a saved game replays to the same position",()=>{
   const r=restoreGame(saveGame(s));assert.equal(r.go.key(),s.go.key());assert.equal(r.turn,s.turn);
   playMove(s,"");assert.equal(s.over,true);assert.equal(playMove(s,"aa").reason,"over");
 });
+test("after a pass the ko is over: the player who took it may fill it",()=>{
+  // Black takes the stone at bb by playing cb. White passes. Black fills at bb, which repeats nothing.
+  const s=newGameState({size:9,handicap:0,komi:7.5});
+  for(const m of ["ba","ca","ab","db","bc","cc","ii","bb","cb"])assert.equal(playMove(s,m).ok,true,m);
+  assert.equal(playMove(s,"bb").reason,"ko","White may not take straight back");
+  playMove(s,"");assert.deepEqual(plain(playMove(s,"bb")),{ok:true,cap:0,reason:""});
+});
 test("a damaged save is ignored",()=>{for(const t of [null,"","{","{\"v\":1}","{\"v\":9}"])assert.equal(restoreGame(t),null)});
 test("a save from another version is ignored even if it looks complete",()=>{
   const text=saveGame(newGameState({size:9,handicap:0,komi:7.5}));assert.ok(restoreGame(text));

@@ -7,6 +7,7 @@ The advanced edition is being built. [PLAN.md](PLAN.md) has the nine tasks and w
 | Path | What it is |
 |---|---|
 | `PLAN.md` | The build plan. Start here |
+| `REVIEW.md` | Open review comments. Fix these before Task 8 |
 | `AGENTS.md` | Rules for agents, each paired with the check that enforces it |
 | `original.html` | Today's page, the beginner version. Open it in a browser. Never edit it |
 | `tests/` | Tests for every task. They fail until each task is done |

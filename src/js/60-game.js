@@ -123,6 +123,10 @@ function computer(){
       game.rates.push(r.rate);
       game.thinking=false;
       var s=r.p<0?"":pointToSgf(game.s.go,r.p);
+      /* REVIEW 4 (bug): this passes, but the plan says the computer resigns.
+         End the game here the way resign() does, with the human as the winner, and do not play or pass.
+         The end-of-game lines in resign() can move into one function, endByResign(loser), that both places call.
+         Message: "You win by resignation." Test: "the computer resigns a hopeless game". Delete this comment when it passes. */
       if(shouldResign(game.rates,game.s.moves.length,game.s.go.N))s="";
       var played=s!==""&&playMove(game.s,s).ok;
       if(!played)playMove(game.s,"");

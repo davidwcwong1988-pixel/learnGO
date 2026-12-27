@@ -78,9 +78,9 @@ test("a call to a name no file declares is refused", () => {
   ]), []);
 });
 
-test("the stand-in problem file passes the lint", () => {
-  const stub = fs.readFileSync(path.join(root, "stub", "40-problems.js"), "utf8");
-  assert.deepEqual(lint([{ name: "40-problems.js", code: stub }]), []);
+test("the finished problem file passes the lint", () => {
+  const data = fs.readFileSync(path.join(root, "ready", "40-problems.js"), "utf8");
+  assert.deepEqual(lint([{ name: "40-problems.js", code: data }]), []);
 });
 
 test("the real src folder passes when it exists, and index.html is never stale", (t) => {

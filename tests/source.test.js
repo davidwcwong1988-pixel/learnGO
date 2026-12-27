@@ -17,3 +17,7 @@ test("tested logic files run without a page",()=>{
   for(const f of files.filter(f=>/^(10|20|40|45|55|65)-/.test(f)&&!/40-lessons/.test(f)))
     assert.doesNotThrow(()=>vm.runInContext((f.startsWith("10")?"":read("10-rules.js"))+read(f),vm.createContext({})),f);
 });
+test("no review comment is still open in the source",()=>{
+  const open=files.flatMap(f=>read(f).split("\n").map((l,i)=>/\bREVIEW \d/.test(l)?`${f}:${i+1} ${l.trim().slice(0,70)}`:null).filter(Boolean));
+  assert.deepEqual(open,[]);
+});

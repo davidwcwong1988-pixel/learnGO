@@ -51,6 +51,21 @@ test("Show answer plays the winning line but does not count as solved",()=>withP
   await page.click("#lShow");await untilBoard(page,"#lBoard",rowsAfter(first.rows,moves),moves.length*700+2000);
   await sleep(300);assert.equal(await doneCount(page,"l"),0);
 }));
+const answer=()=>{const m=[];for(let n=first.tree;n;){const k=okMove(n);m.push([k,1]);if(n[k].w)m.push([n[k].w,2]);n=n[k].next}return m};
+const freePoint=rows=>{let s;rows.forEach((r,y)=>[...r].forEach((c,x)=>{if(c===".")s=String.fromCharCode(97+x,97+y)}));return s};
+test("after Show answer has finished, Take back returns to the start so you can try it yourself",()=>withPage({hash:L.hash},async page=>{
+  await page.click("#lShow");await untilBoard(page,"#lBoard",rowsAfter(first.rows,answer()),answer().length*700+2000);await sleep(900);
+  assert.equal(await page.isDisabled("#lUndo"),false);await page.click("#lUndo");await untilBoard(page,"#lBoard",first.rows);
+  await solve(page,"l",first);
+}));
+test("a tap after Show answer has finished changes nothing",()=>withPage({hash:L.hash},async page=>{
+  const end=rowsAfter(first.rows,answer());await page.click("#lShow");await untilBoard(page,"#lBoard",end,answer().length*700+2000);await sleep(900);
+  await tap(page,"#lBoard",freePoint(end));await sleep(700);assert.deepEqual(await board(page,"#lBoard"),end);assert.equal(await doneCount(page,"l"),0);
+}));
+test("a tap after solving changes nothing and keeps the good message",()=>withPage({hash:L.hash},async page=>{
+  await solve(page,"l",first);const end=await board(page,"#lBoard");await tap(page,"#lBoard",freePoint(end));
+  assert.equal(await isGood(page),true);assert.deepEqual(await board(page,"#lBoard"),end);
+}));
 test("Take back stops Show answer",()=>withPage({hash:L.hash},async page=>{
   await page.click("#lShow");await until("the first stone",()=>board(page,"#lBoard"),b=>b.join()!==first.rows.join());
   await page.click("#lUndo");await sleep(1700);assert.deepEqual(await board(page,"#lBoard"),first.rows);

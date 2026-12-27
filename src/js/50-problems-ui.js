@@ -22,6 +22,9 @@ function problemView(prefix,list,storeKey,words){
     var body=$(prefix+"Body");body.textContent="";
     list[n].body.forEach(function(t){var p=document.createElement("p");p.textContent=t;body.appendChild(p)});
     sayMsg(words.start);renderPips();refreshButtons();board.render()}
+  /* REVIEW 2 (bug): ignore taps when the line is finished (st.over), silently.
+     Now a tap after solving replaces the good message with "You cannot play there."
+     Test: "a tap after solving changes nothing". Delete this comment when it passes. */
   function play(x,y){if(showing||pend)return;
     var g=disp.clone(),s=pointToSgf(g,g.pt(x,y)),res=stepProblem(list[i],st,s);
     if(res.result==="illegal"){sayMsg(res.text,"bad");return}
@@ -42,6 +45,11 @@ function problemView(prefix,list,storeKey,words){
   function show(){cancelAll();load(i);showing=true;refreshButtons();
     var moves=mainLine(list[i]),j=0;
     (function step(){if(!showing)return;
+      /* REVIEW 3 (bug): the answer is on the board (disp), but st is still the start position and hist is empty.
+         So Take back is disabled, and the next tap is judged against the wrong position.
+         When the answer has finished: taps do nothing, Take back is enabled and returns to the start,
+         and the problem can then be solved normally. It must still not count as solved.
+         Tests: the two that start "after Show answer has finished" and "a tap after Show answer". Delete this comment when they pass. */
       if(j>=moves.length){showing=false;refreshButtons();return}
       var k=j++,g=disp.clone(),sp=sgfToPoint(g,moves[k]);g.play(sp,k%2?2:1);disp=g;lastPt=sp;
       board.render();showT=setTimeout(step,700)})()}

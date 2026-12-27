@@ -10,6 +10,7 @@
     "ready": "node ready/install.js",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.js\" \"tools/**/*.test.js\"",
     "check:tests": "node --test tests/solver.test.js tests/prove.test.js",
+    "review": "node --test --test-concurrency=1 tests/source.test.js tests/setup.test.js tests/browser/problems.test.js tests/browser/game.test.js",
     "task1": "node --test tests/build.test.js",
     "task2": "node --test tests/problems.test.js tests/problem-set.test.js",
     "task3": "node --test tests/player.test.js",

@@ -15,8 +15,8 @@ const TRAP = { id: "trap", kind: "capture", level: 1, t: "t", zh: "征",
   tree: { cb: { r: "ok", w: "" }, aa: { r: "no", end: "escapes" }, "*": { r: "no", w: "cb", end: "escapes" } } };
 const one = (p) => verify([p], [], engine);
 
-test("the stand-in file verifies clean", () => {
-  const { LESSONS, PUZZLES } = loadProblems(path.join(root, "stub", "40-problems.js"));
+test("the finished problem file verifies clean", () => {
+  const { LESSONS, PUZZLES } = loadProblems(path.join(root, "ready", "40-problems.js"));
   assert.deepEqual(verify(LESSONS, PUZZLES, engine), []);
 });
 

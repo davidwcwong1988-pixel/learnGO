@@ -1,6 +1,6 @@
 # Prompts for the local model
 
-One prompt per task. Paste them in this order: **1, 3, 4, 5, 6, 8**. Claude has finished Tasks 2 and 7, and does Task 9 at the end.
+One prompt per task. Paste them in this order: **1, 3, 4, 5, 6, the review fixes, 8**. Claude has finished Tasks 2 and 7, and does Task 9 at the end.
 
 ## Before the first prompt (you, once)
 
@@ -32,10 +32,10 @@ If you haven't finished Task 1 yet, skip `npm run ready` for now. Task 4 runs it
 
 ```
 npm run task1
-git diff --stat origin/main -- tests ready original.html PLAN.md
+git diff --stat origin/docs/agents-update -- tests ready original.html
 ```
 
-Use the number of the task you just finished. The first command must pass. The second must print nothing: if it lists a file, the model changed something it was told not to, so undo that with `git checkout origin/main -- tests ready original.html PLAN.md` and run the task again. Then `git push -u origin local-build`.
+Use the number of the task you just finished. The first command must pass. The second must print nothing: if it lists a file, the model changed something it was told not to, so undo that with `git checkout origin/docs/agents-update -- tests ready original.html` and run the task again. Then `git push`. Run these before you push, because they compare your work with what is already on GitHub.
 
 ---
 
@@ -234,6 +234,40 @@ Finish by telling me: the files you changed, the last test output, and anything 
 
 ---
 
+## Prompt for the review fixes (do this before Task 8)
+
+```
+You are working in the learnGO folder, a web page for the board game Go. Fix the review comments and nothing else.
+
+READ FIRST: AGENTS.md, then REVIEW.md. Then find the comments with: git grep -n "REVIEW [0-9]" -- src
+
+CHANGE ONLY: src/js/55-setup.js, src/js/50-problems-ui.js and src/js/60-game.js.
+About ten lines change in total. Do not rewrite these files and do not change their style.
+
+DO IT IN THIS ORDER, one item at a time
+1. Item 1 in 55-setup.js. Check with: node --test tests/setup.test.js   (9 tests)
+2. Items 2 and 3 in 50-problems-ui.js. Check with: npm run task4
+3. Item 4 in 60-game.js. Check with: npm run task6
+Delete each REVIEW comment when its item is fixed. One test stays red until all four are gone.
+
+WATCH OUT
+- Item 3: when the answer has finished, st must no longer be the start position, or the next tap is judged wrongly.
+  Keep the start position in hist, so that Take back finds it. Do not mark the problem as solved.
+- Item 4: the loser is the computer. After the game has ended, do not play, pass or save another move.
+
+LOOP: run "npm run review", read the first failure, fix your code, run it again. Run one command at a time.
+
+RULES
+- Never edit anything in tests/ or ready/, original.html, index.html or PLAN.md. If a test looks wrong, stop and tell me why.
+- If the same test fails three times, stop. Show me the failure and what you tried.
+
+WHEN "npm run review" PASSES (64 tests, 0 failures), run: node tools/build.js, then node tools/check.js
+Tick the review line in AGENTS.md. Commit with: git add -A, then git commit -m "fix review comments 1 to 4"
+Finish by telling me: what you changed for each item, the last test output, and anything you were unsure about.
+```
+
+---
+
 ## Prompt for Task 8: game review
 
 ```
@@ -262,6 +296,8 @@ WATCH OUT
 - Stepping through the review must not change or save the real game.
 - New game cancels the running review search and hides the panel.
 - A game can end with no moves at all.
+- gameState() in 60-game.js does not use game.view yet. When it is a number, show the board after that many moves.
+- Set onGameOver in 68-review-ui.js. Do not declare it a second time: assign to it.
 
 LOOP: run "npm run task8", read the first failure, fix your code, run it again. It builds the page for you.
 Run one command at a time. The browser part takes about a minute.
