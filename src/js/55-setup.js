@@ -8,6 +8,7 @@ Go.prototype.key = function () {
 
 /* True if colour playing at p recreates any position already in the Set `seen`. */
 function repeats(go, p, colour, seen) {
+  if (p === go.ko) return true; /* a retake always restores the position before the capture */
   var g = go.clone();
   if (g.play(p, colour) < 0) return false;
   return seen.has(g.key());
@@ -22,14 +23,10 @@ function handicapPoints(size, n) {
 }
 
 function newGameState(set) {
-  var g = new Go(set.size), hps = set.handicap ? handicapPoints(set.size, set.handicap) : [], i, moves = [];
-  for (i = 0; i < hps.length; i++) {
-    var p = g.pt(hps[i][0], hps[i][1]);
-    g.b[p] = 1;
-    moves.push({ c: 1, s: pointToSgf(g, p) });
-  }
+  var g = new Go(set.size), hps = set.handicap ? handicapPoints(set.size, set.handicap) : [], i;
+  for (i = 0; i < hps.length; i++) g.b[g.pt(hps[i][0], hps[i][1])] = 1;
   return { settings: set, go: g, turn: hps.length ? 2 : 1, komi: hps.length ? 0.5 : set.komi,
-    moves: moves, caps: [0, 0, 0], passes: 0, over: false, seen: new Set([g.key()]) };
+    moves: [], caps: [0, 0, 0], passes: 0, over: false, seen: new Set([g.key()]) };
 }
 
 /* One move on the state: "" passes. A refused move changes nothing. */

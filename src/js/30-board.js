@@ -5,7 +5,7 @@ function draw(svg,o){var go=o.go,N=go.N,c=40,pad=o.coords?45:26,size=(N-1)*c+pad
   h+='<rect class="bd" x="1" y="1" width="'+(size-2)+'" height="'+(size-2)+'" rx="3"/><rect class="grain" x="1" y="1" width="'+(size-2)+'" height="'+(size-2)+'" rx="3"/>';
   for(i=0;i<N;i++){var e=(i===0||i===N-1)?" edge":"";
     h+='<line class="ln'+e+'" x1="'+X(0)+'" y1="'+X(i)+'" x2="'+X(N-1)+'" y2="'+X(i)+'"/><line class="ln'+e+'" x1="'+X(i)+'" y1="'+X(0)+'" x2="'+X(i)+'" y2="'+X(N-1)+'"/>'}
-  var stars=N===9?[[2,2],[6,2],[4,4],[2,6],[6,6]]:N===7?[[3,3]]:[];
+  var stars=N===9?[[2,2],[6,2],[4,4],[2,6],[6,6]]:N===13?[[3,3],[9,3],[3,9],[9,9],[6,6]]:N===19?[[3,3],[9,3],[15,3],[3,9],[9,9],[15,9],[3,15],[9,15],[15,15]]:N===7?[[3,3]]:[];
   stars.forEach(function(s){h+='<circle class="dot" cx="'+X(s[0])+'" cy="'+X(s[1])+'" r="3.4"/>'});
   if(o.coords)for(i=0;i<N;i++){h+='<text class="co" x="'+X(i)+'" y="12">'+COLS[i]+'</text><text class="co" x="12" y="'+X(i)+'">'+(N-i)+'</text>'}
   go.pts.forEach(function(p){var q=go.xy(p),v=go.b[p],cx=X(q.x),cy=X(q.y),t=o.terr?o.terr[p]:0;
@@ -18,7 +18,7 @@ function draw(svg,o){var go=o.go,N=go.N,c=40,pad=o.coords?45:26,size=(N-1)*c+pad
   if(o.cursor)h+='<rect class="cur" x="'+(X(o.cursor.x)-19)+'" y="'+(X(o.cursor.y)-19)+'" width="38" height="38" rx="5"/>';
   svg.innerHTML=h}
 function Board(svg,getState,onPlay){var cursor=null,ghost=null;
-  function render(){var o=getState();o.cursor=cursor;o.ghost=ghost&&o.hover?{x:ghost.x,y:ghost.y,c:o.hover}:null;draw(svg,o)}
+  function render(){var o=getState();o.cursor=cursor;o.ghost=ghost&&o.hover?{x:ghost.x,y:ghost.y,c:o.hover}:o.ghost||null;draw(svg,o)}
   function at(e){var g=svg._g,r=svg.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*g.size,sy=(e.clientY-r.top)/r.height*g.size;
     var x=Math.round((sx-g.pad)/g.c),y=Math.round((sy-g.pad)/g.c);return x>=0&&y>=0&&x<g.N&&y<g.N?{x:x,y:y}:null}
   svg.addEventListener("click",function(e){var q=at(e);cursor=null;if(q)onPlay(q.x,q.y)});

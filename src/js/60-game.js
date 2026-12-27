@@ -1,44 +1,200 @@
 /* ---------- the game ---------- */
-var KOMI=5.5, game=null;
-var gBoard=Board($("gBoard"),function(){var risk=[];
-  if($("gRisk").checked&&!game.over){var seen={};game.go.pts.forEach(function(p){if(game.go.b[p]&&!seen[p]){var f=game.go.info(p);f.stones.forEach(function(s){seen[s]=1});if(f.n===1)risk=risk.concat(f.stones)}})}
-  return {go:game.go,last:game.last,coords:true,risk:risk,terr:game.terr,hover:game.over||game.thinking||(vsAI()&&game.turn!==1)?0:game.turn}},gamePlay);
+var game=null,lastKomi=null,confirmPt=null,resignT=null;
+var TWO_PLAYERS="19 lines is for two players. The computer is too slow there to be worth playing.";
+var gBoard=Board($("gBoard"),gameState,gamePlay);
+function gameState(){
+  var st=game.s,go=st.go,risk=[];
+  if($("gRisk").checked&&!st.over){var seen={};go.pts.forEach(function(p){if(go.b[p]&&!seen[p]){var f=go.info(p);f.stones.forEach(function(s){seen[s]=1});if(f.n===1)risk=risk.concat(f.stones)}})}
+  var idle=!st.over&&!game.thinking&&(!vsAI()||st.turn===humanColor());
+  var o={go:go,last:game.last,coords:true,risk:risk,terr:game.terr,hover:idle?st.turn:0};
+  if(confirmPt&&!st.over)o.ghost={x:confirmPt.x,y:confirmPt.y,c:st.turn};
+  return o
+}
 function vsAI(){return +$("gLevel").value>0}
-function newGame(){game={go:new Go(9),turn:1,last:-1,passes:0,caps:[0,0,0],hist:[],over:false,thinking:false,terr:null,id:(game?game.id:0)+1};
-  status("Your move. You are Black.",vsAI()?"Tap a point to place a stone.":"Two players, one screen. Black starts.","");refresh()}
-function status(a,b,k){$("gStatus").textContent=a;$("gSub").textContent=b||"";if(k!==undefined)mood($("gCoach"),k)}
-function refresh(){$("gB").textContent=game.caps[1]+" captured";$("gW").textContent=game.caps[2]+" captured";
-  $("gPass").disabled=game.over||game.thinking;$("gUndo").disabled=game.thinking||!game.hist.length;gBoard.render()}
-function snap(){game.hist.push({b:game.go.b.slice(),ko:game.go.ko,turn:game.turn,last:game.last,passes:game.passes,caps:game.caps.slice()})}
+function humanColor(){return +$("gColor").value}
 function name(c){return c===1?"Black":"White"}
-function prompt(){if(game.over)return;
-  if(vsAI())status("Your move. You are Black.",game.last>=0?"White played "+label(game.last)+".":game.passes?"White passed.":"");
-  else status(name(game.turn)+" to play.",game.passes?name(3-game.turn)+" passed.":"")}
-function label(p){var q=game.go.xy(p);return COLS[q.x]+(9-q.y)}
-function gamePlay(x,y){if(game.over||game.thinking||(vsAI()&&game.turn!==1))return;
-  var g=game.go,p=g.pt(x,y);if(g.b[p]!==0)return;
-  if(p===g.ko){status(name(game.turn)+" to play.","Ko. You cannot retake that stone straight away. Play somewhere else first.","bad");return}
-  snap();var cap=g.play(p,game.turn);
-  if(cap<0){game.hist.pop();status(name(game.turn)+" to play.","You cannot play there. The stone would have no liberties.","bad");return}
-  mood($("gCoach"),cap>0&&(!vsAI()||game.turn===1)?"good":"");game.caps[game.turn]+=cap;game.last=p;game.passes=0;game.turn=3-game.turn;afterMove()}
-function afterMove(){if(game.passes>=2){finish();return}
-  if(vsAI()&&game.turn===2)computer();else{prompt();refresh()}}
-function pass(){if(game.over||game.thinking)return;snap();game.passes++;game.last=-1;game.go.ko=-1;game.turn=3-game.turn;afterMove()}
-function computer(){game.thinking=true;status("White is thinking.","");refresh();var id=game.id,ms=+$("gLevel").value;
+function status(a,b,k){$("gStatus").textContent=a;$("gSub").textContent=b||"";if(k!==undefined)mood($("gCoach"),k)}
+function label(p){var q=game.s.go.xy(p);return COLS[q.x]+(game.s.go.N-q.y)}
+function save(){try{localStorage.setItem("go-adv-game",saveGame(game.s))}catch(e){}}
+function readSettings(){var size=+$("gSize").value;
+  return {size:size,handicap:+$("gHandi").value,komi:+$("gKomi").value,level:size===19?0:+$("gLevel").value,color:humanColor()}}
+function syncControls(set){
+  $("gSize").value=String(set.size);
+  $("gHandi").value=String(set.handicap);
+  var le=$("gLevel");
+  Array.prototype.forEach.call(le.options,function(o){o.disabled=set.size===19&&o.value!=="0"});
+  le.value=String(set.level);
+  $("gColor").value=String(set.color);
+  if(set.handicap>0){$("gKomi").value="0.5";$("gKomi").disabled=true}
+  else{lastKomi=String(set.komi);$("gKomi").value=lastKomi;$("gKomi").disabled=false}
+  var n=set.size===9?"nine":set.size===13?"thirteen":"nineteen";
+  $("gBoard").setAttribute("aria-label","Game board, "+n+" by "+n+". Use arrow keys and Enter to play.")
+}
+/* One entry point: on load (no argument) a saved game is restored, otherwise a new one starts. */
+function newGame(fresh){
+  var st=null,text=null;
+  if(game&&game.search)game.search.cancel();
+  if(resignT){clearTimeout(resignT);resignT=null}
+  $("gResign").textContent="Resign";
+  if(!fresh){try{text=localStorage.getItem("go-adv-game");if(text)st=restoreGame(text)}catch(e){}}
+  if(!st)st=newGameState(readSettings());
+  syncControls(st.settings);
+  var lastS="";st.moves.forEach(function(m){lastS=m.s});
+  game={s:st,view:null,result:"",last:lastS===""?-1:sgfToPoint(st.go,lastS),terr:null,thinking:false,search:null,rates:[],id:(game?game.id:0)+1};
+  confirmPt=null;
+  begin()
+}
+function begin(){
+  var st=game.s;
+  if(st.over){finish();return}
+  promptTurn();refresh();
+  if(vsAI()&&st.turn!==humanColor())computer()
+}
+function promptTurn(){
+  var st=game.s;
+  if(st.over)return;
+  if(game.thinking){status(name(st.turn)+" is thinking.","");return}
+  if(vsAI()){
+    var you=humanColor();
+    if(st.turn!==you){status(name(st.turn)+" is thinking.","");return}
+    var sub=game.last>=0?name(3-you)+" played "+label(game.last)+".":st.passes?name(3-you)+" passed.":"";
+    status("Your move. You are "+name(you)+".",sub)
+  }else{
+    status(name(st.turn)+" to play.",st.settings.size===19?TWO_PLAYERS:st.passes?name(3-st.turn)+" passed.":"")
+  }
+}
+function refresh(){
+  $("gB").textContent=game.s.caps[1]+" captured";
+  $("gW").textContent=game.s.caps[2]+" captured";
+  $("gPass").disabled=game.s.over||game.thinking;
+  $("gUndo").disabled=game.thinking||!game.s.moves.length;
+  gBoard.render()
+}
+function gamePlay(x,y){
+  var st=game.s;
+  if(st.over||game.thinking)return;
+  if(vsAI()&&st.turn!==humanColor())return;
+  var p=st.go.pt(x,y);
+  if(st.go.b[p]!==0)return;
+  if(needsConfirm(st.go.N,$("gBoard").getBoundingClientRect().width)&&!(confirmPt&&confirmPt.x===x&&confirmPt.y===y)){
+    confirmPt={x:x,y:y};
+    status(name(st.turn)+" to play.","Tap the same point again to play.");
+    gBoard.render();return
+  }
+  doPlay(pointToSgf(st.go,p))
+}
+function doPlay(s){
+  var st=game.s,r=playMove(st,s);
+  if(!r.ok){
+    var why=r.reason==="suicide"?"You cannot play there. The stone would have no liberties.":r.reason==="ko"?"Ko. You may not recreate an earlier position. Play a threat elsewhere first.":"You cannot play there.";
+    confirmPt=null;
+    status(name(st.turn)+" to play.",why,"bad");
+    gBoard.render();return
+  }
+  confirmPt=null;
+  game.last=sgfToPoint(st.go,s);
+  if(r.cap>0)mood($("gCoach"),"good");
+  afterMove()
+}
+function afterMove(){
+  save();refresh();
+  if(game.s.over){finish();return}
+  if(vsAI()&&game.s.turn!==humanColor())computer();
+  else{promptTurn();refresh()}
+}
+function pass(){
+  var st=game.s;
+  if(st.over||game.thinking)return;
+  if(vsAI()&&st.turn!==humanColor())return;
+  playMove(st,"");
+  confirmPt=null;game.last=-1;
+  afterMove()
+}
+function computer(){
+  var id=game.id,ms=+$("gLevel").value||1000;
+  game.thinking=true;
+  status(name(game.s.turn)+" is thinking.","");
+  refresh();
   setTimeout(function(){
-    if(game.passes===1){var est=ownership(game.go,2,120);if(est.w+KOMI>est.b){aiPass(id);return}}
-    search(game.go,2,KOMI,ms,function(r){if(game.id!==id||game.over)return;
-      if(r.p<0||(game.passes===1&&r.rate<.2)){aiPass(id);return}
-      var cap=game.go.play(r.p,2);if(cap<0){aiPass(id);return}
-      if(cap>0)mood($("gCoach"),"bad");game.caps[2]+=cap;game.last=r.p;game.passes=0;game.turn=1;game.thinking=false;prompt();refresh()})},30)}
-function aiPass(id){if(game.id!==id)return;game.passes++;game.last=-1;game.go.ko=-1;game.turn=1;game.thinking=false;
-  if(game.passes>=2)finish();else{prompt();refresh()}}
-function finish(){game.over=true;game.thinking=false;var s=ownership(game.go,game.turn,300);game.terr=s.terr;
-  var w=s.w+KOMI,diff=Math.abs(s.b-w),bw=s.b>w;
-  status((vsAI()?(bw?"You win":"White wins"):(bw?"Black wins":"White wins"))+" by "+diff+".","Black "+s.b+". White "+s.w+" plus "+KOMI+" komi makes "+w+". Faded stones were counted as captured.",vsAI()&&!bw?"bad":"good");refresh()}
-function undo(){if(game.thinking||!game.hist.length)return;var h;
-  do{h=game.hist.pop()}while(vsAI()&&h.turn!==1&&game.hist.length);
-  game.go.b.set(h.b);game.go.ko=h.ko;game.turn=h.turn;game.last=h.last;game.passes=h.passes;game.caps=h.caps;game.over=false;game.terr=null;prompt();refresh()}
-$("gPass").addEventListener("click",pass);$("gUndo").addEventListener("click",undo);$("gNew").addEventListener("click",newGame);
-$("gLevel").addEventListener("change",newGame);$("gRisk").addEventListener("change",function(){gBoard.render()});
-
+    if(game.id!==id)return;
+    game.search=search(game.s.go,game.s.turn,game.s.komi,ms,function(r){
+      game.search=null;
+      if(game.id!==id||game.s.over)return;
+      game.rates.push(r.rate);
+      game.thinking=false;
+      var s=r.p<0?"":pointToSgf(game.s.go,r.p);
+      if(shouldResign(game.rates,game.s.moves.length,game.s.go.N))s="";
+      var played=s!==""&&playMove(game.s,s).ok;
+      if(!played)playMove(game.s,"");
+      game.last=played?sgfToPoint(game.s.go,s):-1;
+      afterMove()
+    },{seen:game.s.seen})
+  },30)
+}
+/* Undo rebuilds the state by replaying a shorter list. Against the computer, back to your last turn. */
+function doUndo(){
+  var st=game.s;
+  if(game.thinking||!st.moves.length)return;
+  if(game.search){game.search.cancel();game.search=null}
+  var you=humanColor(),t0=st.settings.handicap?2:1;
+  function turnAfter(n){var t=t0,i;for(i=0;i<n;i++)t=3-t;return t}
+  var moves=st.moves.slice();moves.pop();
+  if(vsAI())while(moves.length&&turnAfter(moves.length)!==you)moves.pop();
+  var ns=newGameState(st.settings),i,lastS="";
+  for(i=0;i<moves.length;i++){if(!playMove(ns,moves[i].s).ok)break;lastS=moves[i].s}
+  game.s=ns;
+  game.last=lastS===""?-1:sgfToPoint(ns.go,lastS);
+  game.terr=null;game.rates=[];game.view=null;game.thinking=false;confirmPt=null;
+  game.id++;
+  begin()
+}
+function resign(){
+  if(game.s.over)return;
+  var b=$("gResign");
+  if(b.textContent==="Resign"){
+    b.textContent="Tap again to resign";
+    resignT=setTimeout(function(){resignT=null;$("gResign").textContent="Resign"},3000);
+    return
+  }
+  if(resignT){clearTimeout(resignT);resignT=null}
+  b.textContent="Resign";
+  var loser=vsAI()?humanColor():game.s.turn,winner=3-loser;
+  if(game.search){game.search.cancel();game.search=null}
+  game.thinking=false;
+  game.s.over=true;game.s.passes=2;game.last=-1;confirmPt=null;
+  game.result=winner===1?"B+R":"W+R";
+  status(vsAI()&&winner===humanColor()?"You win by resignation.":name(winner)+" wins by resignation.","",vsAI()&&winner===humanColor()?"good":undefined);
+  save();refresh();
+  onGameOver(game)
+}
+function finish(){
+  var st=game.s,g=st.go;
+  if(game.search){game.search.cancel();game.search=null}
+  game.thinking=false;
+  var s=ownership(g,st.turn,300),sb=0,sw=0;
+  game.terr=s.terr;
+  g.pts.forEach(function(p){var v=g.b[p],t=s.terr[p];
+    if(t){if(t===1)sb++;else sw++}
+    else if(v===1)sb++;
+    else if(v===2)sw++});
+  sw+=st.komi;
+  var winner=sb>sw?1:2,diff=Math.abs(sb-sw);
+  game.result=(winner===1?"B+":"W+")+diff;
+  game.last=-1;
+  status(name(winner)+" wins by "+diff+".","Black "+sb+". White "+(sw-st.komi)+" plus "+st.komi+" komi makes "+sw+".",vsAI()?(winner===humanColor()?"good":"bad"):undefined);
+  save();refresh();
+  onGameOver(game)
+}
+/* Task 8 replaces this empty hook. */
+var onGameOver=function(game){};
+$("gPass").addEventListener("click",pass);
+$("gUndo").addEventListener("click",doUndo);
+$("gNew").addEventListener("click",function(){newGame(true)});
+$("gResign").addEventListener("click",resign);
+["gSize","gLevel","gColor","gKomi"].forEach(function(id){$(id).addEventListener("change",function(){newGame(true)})});
+$("gHandi").addEventListener("change",function(){
+  var k=$("gKomi");
+  if(+$("gHandi").value>0){lastKomi=k.value;k.value="0.5";k.disabled=true}
+  else{k.value=lastKomi||"7.5";k.disabled=false}
+  newGame(true)});
+$("gRisk").addEventListener("change",function(){gBoard.render()});

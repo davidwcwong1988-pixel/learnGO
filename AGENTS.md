@@ -83,7 +83,7 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 - [ ] Task 2（Claude）：写 8 课 + 12 题的真题集 `src/js/40-problems.js` 替换 stub，用 `tests/helpers/solver.js` 证明每题唯一正解（当前缺失，problems/problem-set 测试报 ENOENT）
 - [x] Task 3：写 src/js/45-player.js（题目的步进逻辑，纯函数，tests/player.test.js 通过）
 - [x] Task 4：写 src/js/50-problems-ui.js 课程/题目界面，更新 70-route.js 和 page-top.html，进度存 go-adv-progress（文件未建；可用 stub 题集先行）
-- [ ] Task 5：写 src/js/55-setup.js（对局状态、超级劫、让子、存档），改 20-bot.js 的 search（文件未建）
+- [x] Task 5：写 src/js/55-setup.js（对局状态、超级劫、让子、存档），改 20-bot.js 的 search（文件未建）
 - [ ] Task 6：重写 src/js/60-game.js 对局界面（新控件、悔棋、认输、落子确认、存档恢复）
 - [ ] Task 7（Claude）：强化电脑对手（RAVE、应劫、提子意识），跑 tests/match.js，对局胜率 ≥65/100 才接受
 - [ ] Task 8：写 src/js/65-review.js 和 68-review-ui.js（胜率图、三大失误、计算机提示、SGF 导出；需先有 Task 7）

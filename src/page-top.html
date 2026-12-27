@@ -274,8 +274,8 @@ svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 </style>
     <section class="view" id="v-play" aria-label="Play a game" hidden>
       <div class="text">
-        <p class="count caps">9 x 9 board, komi 5.5</p>
-        <p class="zh han" lang="zh-Hans" style="margin-top:0">九路棋盘 贴五目半</p>
+        <p class="count caps">Area scoring, no repeated positions</p>
+        <p class="zh han" lang="zh-Hans" style="margin-top:0">数子法 禁全局同形</p>
         <div class="talk"><span class="coach" id="gCoach" aria-hidden="true"></span><div class="say"><p class="status" id="gStatus" role="status">Your move. You are Black.</p><p class="sub" id="gSub">Tap a point to place a stone.</p></div></div>
         <dl class="tally">
           <div><dt><i></i><span class="caps">Black</span><span class="han" lang="zh-Hans">黑</span></dt><dd id="gB">0 captured</dd></div>
@@ -285,22 +285,53 @@ svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
           <button class="btn go" id="gPass" type="button">Pass</button>
           <button class="btn" id="gUndo" type="button">Undo</button>
           <button class="btn" id="gNew" type="button">New game</button>
+          <button class="btn" id="gResign" type="button">Resign</button>
         </div>
         <div class="opts">
+          <label for="gSize">Board
+            <select id="gSize">
+              <option value="9" selected>9 x 9</option>
+              <option value="13">13 x 13</option>
+              <option value="19">19 x 19</option>
+            </select>
+          </label>
           <label for="gLevel">Opponent
             <select id="gLevel">
-              <option value="250">Computer, gentle</option>
-              <option value="900" selected>Computer, steady</option>
-              <option value="2200">Computer, stubborn</option>
+              <option value="3000" selected>Computer, steady</option>
+              <option value="1000">Computer, quick</option>
+              <option value="8000">Computer, deep</option>
               <option value="0">A friend on this screen</option>
             </select>
           </label>
-          <label for="gRisk"><input type="checkbox" id="gRisk" checked> Ring any group that has one liberty left</label>
+          <label for="gColor">You play
+            <select id="gColor">
+              <option value="1" selected>Black</option>
+              <option value="2">White</option>
+            </select>
+          </label>
+          <label for="gHandi">Handicap
+            <select id="gHandi">
+              <option value="0" selected>None</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+            </select>
+          </label>
+          <label for="gKomi">Komi
+            <select id="gKomi">
+              <option value="7.5" selected>7.5</option>
+              <option value="6.5">6.5</option>
+              <option value="5.5">5.5</option>
+              <option value="0.5">0.5</option>
+            </select>
+          </label>
+          <label for="gRisk"><input type="checkbox" id="gRisk"> Ring any group that has one liberty left</label>
         </div>
         <div class="rules">
-          <p><b>Ending.</b> Pass when you have nothing useful left to play. Two passes in a row end the game.</p>
-          <p><b>Counting.</b> Each side scores its stones plus the empty points it surrounds. Stones that cannot avoid capture are counted for the other side.</p>
-          <p><b>Ko.</b> You cannot retake a single stone straight away if that would repeat the position. Play somewhere else first.</p>
+          <p><b>Ending.</b> Pass when nothing is left to gain. Two passes in a row end the game.</p>
+          <p><b>Counting.</b> Each side scores its stones plus the empty points it surrounds. White adds komi. Dead stones count for the other side, as judged by the computer.</p>
+          <p><b>Ko.</b> You may not recreate any earlier position. Play a threat elsewhere first.</p>
         </div>
       </div>
       <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg></div>
