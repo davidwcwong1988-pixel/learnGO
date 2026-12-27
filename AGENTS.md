@@ -94,3 +94,4 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 - [x] Task 9：最终检查与发布（`npm run task9` 176 项全过、浏览器全流程截图核对完成，修复了 disabled PASS 按钮的文字对比度，commits 已推送到 origin/docs/agents-update）
 - [ ] 第二轮审查意见六条（`REVIEW.md` 第 5–10 条，验收 `npm run review`）
 - [x] Task 8：写 src/js/65-review.js 和 68-review-ui.js（2026-12-27 实测 npm run task8 23 项全过、npm test 176 项全过）
+- [x] 第二轮审查意见六条（REVIEW.md 第 5–10 条：菜单 click 不关复盘、top-moves 只在玩家回合搜索、复盘标记随悬停保留、复盘面板移入棋盘下方、手机棋盘排最前、rrec hidden 与终局禁用 Resign——npm run review 71 项全过，npm test 185 项全过，已推送 docs/agents-update）
