@@ -31,11 +31,12 @@ function safeStones(pos,c){
 }
 // Can the side attacking `target` capture it? koTo names who wins every ko: "attacker" or "defender".
 function canCapture(pos,{target,area,toMove,koTo="defender",depth=26}){
-  const T=pos.at(target),D=pos.b[T],A=3-D,pts=area.map(s=>pos.at(s)),memo=new Map();
+  const T=pos.at(target),D=pos.b[T],A=3-D,pts=area.map(s=>pos.at(s)),open=new Set(pts),memo=new Map();
   if(D!==1&&D!==2)return true;
   function go(q,c,passes,left){
     if(q.b[T]!==D)return true;
     if(passes===2||left===0)return false;
+    for(const l of q.chain(T).libs)if(!open.has(l))return false;   // a liberty outside the area can never be filled
     const key=q.key()+c+passes;let m=memo.get(key);if(!m)memo.set(key,m={yes:1e9,no:0,best:-2,safe:undefined});
     if(m.yes<=left)return true;if(m.no>=left)return false;
     if(m.safe===undefined)m.safe=safeStones(q,D).has(T);

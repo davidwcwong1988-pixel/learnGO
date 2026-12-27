@@ -17,7 +17,7 @@ test("every problem takes 3 to 9 moves of reading, and at least four take 5 or m
   assert.ok(n.filter(x=>x>=5).length>=4,`lengths ${n}`);
 });
 test("levels rise from 1 to 3 through the problems",()=>{
-  const l=PUZZLES.map(p=>p.level);assert.deepEqual(l,[...l].sort());assert.deepEqual([...new Set(l)],[1,2,3]);
+  const l=[...PUZZLES.map(p=>p.level)];assert.deepEqual(l,[...l].sort());assert.deepEqual([...new Set(l)],[1,2,3]);
 });
 test("every item has a title, a Chinese caption and at least one paragraph",()=>{
   for(const p of all){assert.ok(p.t&&p.body.length&&p.body.every(Boolean),p.id);assert.match(p.zh,/^[\u4e00-\u9fff ]+$/,p.id)}
