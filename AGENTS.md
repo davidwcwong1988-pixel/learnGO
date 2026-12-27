@@ -2,7 +2,7 @@
 
 ## 项目概况
 
-learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面向已懂规则、想练 3–9 步算路的围棋学习者。`original.html` 是初级版页面（永不编辑）；**高级版**（8 个手筋课 + 12 道多步死活题 + 对局 + 复盘）按 `PLAN.md` 的九个任务逐步建造。当前进度：Task 1–7 及 `REVIEW.md` 的四条审查意见已全部完成（`npm run review` 64 项全过）。**下一步做 Task 8（复盘）**：新建 `src/js/65-review.js` 和 `68-review-ui.js`；Task 9（最终检查与发布）最后做。2026-12-27 实测 `npm test`：172 项，152 过 / 20 败。失败归属：Task 8 复盘 14 项、页面质量 6 项（Task 9 处理），这是预期行为。
+learnGO 是一个自包含的静态网页：「Learn and play Go (Adv)」，面向已懂规则、想练 3–9 步算路的围棋学习者。`original.html` 是初级版页面（永不编辑）；**高级版**（8 个手筋课 + 12 道多步死活题 + 对局 + 复盘）按 `PLAN.md` 的九个任务逐步建造。当前进度：Task 1–8 及 `REVIEW.md` 四条审查意见全部完成（2026-12-27 实测 `npm test` 176 项全过，`npm run task8` 23 项全过），Task 9 本地步骤已完成，代码在 `docs/agents-update` 分支并已推送；**剩最后一步：把 `docs/agents-update` 合并到 `main` 并发布到原链接**（需用户/Claude 决定）。2026-12-27 实测 `npm test`：172 项，152 过 / 20 败。失败归属：Task 8 复盘 14 项、页面质量 6 项（Task 9 处理），这是预期行为。
 
 技术栈：纯 JavaScript（ES5 风格，只用 `var` 和 `function`）、SVG，无任何库；所有 `src/js/*.js` 最终被拼进同一个函数生成单文件 `index.html`。测试用 Node 22+ 自带的 `node --test`；唯一依赖 `playwright-core`（devDependency，只给浏览器测试用，装一次 `npm install` 即可；页面本身不用任何包）。开发流程：只编辑 `src/`，用 `node tools/build.js` 重新拼出 `index.html`。
 
@@ -92,3 +92,4 @@ node tools/split.js      # 拆分页面（只跑一次，已完成，勿再运�
 - [x] 审查意见四条（`REVIEW.md`，2026-12-27 修复完成，`npm run review` 64 项全过：pass 结束劫、题目做完后忽略点击、Show answer 后可 Take back 回起点、电脑认输改用 `endByResign`）
 - [x] Task 8：写 `src/js/65-review.js` 和 `68-review-ui.js`（胜率图、三大失误、top-moves 提示、SGF 导出/复制，`npm run task8` 23 项全过）
 - [x] Task 9：最终检查与发布（`npm run task9` 176 项全过、浏览器全流程截图核对完成，修复了 disabled PASS 按钮的文字对比度，commits 已推送到 origin/docs/agents-update）
+- [x] Task 8：写 src/js/65-review.js 和 68-review-ui.js（2026-12-27 实测 npm run task8 23 项全过、npm test 176 项全过）
