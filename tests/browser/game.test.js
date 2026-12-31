@@ -97,7 +97,13 @@ test("a finished game keeps its score and its dead stones, however often the pag
 test("Undo is remembered after a reload, also when it takes back a resignation",()=>withPage({hash:"#play",saved:savedGame(["ee","gc","cg"])},async page=>{
   await page.click("#gUndo");await page.reload();await untilBoard(page,B,rowsAfter(empty(9),alt("ee","gc")));
   await page.click("#gResign");await page.click("#gResign");await page.click("#gUndo");await page.reload();
-  assert.match(await status(page),/to play/);await untilBoard(page,B,rowsAfter(empty(9),alt("ee")));
+  assert.match(await status(page),/to play/);await untilBoard(page,B,rowsAfter(empty(9),alt("ee","gc")));
+}));
+test("Undo after a resignation takes back the resignation only; the next Undo takes back a move",()=>withPage({hash:"#play",saved:savedGame(["ee","gc","cg"])},async page=>{
+  await page.click("#gResign");await page.click("#gResign");await page.click("#gUndo");
+  assert.match(await status(page),/White to play/);assert.deepEqual(await board(page,B),rowsAfter(empty(9),alt("ee","gc","cg")));
+  assert.equal(await page.isDisabled("#gResign"),false);assert.equal(await page.isVisible("#rPanel"),false);
+  await page.click("#gUndo");assert.deepEqual(await board(page,B),rowsAfter(empty(9),alt("ee","gc")));
 }));
 test("New game is remembered after a reload, with its setup",()=>withPage({hash:"#play",saved:savedGame(["ee","gc"])},async page=>{
   await page.click("#gNew");await page.reload();assert.deepEqual(await board(page,B),empty(9));

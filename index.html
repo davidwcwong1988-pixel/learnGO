@@ -1083,8 +1083,11 @@ function doUndo(){
   stopSearch();rStop();
   var you=humanColor(),t0=st.settings.handicap?2:1;
   function turnAfter(n){var t=t0,i;for(i=0;i<n;i++)t=3-t;return t}
-  var moves=st.moves.slice();moves.pop();
-  if(vsAI())while(moves.length&&turnAfter(moves.length)!==you)moves.pop();
+  var moves=st.moves.slice();
+  if(!/R$/.test(st.result)){ /* a resignation is taken back on its own, before any move is */
+    moves.pop();
+    if(vsAI())while(moves.length&&turnAfter(moves.length)!==you)moves.pop();
+  }
   game.s=newGameState(st.settings);
   moves.forEach(function(m){playMove(game.s,m.s)});
   game.rates=[];confirmPt=null;
