@@ -148,7 +148,7 @@ function main() {
   const isReal = path.resolve(file) === path.resolve(srcDefault);
   const engine = loadEngine();
   const { LESSONS, PUZZLES } = loadProblems(file);
-  const errors = verify(LESSONS, PUZZLES, engine, isReal ? { counts: [8, 12] } : {});
+  const errors = verify(LESSONS, PUZZLES, engine, isReal ? { counts: [17, 25] } : {});
   if (errors.length) {
     errors.forEach(e => console.error("FAIL  " + e));
     console.error(errors.length + " problem(s) in " + path.relative(root, file));
