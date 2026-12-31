@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn and play Go (Adv)</title>
-<meta name="claude:search" content="Learn and play Go, advanced edition. Eight interactive lessons cover ladders, nets, snapback, eye shape, capturing races, ko and endgame. Twelve multi-move problems follow, where White answers every move. Then play 9x9 or 13x13 against the computer and review the game. Looks like a fine print in red ink on ivory with a wooden board. Also called weiqi or baduk, tsumego trainer.">
+<meta name="claude:search" content="Learn and play Go, advanced edition. Seventeen interactive lessons, in English or Traditional Chinese, cover ladders, nets, squeezes, eye shape, capturing races, seki, ko and endgame. Twenty-five multi-move problems follow, where White answers every move. Then play 9x9 or 13x13 against the computer, or open a game record (SGF), and review the game. Looks like a fine print in red ink on ivory with a wooden board. Also called weiqi or baduk, tsumego trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
@@ -24,6 +24,13 @@ button,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .caps{font-weight:600;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
 .han{font-family:var(--han);font-weight:500;letter-spacing:.32em}
+/* The page in Chinese: Han typefaces behind the Latin ones, closer spacing, no slanted type, and the small Chinese
+   captions that go with the English words are left out. */
+html[lang="zh-Hant"]{
+  --serif:"Bodoni Moda","Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Archivo","PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+}
+html[lang="zh-Hant"] .in-en,html:not([lang="zh-Hant"]) .in-zh{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -37,12 +44,16 @@ button,select{font:inherit;color:inherit}
 </defs></svg>
 
 <style>
-.wrap{max-width:1200px;margin:0 auto;padding:22px 24px 52px}
+.wrap{max-width:1200px;margin:0 auto;padding:14px 24px 52px}
 .poster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,450px);gap:10px 30px;align-items:end}
 @media (max-width:900px){.poster{grid-template-columns:minmax(0,1fr)}}
-.kicker{margin:0 0 12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 10px}
+.kicker{margin:0}
+.bar .btn{flex:none}
+@media (max-width:560px){.kicker{letter-spacing:.08em}}
 .poster h1{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.7vw,60px);line-height:.98;letter-spacing:.005em;text-transform:uppercase}
 .poster h1 span{white-space:nowrap}
+.poster h1.han{font-family:var(--han);font-weight:700;letter-spacing:.04em;line-height:1.2}
 .poster h1 i{display:inline-block;width:.66em;height:.66em;border-radius:50%;background:var(--ink);vertical-align:.005em;margin-left:.05em}
 .sub-han{margin:12px 0 0;font-size:clamp(16px,2vw,21px);display:flex;align-items:center;gap:16px}
 .sub-han::after{content:"";flex:1;height:1px;background:var(--ink)}
@@ -84,13 +95,17 @@ button,select{font:inherit;color:inherit}
 @media (max-width:560px){.tabs a{grid-template-columns:minmax(0,1fr);justify-items:start;gap:4px;padding:9px 9px}.tabs svg{grid-row:auto;width:38px;height:38px}.tabs small .caps{display:none}}
 </style>
 <div class="wrap">
+  <div class="bar">
+    <p class="kicker caps" data-zh="圍棋進階課程">An advanced course in reading, life and death, and the endgame</p>
+    <button class="btn" id="langBtn" type="button" data-zh="English">中文</button>
+  </div>
   <header class="poster">
     <div>
-      <p class="kicker caps">An advanced course in reading, life and death, and the endgame</p>
-      <h1 aria-label="Learn and play Go"><span>Learn and</span> <span>play G<i></i></span></h1>
-      <p class="sub-han han" lang="zh-Hant" title="Life and death, tesuji, endgame">死活 手筋 官子</p>
+      <h1 class="in-en" aria-label="Learn and play Go"><span>Learn and</span> <span>play G<i></i></span></h1>
+      <h1 class="in-zh han">學圍棋，下圍棋</h1>
+      <p class="sub-han han" lang="zh-Hant">死活 手筋 官子</p>
     </div>
-    <svg class="scene" viewBox="0 0 560 182" role="img" aria-label="Line-drawn figures around a low Go board: one stands holding a stone up to look at it, two sit and play, and a child lies on the floor watching with legs kicking.">
+    <svg class="scene" viewBox="0 0 560 182" role="img" aria-label="Line-drawn figures around a low Go board: one stands holding a stone up to look at it, two sit and play, and a child lies on the floor watching with legs kicking." data-zh-label="線描插圖：幾個人圍着矮棋盤，一人站着舉起棋子細看，兩人對坐下棋，一個小孩趴在地上看，雙腳晃來晃去。">
       <path class="fig" d="M6 170H554" fill="none"/>
       <!-- someone standing, turning a stone in the light -->
       <g class="sway">
@@ -152,18 +167,18 @@ button,select{font:inherit;color:inherit}
       </g>
     </svg>
   </header>
-  <nav class="tabs" aria-label="Sections">
+  <nav class="tabs" aria-label="Sections" data-zh-label="分頁">
     <a href="#learn" data-tab="learn">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 4V44M4 24H44"/><circle cx="24" cy="24" r="8" fill="currentColor" stroke="none"/><circle cx="24" cy="8" r="3"/><circle cx="24" cy="40" r="3"/><circle cx="8" cy="24" r="3"/><circle cx="40" cy="24" r="3"/></svg>
-      <b>Learn</b><small><span class="caps">8 lessons</span><span class="han" lang="zh-Hant">學習</span></small>
+      <b data-zh="學習">Learn</b><small><span class="caps" data-zh="17 課">17 lessons</span><span class="han" lang="zh-Hant">學習</span></small>
     </a>
     <a href="#puzzles" data-tab="puzzles">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 10H44M6 24H44M6 38H44M6 10V44M20 10V44M34 10V44" opacity=".55"/><path d="M6 10V44M6 10H44" stroke-width="2.4"/><circle cx="20" cy="24" r="6.4" fill="currentColor" stroke="none"/><circle cx="34" cy="24" r="6" stroke-dasharray="3 2.6"/><path d="M32.3 22.2a2 2 0 1 1 2.6 2c-.7.3-.9.7-.9 1.4M34 27.6v.2" stroke-width="1.5"/></svg>
-      <b>Puzzles</b><small><span class="caps">12 problems</span><span class="han" lang="zh-Hant">練習</span></small>
+      <b data-zh="練習">Puzzles</b><small><span class="caps" data-zh="25 題">25 problems</span><span class="han" lang="zh-Hant">練習</span></small>
     </a>
     <a href="#play" data-tab="play">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 24H44M16 6V42M32 6V42" opacity=".55"/><circle cx="16" cy="24" r="9.5" fill="currentColor" stroke="none"/><circle cx="32" cy="24" r="9" fill="var(--bgc)"/></svg>
-      <b>Play</b><small><span class="caps">9, 13 or 19 lines</span><span class="han" lang="zh-Hant">對局</span></small>
+      <b data-zh="對局">Play</b><small><span class="caps" data-zh="9、13、19 路">9, 13 or 19 lines</span><span class="han" lang="zh-Hant">對局</span></small>
     </a>
   </nav>
 
@@ -195,12 +210,19 @@ button,select{font:inherit;color:inherit}
 .btn.go:hover{background:var(--ink);box-shadow:0 0 0 3px var(--wash)}
 .btn:disabled{opacity:.35;cursor:default;background:transparent}
 .btn.go:disabled{background:transparent;color:var(--ink)}
-.pips{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.pips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
 .pips li{width:11px;height:11px;border-radius:50%;border:1.2px solid var(--ink)}
 .pips li.on{box-shadow:0 0 0 2.5px var(--paper),0 0 0 3.7px var(--ink)}
 .pips li.done{background:var(--ink)}
 .boardbox{max-width:670px;width:100%;justify-self:center}
 .boardbox.sm{max-width:560px}
+/* The menu that opens any lesson or problem: under the buttons, or under the board when there is one column. */
+.pick{font-size:15px}
+@media (min-width:761px){
+  #v-learn,#v-puzzles{grid-template-rows:auto 1fr;row-gap:14px}
+  #v-learn .boardbox,#v-puzzles .boardbox{grid-column:2;grid-row:1/3}
+}
+.pick select{flex:1 1 180px;min-width:0;max-width:100%}
 svg.board{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer;border-radius:5px;box-shadow:0 14px 26px rgba(90,58,14,.26),0 2px 4px rgba(90,58,14,.3)}
 svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 .bd,.ln,.lib,.risk,.cur{vector-effect:non-scaling-stroke}
@@ -220,40 +242,50 @@ circle.mk{fill:var(--wash);opacity:.85}
 text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 </style>
   <main>
-    <section class="view" id="v-learn" aria-label="Lessons">
+    <section class="view" id="v-learn" aria-label="Lessons" data-zh-label="課程">
       <div class="text">
         <ol class="pips" id="lPips" aria-hidden="true"></ol>
         <p class="count caps" id="lCount"></p>
         <h2 id="lTitle"></h2>
         <p class="zh han" id="lZh" lang="zh-Hant"></p>
-        <div id="lBody"><p>Go is played on the points where the lines cross. Black goes first, then the players take turns placing one stone. Stones never move.</p><p>Tap any point to place a stone. The rings that appear are its liberties: the empty points right next to it.</p></div>
-        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="lSay" role="status">Place a stone anywhere on the board.</p></div>
+        <div id="lBody"></div>
+        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="lSay" role="status"></p></div>
         <div class="row">
-          <button class="btn" id="lBack" type="button">Back</button>
-          <button class="btn" id="lUndo" type="button">Take back</button>
-          <button class="btn" id="lShow" type="button">Show answer</button>
-          <button class="btn go" id="lNext" type="button">Next lesson</button>
+          <button class="btn" id="lBack" type="button" data-zh="上一課">Back</button>
+          <button class="btn" id="lUndo" type="button" data-zh="退回一步">Take back</button>
+          <button class="btn" id="lShow" type="button" data-zh="看答案">Show answer</button>
+          <button class="btn go" id="lNext" type="button"></button>
         </div>
       </div>
-      <div class="boardbox sm"><svg class="board" id="lBoard" tabindex="0" role="img" aria-label="Lesson board. Use arrow keys and Enter to place a stone."></svg></div>
+      <div class="boardbox sm"><svg class="board" id="lBoard" tabindex="0" role="img" aria-label="Lesson board. Use arrow keys and Enter to place a stone." data-zh-label="課程棋盤。用方向鍵移動，按 Enter 落子。"></svg></div>
+      <div class="row pick">
+        <label for="lPick" data-zh="選課">Go to</label>
+        <select id="lPick"></select>
+        <button class="btn" id="lMissed" type="button" hidden></button>
+      </div>
     </section>
 
-    <section class="view" id="v-puzzles" aria-label="Puzzles" hidden>
+    <section class="view" id="v-puzzles" aria-label="Puzzles" data-zh-label="練習題" hidden>
       <div class="text">
         <ol class="pips" id="pPips" aria-hidden="true"></ol>
         <p class="count caps" id="pCount"></p>
         <h2 id="pTitle"></h2>
         <p class="zh han" id="pZh" lang="zh-Hant"></p>
-        <div id="pBody"><p>Black to play. Capture the white stone in one move.</p></div>
-        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="pSay" role="status">You are Black. Tap the point you want to play.</p></div>
+        <div id="pBody"></div>
+        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="pSay" role="status"></p></div>
         <div class="row">
-          <button class="btn" id="pBack" type="button">Back</button>
-          <button class="btn" id="pUndo" type="button">Take back</button>
-          <button class="btn" id="pShow" type="button">Show answer</button>
-          <button class="btn go" id="pNext" type="button">Next puzzle</button>
+          <button class="btn" id="pBack" type="button" data-zh="上一題">Back</button>
+          <button class="btn" id="pUndo" type="button" data-zh="退回一步">Take back</button>
+          <button class="btn" id="pShow" type="button" data-zh="看答案">Show answer</button>
+          <button class="btn go" id="pNext" type="button"></button>
         </div>
       </div>
-      <div class="boardbox sm"><svg class="board" id="pBoard" tabindex="0" role="img" aria-label="Puzzle board. Use arrow keys and Enter to play."></svg></div>
+      <div class="boardbox sm"><svg class="board" id="pBoard" tabindex="0" role="img" aria-label="Puzzle board. Use arrow keys and Enter to play." data-zh-label="練習棋盤。用方向鍵移動，按 Enter 落子。"></svg></div>
+      <div class="row pick">
+        <label for="pPick" data-zh="選題">Go to</label>
+        <select id="pPick"></select>
+        <button class="btn" id="pMissed" type="button" hidden></button>
+      </div>
     </section>
 
 <style>
@@ -269,9 +301,17 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
 .tally dd{margin:3px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
 .opts{display:grid;gap:10px;margin:18px 0;font-size:15px}
 .opts label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
-.opts select{min-height:44px}
-.opts select{background:var(--paper);border:1px solid var(--ink);border-radius:2px;padding:6px 10px}
+.opts select,.pick select{min-height:44px;background:var(--paper);border:1px solid var(--ink);border-radius:2px;padding:6px 10px}
 .opts input{accent-color:var(--ink);width:16px;height:16px}
+.open{margin:14px 0 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.open summary{min-height:44px;padding:9px 0;cursor:pointer;font-size:15px}
+.open .row{margin:0 0 12px}
+.open #gOpenSay{min-height:0;font-weight:500}
+.open #gOpenSay:not(:empty){margin-bottom:12px}
+textarea.rrec{resize:vertical}
+.file{position:relative;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:0}
+.file:focus-within{outline:2px solid var(--ink);outline-offset:3px}
 .rules{margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--ink);font-size:14px}
 .rules b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px}
 .rules p{margin:0 0 6px;max-width:none}.rules p:last-child{margin:0}
@@ -295,54 +335,73 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
 .rhalf{stroke:var(--ink);stroke-width:1;stroke-dasharray:5 4;opacity:.45}
 .rtag{font:600 11.5px var(--sans);fill:var(--ink);letter-spacing:.08em}
 .rrec{display:block;width:100%;max-width:560px;margin:12px 0;padding:8px 10px;border:1px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font:14px var(--sans)}
+html[lang="zh-Hant"] :is(.tabs small .han,.tally dt .han,.zh){display:none}
+html[lang="zh-Hant"] :is(.caps,.btn){font-size:14px;letter-spacing:.08em}
+html[lang="zh-Hant"] :is(.tabs b,.rules b){font-style:normal}
+html[lang="zh-Hant"] .tabs b{font-size:clamp(20px,2.8vw,30px)}
+html[lang="zh-Hant"] .tabs small .caps{display:inline}
+html[lang="zh-Hant"] :is(.text h2,.status){line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+html[lang="zh-Hant"] .text h2{margin-bottom:14px}
+html[lang="zh-Hant"] :is(.text p,.sub){text-wrap:pretty}
+@media (max-width:560px){html[lang="zh-Hant"] .tabs small .caps{font-size:13px;letter-spacing:0;white-space:nowrap}}
 </style>
-    <section class="view" id="v-play" aria-label="Play a game" hidden>
+    <section class="view" id="v-play" aria-label="Play a game" data-zh-label="下棋" hidden>
       <div class="text">
-        <p class="count caps">Area scoring, no repeated positions</p>
+        <p class="count caps" data-zh="數子法，禁全局同形">Area scoring, no repeated positions</p>
         <p class="zh han" lang="zh-Hant" style="margin-top:0">數子法 禁全局同形</p>
-        <div class="talk"><span class="coach" id="gCoach" aria-hidden="true"></span><div class="say"><p class="status" id="gStatus" role="status">Your move. You are Black.</p><p class="sub" id="gSub">Tap a point to place a stone.</p></div></div>
+        <div class="talk"><span class="coach" id="gCoach" aria-hidden="true"></span><div class="say"><p class="status" id="gStatus" role="status"></p><p class="sub" id="gSub"></p></div></div>
         <dl class="tally">
-          <div><dt><i></i><span class="caps">Black</span><span class="han" lang="zh-Hant">黑</span></dt><dd id="gB">0 captured</dd></div>
-          <div><dt><i class="w"></i><span class="caps">White</span><span class="han" lang="zh-Hant">白</span></dt><dd id="gW">0 captured</dd></div>
+          <div><dt><i></i><span class="caps" data-zh="黑方">Black</span><span class="han" lang="zh-Hant">黑</span></dt><dd id="gB"></dd></div>
+          <div><dt><i class="w"></i><span class="caps" data-zh="白方">White</span><span class="han" lang="zh-Hant">白</span></dt><dd id="gW"></dd></div>
         </dl>
         <div class="row">
-          <button class="btn go" id="gPass" type="button">Pass</button>
-          <button class="btn" id="gUndo" type="button">Undo</button>
-          <button class="btn" id="gNew" type="button">New game</button>
-          <button class="btn" id="gResign" type="button">Resign</button>
+          <button class="btn go" id="gPass" type="button" data-zh="虛手">Pass</button>
+          <button class="btn" id="gUndo" type="button" data-zh="悔棋">Undo</button>
+          <button class="btn" id="gNew" type="button" data-zh="新對局">New game</button>
+          <button class="btn" id="gResign" type="button" data-zh="認輸">Resign</button>
         </div>
+        <details class="open" id="gOpenBox">
+          <summary data-zh="打開棋譜">Open a game record</summary>
+          <p class="sub" data-zh="貼上 SGF 棋譜，或選擇一個棋譜檔。它會取代棋盤上的對局。">Paste a record in SGF format, or choose a file. It takes the place of the game on the board.</p>
+          <textarea class="rrec" id="gSgf" rows="4" spellcheck="false" aria-label="Game record in SGF format" data-zh-label="SGF 棋譜"></textarea>
+          <div class="row">
+            <button class="btn" id="gOpen" type="button" data-zh="打開">Open</button>
+            <label class="btn file"><span data-zh="選擇檔案">Choose a file</span><input type="file" id="gFile" accept=".sgf"></label>
+          </div>
+          <p class="sub" id="gOpenSay" role="status"></p>
+        </details>
         <div class="opts">
-          <label for="gSize">Board
+          <label for="gSize"><span data-zh="棋盤">Board</span>
             <select id="gSize">
-              <option value="9" selected>9 x 9</option>
-              <option value="13">13 x 13</option>
-              <option value="19">19 x 19</option>
+              <option value="9" selected data-zh="9 路">9 x 9</option>
+              <option value="13" data-zh="13 路">13 x 13</option>
+              <option value="19" data-zh="19 路">19 x 19</option>
             </select>
           </label>
-          <label for="gLevel">Opponent
+          <label for="gLevel"><span data-zh="對手">Opponent</span>
             <select id="gLevel">
-              <option value="3000" selected>Computer, steady</option>
-              <option value="1000">Computer, quick</option>
-              <option value="8000">Computer, deep</option>
-              <option value="0">A friend on this screen</option>
+              <option value="3000" selected data-zh="電腦，穩健">Computer, steady</option>
+              <option value="1000" data-zh="電腦，快速">Computer, quick</option>
+              <option value="8000" data-zh="電腦，深思">Computer, deep</option>
+              <option value="0" data-zh="朋友，同一個螢幕">A friend on this screen</option>
             </select>
           </label>
-          <label for="gColor">You play
+          <label for="gColor"><span data-zh="你執">You play</span>
             <select id="gColor">
-              <option value="1" selected>Black</option>
-              <option value="2">White</option>
+              <option value="1" selected data-zh="黑">Black</option>
+              <option value="2" data-zh="白">White</option>
             </select>
           </label>
-          <label for="gHandi">Handicap
+          <label for="gHandi"><span data-zh="讓子">Handicap</span>
             <select id="gHandi">
-              <option value="0" selected>None</option>
+              <option value="0" selected data-zh="不讓子">None</option>
               <option value="2">2</option>
               <option value="3">3</option>
               <option value="4">4</option>
               <option value="5">5</option>
             </select>
           </label>
-          <label for="gKomi">Komi
+          <label for="gKomi"><span data-zh="貼目">Komi</span>
             <select id="gKomi">
               <option value="7.5" selected>7.5</option>
               <option value="6.5">6.5</option>
@@ -350,37 +409,37 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
               <option value="0.5">0.5</option>
             </select>
           </label>
-          <label for="gRisk"><input type="checkbox" id="gRisk"> Ring any group that has one liberty left</label>
-          <label for="gHint"><input type="checkbox" id="gHint"> Show the computer's top moves</label>
+          <label for="gRisk"><input type="checkbox" id="gRisk"> <span data-zh="圈出只剩一口氣的棋">Ring any group that has one liberty left</span></label>
+          <label for="gHint"><input type="checkbox" id="gHint"> <span data-zh="顯示電腦認為最好的幾手">Show the computer's top moves</span></label>
         </div>
         <div class="rules">
-          <p><b>Ending.</b> Pass when nothing is left to gain. Two passes in a row end the game.</p>
-          <p><b>Counting.</b> Each side scores its stones plus the empty points it surrounds. White adds komi. Dead stones count for the other side, as judged by the computer.</p>
-          <p><b>Ko.</b> You may not recreate any earlier position. Play a threat elsewhere first.</p>
+          <p><b data-zh="終局。">Ending.</b> <span data-zh="沒有地方可以再得利時就虛手，雙方連續虛手，對局結束。">Pass when nothing is left to gain. Two passes in a row end the game.</span></p>
+          <p><b data-zh="計算。">Counting.</b> <span data-zh="各方計算盤上的棋子和圍住的空點，白方另加貼目。死子由電腦判斷，算給對方。">Each side scores its stones plus the empty points it surrounds. White adds komi. Dead stones count for the other side, as judged by the computer.</span></p>
+          <p><b data-zh="打劫。">Ko.</b> <span data-zh="不可以重現之前出現過的盤面，要先到別處下一手劫材。">You may not recreate any earlier position. Play a threat elsewhere first.</span></p>
         </div>
       </div>
       <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg>
         <div class="review" id="rPanel" hidden>
           <div class="row">
-            <button class="btn" id="rFirst" type="button">First</button>
-            <button class="btn" id="rPrev" type="button">Previous</button>
-            <button class="btn" id="rNext" type="button">Next</button>
-            <button class="btn" id="rLast" type="button">Last</button>
+            <button class="btn" id="rFirst" type="button" data-zh="最前">First</button>
+            <button class="btn" id="rPrev" type="button" data-zh="上一手">Previous</button>
+            <button class="btn" id="rNext" type="button" data-zh="下一手">Next</button>
+            <button class="btn" id="rLast" type="button" data-zh="最後">Last</button>
           </div>
           <p class="sub" id="rText"></p>
           <p class="status" id="rStatus" role="status"></p>
-          <svg class="rchart" id="rChart" viewBox="0 0 300 120" tabindex="0" role="img" aria-label="Winning chances through the game. Use the left and right arrow keys to step through the game.">
+          <svg class="rchart" id="rChart" viewBox="0 0 300 120" tabindex="0" role="img" aria-label="Winning chances through the game. Use the left and right arrow keys to step through the game." data-zh-label="整局的勝率變化。用左右方向鍵逐手查看。">
             <line class="rhalf" x1="0" y1="60" x2="300" y2="60"/>
-            <text class="rtag" x="6" y="14">Black ahead</text>
-            <text class="rtag" x="6" y="114">White ahead</text>
+            <text class="rtag" x="6" y="14" data-zh="黑方領先">Black ahead</text>
+            <text class="rtag" x="6" y="114" data-zh="白方領先">White ahead</text>
             <polyline class="rline" points=""/>
           </svg>
           <div class="row" id="rSwings" style="margin-bottom:12px"></div>
           <div class="row">
-            <button class="btn" id="rCopy" type="button">Copy game record</button>
+            <button class="btn" id="rCopy" type="button" data-zh="複製棋譜">Copy game record</button>
           </div>
-          <input class="rrec" id="rRecord" type="text" readonly hidden aria-label="Game record. Copy it from here."/>
-          <p class="sub">These are this page's own estimates, not a strong player's judgement.</p>
+          <input class="rrec" id="rRecord" type="text" readonly hidden aria-label="Game record. Copy it from here." data-zh-label="棋譜，可在這裡複製。"/>
+          <p class="sub" data-zh="這些數字是這個網頁自己的估計，不是高手的判斷。">These are this page's own estimates, not a strong player's judgement.</p>
         </div>
       </div>
     </section>
@@ -552,6 +611,31 @@ function ownership(go,toPlay,runs){var L=go.b.length,own=new Float32Array(L),t=n
       if(v===1)own[p]++;else if(v===2)own[p]--}}
   for(k=0;k<go.pts.length;k++){var q=go.pts[k],r=own[q]/runs;if(r>.2){t[q]=1;bl++}else if(r<-.2){t[q]=2;wh++}}
   return {b:bl,w:wh,terr:t}}
+/* ---------- languages ---------- */
+/* Every text goes through setText() or setLabel(), which keep both versions on the element. Switching the language only
+   swaps the words: nothing is redrawn, restarted or lost. Text in the page's own markup has its Chinese in data-zh
+   (or data-zh-label for what a screen reader says), next to the English. */
+var lang="en";
+function inLang(pair){return pair[lang==="zh"?1:0]}
+function setText(el,en,zh){el._t=[en,zh];el.textContent=inLang(el._t)}
+function setLabel(el,en,zh){el._l=[en,zh];el.setAttribute("aria-label",inLang(el._l))}
+function setLang(l){
+  lang=l==="zh"?"zh":"en";
+  document.documentElement.lang=lang==="zh"?"zh-Hant":"en";
+  $("langBtn").lang=lang==="zh"?"en":"zh-Hant";
+  Array.prototype.forEach.call(document.querySelectorAll("*"),function(el){
+    if(el._t)el.textContent=inLang(el._t);
+    if(el._l)el.setAttribute("aria-label",inLang(el._l))});
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-zh]"),function(el){setText(el,el.textContent,el.getAttribute("data-zh"))});
+Array.prototype.forEach.call(document.querySelectorAll("[data-zh-label]"),function(el){setLabel(el,el.getAttribute("aria-label"),el.getAttribute("data-zh-label"))});
+$("langBtn").addEventListener("click",function(){
+  setLang(lang==="zh"?"en":"zh");
+  try{localStorage.setItem("go-adv-lang",lang)}catch(e){}});
+/* The reader's own choice first, then the browser's language. */
+(function(){var l=null;try{l=localStorage.getItem("go-adv-lang")}catch(e){}
+  if(l!=="zh"&&l!=="en")l=/^zh/i.test(navigator.language||"")?"zh":"en";
+  setLang(l)})();
 /* ---------- board drawing ---------- */
 var COLS="ABCDEFGHJKLMNOPQRST";
 function draw(svg,o){var go=o.go,N=go.N,c=40,pad=o.coords?45:26,size=(N-1)*c+pad*2,h="",i,X=function(x){return pad+x*c};
@@ -591,127 +675,284 @@ function Board(svg,getState,onPlay){var cursor=null,ghost=null;
 var CAT='<svg viewBox="0 0 64 60"><g class="tail"><path class="fig" fill="none" d="M50 47C61 46 62 32 55 27" style="stroke-width:2.4"/></g><path class="fig" d="M13 56C9 40 19 30 32 30C45 30 54 40 50 56Z"/><path class="fig" fill="none" d="M24 56V47M34 56V47"/><g class="cathead"><path class="fig" d="M13 16L12 4L22 9M28 8L37 3L37 15"/><circle class="fig" cx="25" cy="20" r="13"/><circle class="solid" cx="20.5" cy="19" r="1.7"/><circle class="solid" cx="29.5" cy="19" r="1.7"/><path class="fig" fill="none" d="M23 24.5q2 2 4 0"/></g></svg>';
 Array.prototype.forEach.call(document.querySelectorAll(".coach"),function(c){c.innerHTML=CAT});
 function mood(el,kind){if(!el)return;el.className="coach";void el.offsetWidth;if(kind)el.className="coach "+kind}
-function say(el,text,kind){el.textContent=text;el.className="say"+(kind?" "+kind:"");mood(el.parentNode.querySelector(".coach"),kind)}
+function say(el,en,zh,kind){setText(el,en,zh);el.className="say"+(kind?" "+kind:"");mood(el.parentNode.querySelector(".coach"),kind)}
 function pips(el,n,cur,done){el.textContent="";for(var i=0;i<n;i++){var li=document.createElement("li");li.className=(done[i]?"done":"")+(i===cur?" on":"");el.appendChild(li)}}
 
 /* ---------- lessons and problems ---------- */
 // Every answer here is proved by tests/problems.test.js. Points are two letters, column then row from the top left.
+// t, body and say are the English texts; tz, bodyz and sayz are the same in Traditional Chinese. zh is the short Chinese caption
+// under the English title. mine is a stone of Black's own group in a race, so that "dies" and "seki" can be proved too.
 var LESSONS=[
-{id:"ladder",kind:"capture",level:1,t:"Read the ladder first",zh:"征子",
+{id:"ladder",kind:"capture",level:1,t:"Read the ladder first",zh:"征子",tz:"先看清征子",
   body:["A ladder chases a stone in atari, one step at a time, until it runs into the edge or into a friend. Before you start one, read where it ends.", "White's lone stone in the middle can be put in atari from two sides. One way it reaches another White stone and gets away. The other way it is caught. Black to play."],
+  bodyz:["征子是一步一步叫吃，把對方的棋子趕到邊上，或趕到自己的棋子前。開始征之前，先看清楚終點。", "中間那顆孤單的白子可以從兩邊叫吃。一邊會讓它連上另一顆白子，逃掉；另一邊才征得到。黑先。"],
   rows:[".......",".......",".O.....",".OXXO..","...O...","...XX..",".O....."],
   target:"de",area:["ad","ae","af","ag","be","bf","ce","cf","cg","dg","ee"],
-  tree:{ee:{r:"ok",w:"ce",next:{be:{r:"ok",w:"cf",next:{bf:{r:"ok",w:"cg",next:{dg:{r:"ok",end:"dead",say:"Caught. Every step was atari, and the edge stopped it."},"*":{r:"no",w:"dg",end:"escapes"}}},"*":{r:"no",w:"bf",end:"escapes"}}},"*":{r:"no",w:"be",end:"escapes"}}},ce:{r:"no",w:"ee",end:"escapes",say:"That drives it into White's other stone. This way the ladder is broken."},"*":{r:"no",w:"ee",end:"escapes"}}},
-{id:"net",kind:"capture",level:1,t:"When the ladder fails, net",zh:"枷",
+  tree:{ee:{r:"ok",w:"ce",next:{be:{r:"ok",w:"cf",next:{bf:{r:"ok",w:"cg",next:{dg:{r:"ok",end:"dead",say:"Caught. Every step was atari, and the edge stopped it.",sayz:"征到了。每一步都是叫吃，最後被棋盤邊擋住。"},"*":{r:"no",w:"dg",end:"escapes"}}},"*":{r:"no",w:"bf",end:"escapes"}}},"*":{r:"no",w:"be",end:"escapes"}}},ce:{r:"no",w:"ee",end:"escapes",say:"That drives it into White's other stone. This way the ladder is broken.",sayz:"這樣會把它趕向另一顆白子，征不到。"},"*":{r:"no",w:"ee",end:"escapes"}}},
+{id:"net",kind:"capture",level:1,t:"When the ladder fails, net",zh:"枷",tz:"征不到，就用枷",
   body:["White's stone near the top has two ways out, and another White stone is waiting below. Either atari lets it go.", "Don't give atari. Play the loose move that covers both ways out. Black to play and capture."],
+  bodyz:["上方的白子有兩條出路，下面還有一顆白子接應。從哪一邊叫吃，都會讓它跑掉。", "不要叫吃。下一步鬆一點的棋，同時罩住兩條出路。黑先，吃掉它。"],
   rows:["..XX...","...OX..",".......","..OX...",".......",".......","......."],
   target:"db",area:["ba","ca","da","ea","fa","bb","cb","db","eb","fb","bc","cc","dc","ec","fc","bd","cd","dd","ed","fd"],
-  tree:{cc:{r:"ok",w:"cb",next:{bb:{r:"ok",w:"dc",next:{ec:{r:"ok",end:"captured",say:"Caught in the net. Whichever way it runs, it is one step short."},bc:{r:"no",w:"ec",end:"escapes"},"*":{r:"no",w:"bc",end:"escapes"}}},"*":{r:"no",w:"bb",end:"escapes"}}},bb:{r:"no",w:"dc",end:"escapes"},cb:{r:"no",w:"dc",end:"escapes"},"*":{r:"no",w:"cb",end:"escapes"}}},
-{id:"snapback",kind:"capture",level:1,t:"Give one, take five",zh:"倒撲",
+  tree:{cc:{r:"ok",w:"cb",next:{bb:{r:"ok",w:"dc",next:{ec:{r:"ok",end:"captured",say:"Caught in the net. Whichever way it runs, it is one step short.",sayz:"枷住了。往哪邊跑都差一步。"},bc:{r:"no",w:"ec",end:"escapes"},"*":{r:"no",w:"bc",end:"escapes"}}},"*":{r:"no",w:"bb",end:"escapes"}}},bb:{r:"no",w:"dc",end:"escapes"},cb:{r:"no",w:"dc",end:"escapes"},"*":{r:"no",w:"cb",end:"escapes"}}},
+{id:"loose-ladder",kind:"capture",level:1,t:"The loose ladder",zh:"寬征",tz:"不叫吃，也能征",
+  body:["A ladder gives atari at every step. A loose ladder only blocks the way out at every step. White stays short of liberties, and when your own stones are waiting ahead, that is enough.", "White's two stones on the right can run along the second line. Black to play and capture them."],
+  bodyz:["征子每一步都叫吃。寬征只是每一步都擋住出路，讓白棋一直氣緊。前面又有自己的棋子接應，就夠了。", "右邊的兩顆白子可以沿二路逃跑。黑先，吃掉它們。"],
+  rows:[".X..OX.","X...OX.","X....X.",".OOOO..","....O..",".......","......."],
+  target:"ea",area:["ca","da","ea","bb","cb","db","eb","bc","cc","dc","ec"],
+  tree:{ec:{r:"ok",w:"db",next:{dc:{r:"ok",w:"cb",next:{cc:{r:"ok",w:"bb",next:{bc:{r:"ok",end:"dead",say:"Caught. White ran along the second line, straight into your own stones.",sayz:"征到了。白棋沿着二路跑，一頭撞進你自己的棋子裡。"},"*":{r:"no",w:"bc",end:"escapes"}}},"*":{r:"no",w:"cc",end:"escapes"}}},"*":{r:"no",w:"dc",end:"escapes"}}},"*":{r:"no",w:"ec",end:"escapes"}}},
+{id:"snapback",kind:"capture",level:1,t:"Give one, take five",zh:"倒撲",tz:"送一子，吃五子",
   body:["White's four stones on the left look connected to the living group above. They are not, yet.", "Black to play and capture them."],
+  bodyz:["左邊四顆白子看來已經連上上方的活棋，其實還沒有。", "黑先，吃掉它們。"],
   rows:[".O.OX..","OOOOX..","OXXXX..",".OOX...",".OOX...","XXXX...","......."],
   target:"bd",area:["ad","ae","bd","cd","be","ce"],
-  tree:{ad:{r:"ok",w:"ae",next:{ad:{r:"ok",end:"captured",say:"Snapback. You gave one stone and took five."},"*":{r:"no",w:"ad",end:"escapes"}}},"*":{r:"no",w:"ad",end:"escapes"}}},
-{id:"connect-and-die",kind:"capture",level:1,t:"Connect and die",zh:"接不歸",
+  tree:{ad:{r:"ok",w:"ae",next:{ad:{r:"ok",end:"captured",say:"Snapback. You gave one stone and took five.",sayz:"倒撲。送出一子，吃回五子。"},"*":{r:"no",w:"ad",end:"escapes"}}},"*":{r:"no",w:"ad",end:"escapes"}}},
+{id:"connect-and-die",kind:"capture",level:1,t:"Connect and die",zh:"接不歸",tz:"接不歸",
   body:["White's two stones look joined to the group on the right. But joining takes a move, and every stone White adds uses up a liberty.", "Give up one stone on the edge and White runs short. Black to play and capture."],
+  bodyz:["兩顆白子看來和右邊的棋連着，但要真正連上還得花一手，而白棋每加一子就少一口氣。", "在邊上送一子，白棋的氣就不夠了。黑先，吃掉它們。"],
   rows:["....OO.","XOO.XO.","XXXXX..",".......",".......",".......","......."],
   target:"bb",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb"],
-  tree:{da:{r:"ok",w:"db",next:{ba:{r:"ok",w:"ca",next:{da:{r:"ok",end:"captured",say:"White ran out of liberties before the stones could join. This is called connect and die."},"*":{r:"no",w:"da",end:"escapes"}}},ca:{r:"no",w:"ba",end:"escapes"},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"da",end:"escapes"}}},
-{id:"vital-point",kind:"kill",level:1,t:"The vital point",zh:"點眼",
+  tree:{da:{r:"ok",w:"db",next:{ba:{r:"ok",w:"ca",next:{da:{r:"ok",end:"captured",say:"White ran out of liberties before the stones could join. This is called connect and die.",sayz:"白棋還沒連上，氣就先沒了。這叫接不歸。"},"*":{r:"no",w:"da",end:"escapes"}}},ca:{r:"no",w:"ba",end:"escapes"},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"da",end:"escapes"}}},
+{id:"squeeze",kind:"capture",level:1,t:"The squeeze",zh:"滾打包收",tz:"滾打包收",
+  body:["Give up one stone in the right place and White has to take it. Then give atari from outside, again and again, until White's stones are one solid lump with no liberties.", "White's three stones at the top want to join the stones below. Black to play and capture them."],
+  bodyz:["在要緊的地方送一子，白棋不能不提。接着從外面一再叫吃，直到白棋擠成一團，沒有氣為止。", "上方三顆白子想連上下面的棋。黑先，吃掉它們。"],
+  rows:["..XXX..",".XOOOX.",".X...X.",".X.O.X.","..O.O..","...O...","......."],
+  target:"cb",area:["cb","db","eb","cc","dc","ec","cd","dd","ed","de"],
+  tree:{dc:{r:"ok",w:"cc",next:{cd:{r:"ok",w:"ec",next:{ed:{r:"ok",w:"dc",next:{de:{r:"ok",end:"captured",say:"Squeezed. White took one stone and became one lump without liberties.",sayz:"包收成功。白棋提了一子，自己卻擠成一團，沒有氣了。"},"*":{r:"no",w:"de",end:"escapes"}}},"*":{r:"no",w:"ed",end:"escapes"}}},"*":{r:"no",w:"cd",end:"escapes"}}},"*":{r:"no",w:"dc",end:"escapes"}}},
+{id:"add-one",kind:"capture",level:1,t:"Add one, give up both",zh:"多送一子",tz:"多送一子",
+  body:["A stone that is lost anyway can still work for you. Add a second one, let White take both, and play back into the space they leave.", "White's three stones on the left are one move from their friends on the right. Black's stone on the top edge looks lost, but it can help. Black to play and capture the three stones."],
+  bodyz:["反正保不住的棋子，還可以利用。再多送一子，讓白棋兩子一起提，然後下回空出來的地方。", "左邊三顆白子只差一手就連上右邊的棋。上邊那顆黑子看來保不住，但還有用。黑先，吃掉這三顆白子。"],
+  rows:[".X...O.","OOO.OOO","XXXXX..",".......",".......",".......","......."],
+  target:"ab",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb"],
+  tree:{db:{r:"ok",w:"da",next:{ca:{r:"ok",w:"aa",next:{ca:{r:"ok",end:"dead",say:"White took two stones and lost the whole group.",sayz:"白棋提了兩子，卻丟了整塊棋。"},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"db",end:"escapes"}}},
+{id:"vital-point",kind:"kill",level:1,t:"The vital point",zh:"點眼",tz:"眼形的要點",
   body:["Some eye spaces have one key point: three in a row, a T of four, or the bulky five shown here. Whoever plays it first decides the group.", "Not every shape works that way. Four in a row lives even if Black starts, and a square of four dies even if White starts. Black to play and kill."],
+  bodyz:["有些眼形只有一個要點，例如直三、丁四，還有這裡的刀把五。誰先佔到，就決定這塊棋的死活。", "不是每個形狀都這樣。直四就算黑先也是活棋，方四就算白先也是死棋。黑先，殺白。"],
   rows:[".......","XXXXXXX","XOOOOOX","XO...OX","XO..OOX","XOOOOXX","XXXXXX."],
   target:"bc",area:["cd","dd","ed","ce","de"],
-  tree:{dd:{r:"ok",w:"cd",next:{de:{r:"ok",end:"dead",say:"Dead. The space can no longer be split into two eyes."},"*":{r:"no",w:"de",end:"lives"}}},"*":{r:"no",w:"dd",end:"lives"}}},
-{id:"race",kind:"race",level:1,t:"Win the race",zh:"對殺",
+  tree:{dd:{r:"ok",w:"cd",next:{de:{r:"ok",end:"dead",say:"Dead. The space can no longer be split into two eyes.",sayz:"死了。這塊空間再也分不出兩隻眼。"},"*":{r:"no",w:"de",end:"lives"}}},"*":{r:"no",w:"dd",end:"lives"}}},
+{id:"shrink",kind:"kill",level:1,t:"Shrink it first",zh:"縮小眼位",tz:"先縮小眼位",
+  body:["When White's space is still wide, no single point inside kills it. Make the space smaller from outside first. Then take the vital point.", "White has room along the edge, open at both ends. Black to play and kill, with no ko."],
+  bodyz:["白棋的空間還很寬時，裡面沒有一點就能殺的地方。先從外面把空間縮小，再佔要點。", "白棋在邊上有空間，兩頭都還開着。黑先，淨殺，不要打劫。"],
+  rows:["......X",".OOOOOX",".XXXXXX","X......",".......",".......","......."],
+  target:"cb",area:["aa","ba","ca","da","ea","fa","ab","ac"],
+  tree:{fa:{r:"ok",w:"ab",next:{ba:{r:"ok",w:"ea",next:{ca:{r:"ok",end:"dead",say:"Dead. The push from outside left a space that one point can kill.",sayz:"死了。從外面一推，剩下的空間佔一個要點就能殺。"},"*":{r:"no",w:"ca",end:"lives"}}},ea:{r:"ok",w:"da",next:{ba:{r:"ok",end:"dead",say:"Dead. The push from outside left a space that one point can kill.",sayz:"死了。從外面一推，剩下的空間佔一個要點就能殺。"},"*":{r:"no",w:"ba",end:"lives"}}},da:{r:"no",w:"ea",end:"lives"},"*":{r:"no",w:"ba",end:"lives"}}},ba:{r:"ko",w:"ca",end:"ko"},ea:{r:"ko",w:"aa",end:"ko"},ab:{r:"ko",w:"aa",end:"ko"},"*":{r:"no",w:"ab",end:"lives"}}},
+{id:"golden-chicken",kind:"kill",level:1,t:"The golden chicken",zh:"金雞獨立",tz:"金雞獨立",
+  body:["A stone standing on the edge can hold off White on both sides. If White comes close from the left or the right, White is the one in atari. The Chinese name means a golden rooster standing on one leg.", "Black's stone on the second line has White on both sides. Black to play and kill the White stones in the corner."],
+  bodyz:["在一路上立一子，可以同時擋住兩邊的白棋。白棋不論從左邊或右邊靠過來，都是自己先被叫吃，就像一隻金雞單腳站着。", "二路上那顆黑子，兩邊都是白棋。黑先，殺掉角上的白棋。"],
+  rows:["X....OX",".OXOOX.","OOOXX..","XXX....",".......",".......","......."],
+  target:"bb",area:["aa","ba","ca","da","ea","fa","ab","bb","cb","db","eb","ac","bc","cc"],
+  tree:{ca:{r:"ok",w:"da",next:{ea:{r:"ok",end:"dead",say:"Golden chicken. White can't come close on either side.",sayz:"金雞獨立。白棋兩邊都靠不過來。"},ba:{r:"no",w:"ab",end:"lives"},"*":{r:"no",w:"ba",end:"lives"}}},"*":{r:"no",w:"ca",end:"lives"}}},
+{id:"cross-under",kind:"live",level:1,t:"Cross underneath",zh:"渡",tz:"從底下渡過",
+  body:["A group without two eyes can still live by joining friends. On the first line, stones can often slip underneath a wall.", "Black's two stones in the corner are too few to live alone. Black to play and connect them to the group on the right."],
+  bodyz:["沒有兩隻眼的棋，連上自己的活棋也能活。在一路上，常常可以從對方的牆底下渡過去。", "角上的兩顆黑子太少，自己活不了。黑先，把它們連到右邊的棋。"],
+  rows:["...XX..","XXO.X..",".OO.X..","O..XX..",".......",".......","......."],
+  target:"ab",area:["aa","ba","ca","ab","bb","cb","ac","bc","cc","ad"],
+  tree:{ca:{r:"ok",w:"ba",next:{aa:{r:"ok",w:"ac",next:{ba:{r:"ok",end:"alive",say:"Connected along the edge. White's cut was one liberty short.",sayz:"沿着邊連上了。白棋想切斷，差了一口氣。"},"*":{r:"no",w:"ba",end:"dies"}}},ac:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"ac",end:"dies"}}},"*":{r:"no",w:"ca",end:"dies"}}},
+{id:"race",kind:"race",level:1,t:"Win the race",zh:"對殺",tz:"對殺要先收外氣",
   body:["White's stones on the left edge and Black's stones beside them are both cut off, and neither side can make two eyes. One must capture the other.", "Fill the liberties that only White has, and leave the shared one until last. Black to play and win the race."],
+  bodyz:["左邊的白棋和旁邊的黑棋都被切斷，雙方都做不出兩隻眼，只能有一方吃掉另一方。", "先收只屬於白棋的氣，公氣留到最後。黑先，贏下對殺。"],
   rows:[".X.O...","OX.O...","OXO....","OO.X...",".XX....","X......","......."],
-  target:"ab",area:["aa","ba","ca","ab","bb","cb","ac","bc","ad","bd","cd","ae"],
-  tree:{cd:{r:"ok",w:"ca",next:{ae:{r:"ok",w:"cb",next:{aa:{r:"ok",end:"captured",say:"You win the race by one move. The shared liberty came last."},"*":{r:"no",w:"aa",end:"dies"}}},cb:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"cb",end:"dies"}}},"*":{r:"no",w:"cd",end:"dies"}}},
-{id:"ko",kind:"ko",level:1,t:"Fight the ko",zh:"打劫",
+  target:"ab",mine:"bb",area:["aa","ba","ca","ab","bb","cb","ac","bc","ad","bd","cd","ae"],
+  tree:{cd:{r:"ok",w:"ca",next:{ae:{r:"ok",w:"cb",next:{aa:{r:"ok",end:"captured",say:"You win the race by one move. The shared liberty came last.",sayz:"快一氣，對殺贏了。公氣留到最後才收。"},"*":{r:"no",w:"aa",end:"dies"}}},cb:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"cb",end:"dies"}}},"*":{r:"no",w:"cd",end:"dies"}}},
+{id:"eye-race",kind:"race",level:1,t:"An eye beats no eye",zh:"有眼殺無眼",tz:"有眼殺無眼",
+  body:["When both sides share liberties, the side with an eye is far ahead in a race. The other side can't fill the last shared liberty without putting itself in atari.", "Black's group in the corner and White's three stones share two liberties, and White has two more outside. Black to play and win the race."],
+  bodyz:["雙方有公氣時，有眼的一方在對殺中佔很大便宜。沒有眼的一方去收最後一口公氣，就等於把自己送到被叫吃。", "角上的黑棋和三顆白子有兩口公氣，白棋外面還有兩口氣。黑先，贏下對殺。"],
+  rows:[".XX.O.X",".XX.O.X","OOXXOXX",".OOOX..",".......",".......","......."],
+  target:"ea",mine:"ca",area:["aa","ba","ca","da","ea","fa","ab","bb","cb","db","eb","fb"],
+  tree:{ab:{r:"ok",w:"da",next:{fa:{r:"ok",w:"db",next:{fb:{r:"ok",end:"captured",say:"An eye beats no eye. White had no safe way to fill the shared liberties.",sayz:"有眼殺無眼。白棋沒辦法安全地收公氣。"},"*":{r:"no",w:"aa",end:"dies"}}},fb:{r:"ok",w:"db",next:{fa:{r:"ok",end:"captured",say:"An eye beats no eye. White had no safe way to fill the shared liberties.",sayz:"有眼殺無眼。白棋沒辦法安全地收公氣。"},"*":{r:"no",w:"aa",end:"dies"}}},db:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"db",end:"dies"}}},aa:{r:"no",w:"ab",end:"dies"},da:{r:"no",w:"ab",end:"dies"},db:{r:"no",w:"ab",end:"dies"},"*":{r:"no",w:"ab",end:"seki"}}},
+{id:"seki",kind:"live",level:1,t:"Live together",zh:"雙活",tz:"雙活也是活",
+  body:["Sometimes neither side can fill the shared liberties without being captured. Both groups stay on the board. This is seki, and it counts as living.", "Black's group is surrounded, with four White stones inside it. Black to play and live."],
+  bodyz:["有時候，誰去收公氣，誰就會被吃，於是兩塊棋都留在棋盤上。這叫雙活，也算活棋。", "黑棋被包圍，裡面還有四顆白子。黑先，做活。"],
+  rows:[".O.O.XO",".O.O.XO","XXXXXXO","OOOOOO.",".......",".......","......."],
+  target:"fa",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb"],
+  tree:{cb:{r:"ok",w:"ca",next:{ab:{r:"ok",end:"alive",say:"Seki. Neither side can fill the shared liberties, so both groups live.",sayz:"雙活。誰都不能去收公氣，兩塊棋都活了。"},"*":{r:"no",w:"ab",end:"dies"}}},"*":{r:"no",w:"cb",end:"dies"}}},
+{id:"ko",kind:"ko",level:1,t:"Fight the ko",zh:"打劫",tz:"打劫要找劫材",
   body:["White can start a ko at the bottom. When White takes, you may not take straight back, because that would repeat the position.", "Play a threat worth more than the ko, and retake after White answers. With best play Black finishes 5 points ahead on the board, before komi. Black to play."],
+  bodyz:["白棋可以在下邊開劫。白棋提劫之後，你不能馬上提回來，因為那會重現之前的盤面。", "先下一手比這個劫更大的劫材，等白棋應了再提回來。雙方都下對的話，黑棋盤面多 5 目，未計貼目。黑先。"],
   rows:["XX..OOO",".XX.OO.","XXXXOOO","XXXXOOO","XXX.XOO",".XX..O.","XX..OOO"],
   area:["ca","da","db","de","ee","df","ef","cg","dg"],
-  tree:{df:{r:"ok",w:"ef",next:{dg:{r:"ok",w:"de",next:{db:{r:"ok",w:"da",next:{ee:{r:"ok",w:"ca",next:{de:{r:"ok",end:"won",say:"You win the ko. White had to answer at the top, and that gave you time to retake."},"*":{r:"no",w:"de",end:"short"}}},"*":{r:"no",w:"ee",end:"short"}}},ca:{r:"no",w:"ee",end:"short"},da:{r:"no",w:"db",end:"short"},"*":{r:"no",w:"da",end:"short"}}},ca:{r:"no",w:"da",end:"short"},da:{r:"no",w:"db",end:"short"},db:{r:"no",w:"da",end:"short"},de:{r:"no",w:"dg",end:"short"},"*":{r:"no",w:"ca",end:"short"}}},ca:{r:"no",w:"da",end:"short"},da:{r:"no",w:"db",end:"short"},db:{r:"no",w:"da",end:"short"},de:{r:"no",w:"df",end:"short"},ef:{r:"no",w:"df",end:"short"},cg:{r:"no",w:"da",end:"short"},dg:{r:"no",w:"df",end:"short"},"*":{r:"no",w:"ca",end:"short"}}},
-{id:"endgame",kind:"endgame",level:1,t:"Count the endgame",zh:"官子",
+  tree:{df:{r:"ok",w:"ef",next:{dg:{r:"ok",w:"de",next:{db:{r:"ok",w:"da",next:{ee:{r:"ok",w:"ca",next:{de:{r:"ok",end:"won",say:"You win the ko. White had to answer at the top, and that gave you time to retake.",sayz:"劫打贏了。白棋必須應上邊，你就有時間提回來。"},"*":{r:"no",w:"de",end:"short"}}},"*":{r:"no",w:"ee",end:"short"}}},ca:{r:"no",w:"ee",end:"short"},da:{r:"no",w:"db",end:"short"},"*":{r:"no",w:"da",end:"short"}}},ca:{r:"no",w:"da",end:"short"},da:{r:"no",w:"db",end:"short"},db:{r:"no",w:"da",end:"short"},de:{r:"no",w:"dg",end:"short"},"*":{r:"no",w:"ca",end:"short"}}},ca:{r:"no",w:"da",end:"short"},da:{r:"no",w:"db",end:"short"},db:{r:"no",w:"da",end:"short"},de:{r:"no",w:"df",end:"short"},ef:{r:"no",w:"df",end:"short"},cg:{r:"no",w:"da",end:"short"},dg:{r:"no",w:"df",end:"short"},"*":{r:"no",w:"ca",end:"short"}}},
+{id:"endgame",kind:"endgame",level:1,t:"Count the endgame",zh:"官子",tz:"先收先手官子",
   body:["A sente move makes White answer, so you keep the next turn. A gote move ends your turn. Take your sente first.", "There is no komi here. The right first move wins by 1 point, and every other first move loses. Black to play."],
+  bodyz:["先手官子，對方一定要應，之後還是輪到你下。後手官子收完，就輪到對方下。所以先收先手的。", "這裡不計貼目。第一手下對，黑勝 1 目，第一手下在別處都會輸。黑先。"],
   rows:[".XX..OO","XXXOOO.","XXXXOOO","XXXOOOO","XXX.OO.","XXX.OOO",".XX.OOO"],
   area:["da","ea","db","de","df","dg"],
-  tree:{da:{r:"ok",w:"ea",next:{de:{r:"ok",w:"df",next:{dg:{r:"ok",end:"won",say:"Sente first, then gote. Black wins by 1 point."},"*":{r:"no",w:"dg",end:"short"}}},df:{r:"ok",w:"de",next:{dg:{r:"ok",end:"won",say:"Sente first, then gote. Black wins by 1 point."},"*":{r:"no",w:"dg",end:"short"}}},dg:{r:"ok",w:"de",next:{df:{r:"ok",end:"won",say:"Sente first, then gote. Black wins by 1 point."},"*":{r:"no",w:"df",end:"short"}}},"*":{r:"no",w:"de",end:"short"}}},"*":{r:"no",w:"da",end:"short"}}}
+  tree:{da:{r:"ok",w:"ea",next:{de:{r:"ok",w:"df",next:{dg:{r:"ok",end:"won",say:"Sente first, then gote. Black wins by 1 point.",sayz:"先收先手，再收後手。黑勝 1 目。"},"*":{r:"no",w:"dg",end:"short"}}},df:{r:"ok",w:"de",next:{dg:{r:"ok",end:"won",say:"Sente first, then gote. Black wins by 1 point.",sayz:"先收先手，再收後手。黑勝 1 目。"},"*":{r:"no",w:"dg",end:"short"}}},dg:{r:"ok",w:"de",next:{df:{r:"ok",end:"won",say:"Sente first, then gote. Black wins by 1 point.",sayz:"先收先手，再收後手。黑勝 1 目。"},"*":{r:"no",w:"df",end:"short"}}},"*":{r:"no",w:"de",end:"short"}}},"*":{r:"no",w:"da",end:"short"}}},
+{id:"reverse-sente",kind:"endgame",level:1,t:"Take White's sente",zh:"逆收官子",tz:"逆收官子",
+  body:["Look for a move that White could play and you would have to answer. If you play there first, White loses that free move. This is called reverse sente.", "White has one like that at the bottom, where it threatens to take a stone. There is no komi here. The right first move wins by 1 point, and every other first move loses. Black to play."],
+  bodyz:["找找看有沒有白棋一下、你就非應不可的地方。你搶先下在那裡，白棋就少了這個便宜。這叫逆收官子。", "下邊就有這樣一處，白棋下了會威脅吃掉一顆黑子。這裡不計貼目。第一手下對，黑勝 1 目，第一手下在別處都會輸。黑先。"],
+  rows:[".XX..OO","XXX.OO.","XXOOOOO","XOOOOOO","XXXX.OO",".XXX.OO","XXX.XO."],
+  area:["da","ea","db","ee","ef","dg","eg"],
+  tree:{ef:{r:"ok",w:"da",next:{db:{r:"ok",w:"ea",next:{ee:{r:"ok",end:"won",say:"You took White's sente away. Black wins by 1 point.",sayz:"白棋的先手被你搶走了。黑勝 1 目。"},"*":{r:"no",w:"ee",end:"short"}}},ee:{r:"no",w:"db",end:"short"},"*":{r:"no",w:"ea",end:"short"}}},da:{r:"no",w:"ef",end:"short"},db:{r:"no",w:"ef",end:"short"},"*":{r:"no",w:"da",end:"short"}}}
 ];
 var PUZZLES=[
-{id:"small-corner",kind:"live",level:1,t:"A small corner",zh:"小角",
+{id:"small-corner",kind:"live",level:1,t:"A small corner",zh:"小角",tz:"小小的角",
   body:["Black to play and live. The corner is small, but one point in it is special."],
+  bodyz:["黑先，做活。這個角很小，但有一個點很特別。"],
   rows:["...XO..","..XXO..",".XXO...","OOO....",".......",".......","......."],
   target:"da",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc","cc"],
   tree:{ba:{r:"ok",w:"ac",next:{ab:{r:"ok",end:"alive"},"*":{r:"no",w:"ab",end:"dies"}}},"*":{r:"no",w:"ba",end:"dies"}}},
-{id:"one-eye-only",kind:"kill",level:1,t:"One eye only",zh:"破眼",
+{id:"one-eye-only",kind:"kill",level:1,t:"One eye only",zh:"破眼",tz:"只准一隻眼",
   body:["Black to play and kill. White already has an eye on the left. Don't allow a second one."],
+  bodyz:["黑先，殺白。白棋左邊已經有一隻眼，別讓它做出第二隻。"],
   rows:[".O.OX..",".O..X..","OOOX...","XXX....",".......",".......","......."],
   target:"ba",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc","cc"],
   tree:{cb:{r:"ok",w:"db",next:{ca:{r:"ok",w:"da",next:{db:{r:"ok",end:"dead"},"*":{r:"no",w:"db",end:"lives"}}},"*":{r:"no",w:"ca",end:"lives"}}},ca:{r:"ko",w:"cb",end:"ko"},db:{r:"ko",w:"cb",end:"ko"},"*":{r:"no",w:"db",end:"lives"}}},
-{id:"cut-first",kind:"capture",level:1,t:"Cut before you catch",zh:"先斷後吃",
+{id:"cut-first",kind:"capture",level:1,t:"Cut before you catch",zh:"先斷後吃",tz:"先斷後吃",
   body:["Black to play and capture the two White stones before they join the stones below."],
+  bodyz:["黑先，在兩顆白子連上下面的棋之前吃掉它們。"],
   rows:["....X..","..OOX..","O.XX...","OO.....",".......",".......","......."],
   target:"cb",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc"],
   tree:{bb:{r:"ok",w:"ba",next:{ca:{r:"ok",w:"bc",next:{da:{r:"ok",end:"captured"},aa:{r:"ok",w:"ab",next:{da:{r:"ok",end:"captured"},ba:{r:"no",w:"da",end:"escapes"},"*":{r:"no",w:"ba",end:"escapes"}}},ab:{r:"no",w:"aa",end:"escapes"},"*":{r:"no",w:"ab",end:"escapes"}}},da:{r:"ok",w:"bc",next:{ca:{r:"ok",end:"captured"},ab:{r:"no",w:"aa",end:"escapes"},"*":{r:"no",w:"ab",end:"escapes"}}},bc:{r:"ok",w:"ca",next:{ab:{r:"ok",end:"dead"},da:{r:"ok",w:"aa",next:{ab:{r:"ok",end:"captured"},"*":{r:"no",w:"ab",end:"escapes"}}},"*":{r:"no",w:"ab",end:"escapes"}}},ab:{r:"no",w:"bc",end:"escapes"},"*":{r:"no",w:"ab",end:"escapes"}}},"*":{r:"no",w:"bb",end:"escapes"}}},
-{id:"guests",kind:"live",level:2,t:"Two unwelcome guests",zh:"做活",
+{id:"way-home",kind:"live",level:1,t:"The way home",zh:"渡回",tz:"回家的路",
+  body:["Black to play and save the two stones in the corner."],
+  bodyz:["黑先，救回角上的兩顆子。"],
+  rows:["XX.O...","..O....",".O.....","X......",".......",".......","......."],
+  target:"aa",area:["aa","ba","ca","ab","bb","ac"],
+  tree:{ac:{r:"ok",w:"ab",next:{bb:{r:"ok",w:"ca",next:{ab:{r:"ok",end:"alive"},"*":{r:"no",w:"ab",end:"dies"}}},"*":{r:"no",w:"bb",end:"dies"}}},"*":{r:"no",w:"ac",end:"dies"}}},
+{id:"two-open-ends",kind:"kill",level:1,t:"Two open ends",zh:"兩頭漏",tz:"兩頭都開着",
+  body:["Black to play and kill. White's space is open at both ends."],
+  bodyz:["黑先，殺白。白棋的空間兩頭都還開着。"],
+  rows:[".O..X..",".OOOX..",".OXXX..",".OX....",".XX....","X......","......."],
+  target:"bc",area:["aa","ba","ca","da","ab","ac","ad","ae"],
+  tree:{da:{r:"ok",w:"ad",next:{ab:{r:"ok",end:"dead"},"*":{r:"no",w:"ab",end:"lives"}}},"*":{r:"no",w:"da",end:"lives"}}},
+{id:"guests",kind:"live",level:2,t:"Two unwelcome guests",zh:"做活",tz:"兩位不速之客",
   body:["Black to play and live. White's two stones in the corner are weaker than they look."],
+  bodyz:["黑先，做活。角上的兩顆白子，沒有看起來那麼強。"],
   rows:["....XO.","OOX.XO.","XXX.O..","OOOO...",".......",".......","......."],
   target:"cb",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb","ac","bc","cc","dc"],
   tree:{db:{r:"ok",w:"ca",next:{ba:{r:"ok",w:"aa",next:{ba:{r:"ok",end:"alive"},da:{r:"no",w:"dc",end:"dies"},"*":{r:"no",w:"ba",end:"dies"}}},da:{r:"no",w:"dc",end:"dies"},"*":{r:"no",w:"ba",end:"dies"}}},ba:{r:"ko",w:"db",end:"ko"},da:{r:"ko",w:"dc",end:"ko"},dc:{r:"no",w:"ca",end:"dies"},"*":{r:"no",w:"db",end:"dies"}}},
-{id:"two-rooms",kind:"kill",level:2,t:"Two rooms",zh:"兩處眼位",
+{id:"two-rooms",kind:"kill",level:2,t:"Two rooms",zh:"兩處眼位",tz:"兩處眼位",
   body:["Black to play and kill. White has space along the top and more at the side."],
+  bodyz:["黑先，殺白。白棋上邊有空間，旁邊還有更多。"],
   rows:[".....X.","OOOOX..","..OX...",".OX....","XX.....",".......","......."],
   target:"ab",area:["aa","ba","ca","da","ea","ab","bb","cb","db","ac","bc","cc","ad","bd"],
   tree:{ac:{r:"ok",w:"da",next:{ba:{r:"ok",w:"ad",next:{bc:{r:"ok",w:"bd",next:{ad:{r:"ok",end:"dead"},"*":{r:"no",w:"ad",end:"lives"}}},"*":{r:"no",w:"bc",end:"lives"}}},"*":{r:"no",w:"ba",end:"lives"}}},bc:{r:"ko",w:"ac",end:"ko"},ad:{r:"ko",w:"ba",end:"ko"},"*":{r:"no",w:"ad",end:"lives"}}},
-{id:"block-of-four",kind:"capture",level:2,t:"A block of four",zh:"方塊",
+{id:"block-of-four",kind:"capture",level:2,t:"A block of four",zh:"方塊",tz:"方方正正四顆子",
   body:["Black to play and capture the four White stones before they reach the group below."],
+  bodyz:["黑先，在四顆白子連上下面的棋之前吃掉它們。"],
   rows:[".OOX...",".OOX...","...X...","..X....","OO.....",".......","......."],
   target:"ba",area:["aa","ba","ca","ab","bb","cb","ac","bc","cc","ad","bd"],
   tree:{bc:{r:"ok",w:"ac",next:{ab:{r:"ok",w:"aa",next:{cc:{r:"ok",w:"ab",next:{ad:{r:"ok",end:"captured"},"*":{r:"no",w:"ad",end:"escapes"}}},ad:{r:"ok",w:"bd",next:{cc:{r:"ok",w:"ab",next:{ad:{r:"ok",end:"captured"},"*":{r:"no",w:"ad",end:"escapes"}}},"*":{r:"no",w:"cc",end:"escapes"}}},"*":{r:"no",w:"ad",end:"escapes"}}},ad:{r:"no",w:"bd",end:"escapes"},bd:{r:"no",w:"ad",end:"escapes"},"*":{r:"no",w:"ab",end:"escapes"}}},ad:{r:"no",w:"bd",end:"escapes"},bd:{r:"no",w:"ad",end:"escapes"},"*":{r:"no",w:"bc",end:"escapes"}}},
-{id:"order",kind:"endgame",level:2,t:"Order matters",zh:"次序",
+{id:"under-the-wall",kind:"live",level:2,t:"Under the wall",zh:"一路渡過",tz:"牆底下的路",
+  body:["Black to play and save the two stones on the left. Help is waiting on the top edge."],
+  bodyz:["黑先，救回左邊的兩顆子。上邊有棋子接應。"],
+  rows:["....X..","XX.O...",".OO....","O......",".......",".......","......."],
+  target:"ab",area:["aa","ba","ca","da","ab","bb","cb","ac"],
+  tree:{da:{r:"ok",w:"cb",next:{ca:{r:"ok",w:"ba",next:{aa:{r:"ok",w:"ac",next:{ba:{r:"ok",end:"alive"},"*":{r:"no",w:"ba",end:"dies"}}},ac:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"ac",end:"dies"}}},"*":{r:"no",w:"ca",end:"dies"}}},"*":{r:"no",w:"da",end:"dies"}}},
+{id:"from-outside",kind:"kill",level:2,t:"From the outside in",zh:"由外而內",tz:"從外面開始",
+  body:["Black to play and kill, with no ko. The points inside are tempting, but not yet."],
+  bodyz:["黑先，淨殺，不要打劫。裡面的點很誘人，但還不是時候。"],
+  rows:["....X..",".OOOX..",".OXXX..",".OX....",".XX....","X......","......."],
+  target:"bc",area:["aa","ba","ca","da","ab","ac","ad","ae"],
+  tree:{da:{r:"ok",w:"ca",next:{aa:{r:"ok",w:"ad",next:{ab:{r:"ok",end:"dead"},"*":{r:"no",w:"ab",end:"lives"}}},ab:{r:"ko",w:"aa",end:"ko"},ad:{r:"ko",w:"ac",end:"ko"},ac:{r:"no",w:"ad",end:"lives"},"*":{r:"no",w:"aa",end:"lives"}}},aa:{r:"ko",w:"da",end:"ko"},ba:{r:"ko",w:"da",end:"ko"},ab:{r:"ko",w:"da",end:"ko"},ad:{r:"ko",w:"ac",end:"ko"},ca:{r:"no",w:"da",end:"lives"},ac:{r:"no",w:"ad",end:"lives"},"*":{r:"no",w:"aa",end:"lives"}}},
+{id:"one-leg",kind:"kill",level:2,t:"On one leg",zh:"立",tz:"單腳站立",
+  body:["Black to play and kill the White stones in the corner."],
+  bodyz:["黑先，殺掉角上的白棋。"],
+  rows:["O...XOX",".OXO..X","OOOX.X.","XXX.X..",".......",".......","......."],
+  target:"bb",area:["aa","ba","ca","da","ea","fa","ab","bb","cb","db","eb","fb","ac","bc","cc","ec"],
+  tree:{ca:{r:"ok",w:"eb",next:{fb:{r:"ok",w:"da",next:{ec:{r:"ok",end:"dead"},"*":{r:"no",w:"ba",end:"lives"}}},da:{r:"no",w:"ba",end:"lives"},"*":{r:"no",w:"da",end:"lives"}}},"*":{r:"no",w:"ca",end:"lives"}}},
+{id:"short-of-breath",kind:"kill",level:2,t:"Short of liberties",zh:"氣緊",tz:"氣太緊了",
+  body:["Black to play and kill. White has eye space, but not enough liberties to use it."],
+  bodyz:["黑先，殺白。白棋有眼位，但氣太緊，用不上。"],
+  rows:[".XX..OX",".OOO.X.","XOOXX..","OOX....","XX.....",".......","......."],
+  target:"bb",area:["aa","ba","ca","da","ea","fa","ab","bb","cb","db","eb","ac","bc","cc","ad","bd"],
+  tree:{da:{r:"ok",w:"ea",next:{eb:{r:"ok",w:"ea",next:{ab:{r:"ok",end:"captured"},fa:{r:"ok",w:"aa",next:{ea:{r:"ok",end:"dead"},ab:{r:"ok",end:"captured"},"*":{r:"no",w:"ea",end:"lives"}}},aa:{r:"no",w:"ab",end:"lives"},"*":{r:"no",w:"aa",end:"lives"}}},aa:{r:"no",w:"ab",end:"lives"},"*":{r:"no",w:"aa",end:"lives"}}},"*":{r:"no",w:"da",end:"lives"}}},
+{id:"one-more-stone",kind:"capture",level:2,t:"One more stone",zh:"送二子",tz:"再送一子",
+  body:["Black to play and capture the three White stones in the corner. Don't be afraid to lose a few."],
+  bodyz:["黑先，吃掉角上的三顆白子。別怕犧牲幾顆子。"],
+  rows:["..X.O..","OOO.O..","XXXX...",".......",".......",".......","......."],
+  target:"ab",area:["aa","ba","ca","da","ab","bb","cb","db"],
+  tree:{db:{r:"ok",w:"da",next:{ba:{r:"ok",w:"aa",next:{ca:{r:"ok",w:"ba",next:{ca:{r:"ok",end:"captured"},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"ba",end:"escapes"}}},"*":{r:"no",w:"db",end:"escapes"}}},
+{id:"side-squeeze",kind:"capture",level:2,t:"Squeeze at the side",zh:"包打",tz:"邊上的包打",
+  body:["Black to play and capture the two White stones before they reach the stones below."],
+  bodyz:["黑先，在兩顆白子連上下面的棋之前吃掉它們。"],
+  rows:[".O.X...",".OX....","...X...","..X....","OO.....",".......","......."],
+  target:"ba",area:["aa","ba","ca","ab","bb","ac","bc","cc","ad","bd"],
+  tree:{bc:{r:"ok",w:"ac",next:{ab:{r:"ok",w:"aa",next:{ca:{r:"ok",w:"ab",next:{ad:{r:"ok",end:"captured"},"*":{r:"no",w:"ad",end:"escapes"}}},ad:{r:"ko",w:"bd",end:"ko"},"*":{r:"no",w:"ad",end:"escapes"}}},ad:{r:"ko",w:"bd",end:"ko"},bd:{r:"no",w:"ad",end:"escapes"},"*":{r:"no",w:"ab",end:"escapes"}}},ad:{r:"no",w:"bd",end:"escapes"},bd:{r:"no",w:"ad",end:"escapes"},"*":{r:"no",w:"bc",end:"escapes"}}},
+{id:"loose-chase",kind:"capture",level:2,t:"The long chase",zh:"追擊",tz:"一路追到底",
+  body:["Black to play and capture the two White stones. Your stones at the top left are waiting for them."],
+  bodyz:["黑先，吃掉那兩顆白子。左上角的黑子正等着它們。"],
+  rows:[".XX....","X..XX..","...OOX.","....X..","OOOO...",".O.....","......."],
+  target:"dc",area:["bb","cb","ac","bc","cc","dc","ec","ad","bd","cd","dd"],
+  tree:{dd:{r:"ok",w:"cc",next:{cd:{r:"ok",w:"bc",next:{bd:{r:"ok",w:"ac",next:{ad:{r:"ok",end:"dead"},"*":{r:"no",w:"ad",end:"escapes"}}},"*":{r:"no",w:"bd",end:"escapes"}}},"*":{r:"no",w:"cd",end:"escapes"}}},"*":{r:"no",w:"dd",end:"escapes"}}},
+{id:"order",kind:"endgame",level:2,t:"Order matters",zh:"次序",tz:"次序很重要",
   body:["Black to play. There is no komi here. The best order wins by 1 point, and every other first move loses."],
+  bodyz:["黑先，不計貼目。次序最好時黑勝 1 目，第一手下在別處都會輸。"],
   rows:[".XX.OOO","XX..OO.","XX..OOO","XXXXOOO","XXXOOOO",".XX.OOO","XXX..O."],
   area:["ca","da","cb","db","cc","dc","df","dg","eg"],
-  tree:{dc:{r:"ok",w:"db",next:{cb:{r:"ok",w:"df",next:{dg:{r:"ok",w:"da",next:{eg:{r:"ok",end:"won",say:"The right order. Black wins by 1 point."},"*":{r:"no",w:"eg",end:"short"}}},da:{r:"no",w:"dg",end:"short"},eg:{r:"no",w:"dg",end:"short"},"*":{r:"no",w:"da",end:"short"}}},da:{r:"no",w:"cb",end:"short"},df:{r:"no",w:"cb",end:"short"},dg:{r:"no",w:"cb",end:"short"},"*":{r:"no",w:"da",end:"short"}}},da:{r:"no",w:"db",end:"short"},cb:{r:"no",w:"dc",end:"short"},db:{r:"no",w:"dc",end:"short"},df:{r:"no",w:"db",end:"short"},dg:{r:"no",w:"db",end:"short"},"*":{r:"no",w:"da",end:"short"}}},
-{id:"no-ko",kind:"kill",level:3,t:"The tempting ko",zh:"避劫",
+  tree:{dc:{r:"ok",w:"db",next:{cb:{r:"ok",w:"df",next:{dg:{r:"ok",w:"da",next:{eg:{r:"ok",end:"won",say:"The right order. Black wins by 1 point.",sayz:"次序正確，黑勝 1 目。"},"*":{r:"no",w:"eg",end:"short"}}},da:{r:"no",w:"dg",end:"short"},eg:{r:"no",w:"dg",end:"short"},"*":{r:"no",w:"da",end:"short"}}},da:{r:"no",w:"cb",end:"short"},df:{r:"no",w:"cb",end:"short"},dg:{r:"no",w:"cb",end:"short"},"*":{r:"no",w:"da",end:"short"}}},da:{r:"no",w:"db",end:"short"},cb:{r:"no",w:"dc",end:"short"},db:{r:"no",w:"dc",end:"short"},df:{r:"no",w:"db",end:"short"},dg:{r:"no",w:"db",end:"short"},"*":{r:"no",w:"da",end:"short"}}},
+{id:"no-ko",kind:"kill",level:3,t:"The tempting ko",zh:"避劫",tz:"誘人的劫",
   body:["Black to play and kill, with no ko. Several first moves only lead to a ko."],
+  bodyz:["黑先，淨殺，不要打劫。有幾個第一手只能下成打劫。"],
   rows:["X..OX..","...OX..",".OOX...","OOX....","XX.....",".......","......."],
   target:"bc",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc","cc","ad","bd"],
   tree:{cb:{r:"ok",w:"bb",next:{ba:{r:"ok",w:"ca",next:{cb:{r:"ok",w:"ca",next:{da:{r:"ok",end:"dead"},ab:{r:"ko",w:"ac",end:"ko"},db:{r:"ko",w:"ab",end:"ko"},"*":{r:"no",w:"ab",end:"lives"}}},ab:{r:"no",w:"ac",end:"lives"},"*":{r:"no",w:"ab",end:"lives"}}},ca:{r:"ok",w:"ba",next:{ab:{r:"ok",w:"da",next:{db:{r:"ok",end:"dead"},ac:{r:"ok",end:"captured"},"*":{r:"no",w:"db",end:"lives"}}},"*":{r:"no",w:"ab",end:"lives"}}},"*":{r:"no",w:"ca",end:"lives"}}},ba:{r:"ko",w:"cb",end:"ko"},ca:{r:"ko",w:"cb",end:"ko"},ab:{r:"ko",w:"bb",end:"ko"},bb:{r:"ko",w:"cb",end:"ko"},"*":{r:"no",w:"bb",end:"lives"}}},
-{id:"give-up-four",kind:"race",level:3,t:"Give up four",zh:"棄子",
+{id:"give-up-four",kind:"race",level:3,t:"Give up four",zh:"棄子",tz:"棄掉四子",
   body:["Black's corner stones are in a race with White's stones on the left edge. Black to play and win it, even if some stones have to go."],
+  bodyz:["黑棋角上的棋子正和左邊的白子對殺。黑先，就算要棄掉幾顆子，也要贏下對殺。"],
   rows:["XXO....","XX.O...",".O.X...","OO.X...","XXX....",".......","......."],
-  target:"bc",area:["aa","ba","ab","bb","cb","ac","bc","cc","ad","bd","cd"],
+  target:"bc",mine:"aa",area:["aa","ba","ab","bb","cb","ac","bc","cc","ad","bd","cd"],
   tree:{cc:{r:"ok",w:"cb",next:{cd:{r:"ok",w:"ac",next:{bb:{r:"ok",w:"ab",next:{aa:{r:"ok",end:"captured"},ba:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"ba",end:"dies"}}},"*":{r:"no",w:"bb",end:"dies"}}},"*":{r:"no",w:"ac",end:"dies"}}},"*":{r:"no",w:"cc",end:"dies"}}},
-{id:"under-the-stones",kind:"kill",level:3,t:"Under the stones",zh:"倒脫靴",
+{id:"both-live",kind:"live",level:3,t:"Better than ko",zh:"雙活",tz:"比打劫更好",
+  body:["Black to play and live, with no ko. Two eyes are not the only way."],
+  bodyz:["黑先，淨活，不要打劫。活棋不一定要有兩隻眼。"],
+  rows:[".O..OXO","..O..XO","XXXXXXO","OOOOOO.",".......",".......","......."],
+  target:"fa",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb"],
+  tree:{db:{r:"ok",w:"da",next:{ab:{r:"ok",end:"alive"},bb:{r:"ok",w:"ab",next:{ca:{r:"ok",end:"alive"},aa:{r:"ok",w:"eb",next:{ca:{r:"ok",end:"alive"},"*":{r:"no",w:"ab",end:"dies"}}},"*":{r:"no",w:"eb",end:"dies"}}},"*":{r:"no",w:"ab",end:"dies"}}},ca:{r:"ko",w:"ab",end:"ko"},da:{r:"ko",w:"db",end:"ko"},bb:{r:"ko",w:"ab",end:"ko"},aa:{r:"no",w:"bb",end:"dies"},"*":{r:"no",w:"db",end:"dies"}}},
+{id:"cut-and-race",kind:"race",level:3,t:"Cut, then race",zh:"斷",tz:"先斷，再對殺",
+  body:["Black to play and win the race against White's stones at the top. The liberties can wait."],
+  bodyz:["黑先，贏下和上邊白棋的對殺。收氣可以等一等。"],
+  rows:[".XX...X",".XX.O.X","OOX.OXX",".OOOX..",".......",".......","......."],
+  target:"eb",mine:"ca",area:["aa","ba","ca","da","ea","fa","ga","ab","bb","cb","db","eb","fb","gb","dc"],
+  tree:{dc:{r:"ok",w:"ea",next:{ab:{r:"ok",w:"da",next:{fa:{r:"ok",w:"db",next:{fb:{r:"ok",end:"captured"},"*":{r:"no",w:"aa",end:"dies"}}},fb:{r:"ok",w:"db",next:{fa:{r:"ok",end:"captured"},"*":{r:"no",w:"aa",end:"dies"}}},db:{r:"no",w:"aa",end:"dies"},"*":{r:"no",w:"db",end:"dies"}}},aa:{r:"no",w:"ab",end:"dies"},da:{r:"no",w:"ab",end:"dies"},db:{r:"no",w:"ab",end:"dies"},"*":{r:"no",w:"ab",end:"seki"}}},aa:{r:"no",w:"dc",end:"dies"},"*":{r:"no",w:"dc",end:"seki"}}},
+{id:"dumpling",kind:"capture",level:3,t:"The dumpling",zh:"愚形",tz:"擠成一團",
+  body:["Black to play and capture the White stones on the right before they join the stones on the left."],
+  bodyz:["黑先，在右邊的白棋連上左邊的棋之前吃掉它們。"],
+  rows:["..XXX..",".O.OOX.","O...OX.",".O..OX.","..XXX..",".......","......."],
+  target:"db",area:["cb","db","eb","bc","cc","dc","ec","cd","dd","ed"],
+  tree:{cb:{r:"ok",w:"cc",next:{dc:{r:"ok",w:"dd",next:{cd:{r:"ok",w:"dc",next:{bc:{r:"ok",end:"captured"},"*":{r:"no",w:"bc",end:"escapes"}}},"*":{r:"no",w:"cd",end:"escapes"}}},"*":{r:"no",w:"dc",end:"escapes"}}},"*":{r:"no",w:"cb",end:"escapes"}}},
+{id:"under-the-stones",kind:"kill",level:3,t:"Under the stones",zh:"倒脫靴",tz:"倒脫靴",
   body:["Black to play and kill. Losing stones is not always the end of the story."],
+  bodyz:["黑先，殺白。棋子被提掉，故事不一定就完了。"],
   rows:["XXOOX..","..XO.X.","..OOX..","OOXX...","XX.....",".......","......."],
   target:"ca",area:["aa","ba","ca","da","ab","bb","cb","db","eb","ac","bc","cc","dc","ad","bd"],
   tree:{bb:{r:"ok",w:"bc",next:{ab:{r:"ok",w:"ac",next:{bb:{r:"ok",w:"ba",next:{ab:{r:"ok",end:"dead"},"*":{r:"no",w:"ab",end:"lives"}}},"*":{r:"no",w:"bb",end:"lives"}}},"*":{r:"no",w:"ab",end:"lives"}}},"*":{r:"no",w:"bb",end:"lives"}}},
-{id:"narrow-corner",kind:"live",level:3,t:"A narrow path",zh:"活路",
+{id:"narrow-corner",kind:"live",level:3,t:"A narrow path",zh:"活路",tz:"窄路求活",
   body:["Black to play and live. White will test every step, and the full answer is nine moves long."],
+  bodyz:["黑先，做活。白棋每一步都會考驗你，完整的答案有九手。"],
   rows:[".O..XO.","..X.XO.",".XXXO..","OOOO...",".......",".......","......."],
   target:"cb",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb","ac","bc","cc","dc"],
   tree:{ca:{r:"ok",w:"da",next:{db:{r:"ok",w:"ac",next:{ab:{r:"ok",w:"bb",next:{aa:{r:"ok",w:"ba",next:{bb:{r:"ok",end:"alive"},"*":{r:"no",w:"bb",end:"dies"}}},"*":{r:"no",w:"da",end:"dies"}}},bb:{r:"ko",w:"ab",end:"ko"},"*":{r:"no",w:"ab",end:"dies"}}},"*":{r:"no",w:"db",end:"dies"}}},"*":{r:"no",w:"ca",end:"dies"}}},
-{id:"first-line",kind:"capture",level:3,t:"Along the edge",zh:"一路",
+{id:"first-line",kind:"capture",level:3,t:"Along the edge",zh:"一路",tz:"沿着一路走",
   body:["Black to play and capture the three White stones on the second line. The full answer is nine moves long."],
+  bodyz:["黑先，吃掉二路上的三顆白子。完整的答案有九手。"],
   rows:[".....X.","OOO.OO.","XXXXX..",".......",".......",".......","......."],
   target:"ab",area:["aa","ba","ca","da","ea","ab","bb","cb","db","eb"],
-  tree:{db:{r:"ok",w:"da",next:{ba:{r:"ok",w:"ea",next:{ca:{r:"ok",w:"aa",next:{ca:{r:"ok",w:"ba",next:{ca:{r:"ok",end:"captured"},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"ca",end:"escapes"}}},ca:{r:"ko",w:"ba",end:"ko"},ea:{r:"ko",w:"ba",end:"ko"},"*":{r:"no",w:"ea",end:"escapes"}}},"*":{r:"no",w:"db",end:"escapes"}}}
+  tree:{db:{r:"ok",w:"da",next:{ba:{r:"ok",w:"ea",next:{ca:{r:"ok",w:"aa",next:{ca:{r:"ok",w:"ba",next:{ca:{r:"ok",end:"captured"},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"ca",end:"escapes"}}},"*":{r:"no",w:"ca",end:"escapes"}}},ca:{r:"ko",w:"ba",end:"ko"},ea:{r:"ko",w:"ba",end:"ko"},"*":{r:"no",w:"ea",end:"escapes"}}},"*":{r:"no",w:"db",end:"escapes"}}},
+{id:"nine-in-the-corner",kind:"capture",level:3,t:"Nine moves in the corner",zh:"棄子包收",tz:"角上九手",
+  body:["Black to play and capture the White stones in the corner. The full answer is nine moves long, and you will lose stones on the way."],
+  bodyz:["黑先，吃掉角上的白棋。完整的答案有九手，中途會被提掉幾顆子。"],
+  rows:["X...O..",".O..O..","OO.X...","XXX....",".......",".......","......."],
+  target:"bb",area:["aa","ba","ca","da","ab","bb","cb","db","ac","bc","cc"],
+  tree:{cb:{r:"ok",w:"ca",next:{ba:{r:"ok",w:"ab",next:{ba:{r:"ok",w:"aa",next:{cc:{r:"ok",w:"ba",next:{da:{r:"ok",end:"captured"},"*":{r:"no",w:"da",end:"escapes"}}},da:{r:"ok",w:"db",next:{cc:{r:"ok",w:"ba",next:{da:{r:"ok",end:"captured"},"*":{r:"no",w:"da",end:"escapes"}}},"*":{r:"no",w:"cc",end:"escapes"}}},"*":{r:"no",w:"da",end:"escapes"}}},da:{r:"no",w:"db",end:"escapes"},db:{r:"no",w:"da",end:"escapes"},"*":{r:"no",w:"ba",end:"escapes"}}},da:{r:"no",w:"db",end:"escapes"},db:{r:"no",w:"da",end:"escapes"},"*":{r:"no",w:"ba",end:"escapes"}}},da:{r:"no",w:"db",end:"escapes"},db:{r:"no",w:"da",end:"escapes"},"*":{r:"no",w:"cb",end:"escapes"}}}
 ];
 /* ---------- problem player: steps through a problem tree (pure) ---------- */
+/* Every message comes in two languages: [English, Traditional Chinese]. */
 var PROBLEM_END_TEXT = {
-  captured: "Captured.",
-  dead: "White is dead: there is no way to make two eyes.",
-  alive: "Alive, whatever White tries.",
-  won: "That order wins the endgame.",
-  escapes: "White gets away.",
-  lives: "White lives.",
-  dies: "Your group dies.",
-  ko: "That only gets a ko. There is a cleaner move.",
-  short: "That order falls short."
+  captured: ["Captured.", "吃掉了。"],
+  dead: ["White is dead: there is no way to make two eyes.", "白棋死了，做不出兩隻眼。"],
+  alive: ["Alive, whatever White tries.", "活了，白棋怎麼下都殺不掉。"],
+  won: ["That order wins the endgame.", "次序正確，官子贏了。"],
+  escapes: ["White gets away.", "白棋逃掉了。"],
+  lives: ["White lives.", "白棋活了。"],
+  dies: ["Your group dies.", "你的棋死了。"],
+  seki: ["That only gets a seki. White is not captured.", "這樣只成雙活，吃不掉白棋。"],
+  ko: ["That only gets a ko. There is a cleaner move.", "這樣只成打劫，有更乾淨的下法。"],
+  short: ["That order falls short.", "這個次序差了一點。"]
 };
+var PROBLEM_ILLEGAL = ["You cannot play there.", "這裡不能下。"], PROBLEM_MORE = ["Good. White answers. Keep going.", "好。白棋應了，繼續下。"];
 
 /* "ad" -> point number; anything not a two-letter point on this board -> -1. */
 function sgfToPoint(go, s) {
@@ -733,13 +974,13 @@ function startProblem(prob) {
 }
 
 /* One step: Black plays s, then White answers from the tree.
-   Never changes the state passed in. Returns {st, result, reply, cap, text}. */
+   Never changes the state passed in. Returns {st, result, reply, cap, text, textz}. */
 function stepProblem(prob, state, s) {
-  if (state.over) return { st: state, result: "illegal", reply: "", cap: 0, text: "You cannot play there." };
+  if (state.over) return { st: state, result: "illegal", reply: "", cap: 0, text: PROBLEM_ILLEGAL[0], textz: PROBLEM_ILLEGAL[1] };
   var g = state.go.clone();
   var p = sgfToPoint(g, s);
   var cap = p < 0 ? -1 : g.play(p, 1);
-  if (cap < 0) return { st: state, result: "illegal", reply: "", cap: 0, text: "You cannot play there." };
+  if (cap < 0) return { st: state, result: "illegal", reply: "", cap: 0, text: PROBLEM_ILLEGAL[0], textz: PROBLEM_ILLEGAL[1] };
   var node = state.node || {};
   var entry = node[s] || node["*"];
   if (!entry) entry = { r: "no" };              // a well-formed tree always has "*"
@@ -754,13 +995,10 @@ function stepProblem(prob, state, s) {
   else if (entry.r === "no") result = "failed";
   else if (end) result = "solved";
   else result = "more";
-  var text;
-  if (entry.say) text = entry.say;
-  else if (end && PROBLEM_END_TEXT[end]) text = PROBLEM_END_TEXT[end];
-  else text = "Good. White answers. Keep going.";
+  var text = entry.say ? [entry.say, entry.sayz] : end && PROBLEM_END_TEXT[end] ? PROBLEM_END_TEXT[end] : PROBLEM_MORE;
   return {
     st: { go: g, node: entry.next || node, last: reply || s, over: !!end },
-    result: result, reply: reply, cap: cap, text: text
+    result: result, reply: reply, cap: cap, text: text[0], textz: text[1]
   };
 }
 
@@ -780,60 +1018,83 @@ function mainLine(prob) {
   }
   return out;
 }/* ---------- lessons and problems screens ---------- */
+function isMap(d){return !!d&&typeof d==="object"&&!Array.isArray(d)}
 function readProgress(){try{var d=JSON.parse(localStorage.getItem("go-adv-progress"));
-  if(d&&typeof d==="object"&&!Array.isArray(d)&&d.lessons&&typeof d.lessons==="object"&&!Array.isArray(d.lessons)
-    &&d.puzzles&&typeof d.puzzles==="object"&&!Array.isArray(d.puzzles))return d}
+  if(isMap(d)&&isMap(d.lessons)&&isMap(d.puzzles))return d}
   catch(e){}
   return {lessons:{},puzzles:{}}}
 function writeProgress(d){try{localStorage.setItem("go-adv-progress",JSON.stringify(d))}catch(e){}}
 
+/* One screen of lessons or problems. words: {count, start, next, last}, each [English, Chinese], and nextHash.
+   An item is "missed" after a wrong move or Show answer, and stays so until it is solved with neither. */
 function problemView(prefix,list,storeKey,words){
-  var i=0,st=null,disp=null,hist=[],pend=null,showT=null,showing=false,shownOver=false,lastPt=-1;
-  var done=readProgress()[storeKey];
-  var board=Board($(prefix+"Board"),function(){return {go:disp,last:lastPt,hover:1}},play);
-  function sayMsg(t,kind){say($(prefix+"Say"),t,kind)}
-  function renderPips(){pips($(prefix+"Pips"),list.length,i,list.map(function(p){return !!done[p.id]}))}
-  function refreshButtons(){$(prefix+"Undo").disabled=hist.length===0&&!showing&&!shownOver;$(prefix+"Back").disabled=i===0}
+  var i=0,st=null,disp=null,hist=[],pend=null,showT=null,showing=false,shownOver=false,lastPt=-1,clean=true;
+  var missKey=storeKey+"Missed",saved=readProgress(),done=saved[storeKey],missed=isMap(saved[missKey])?saved[missKey]:{};
+  var el=function(id){return $(prefix+id)};
+  var board=Board(el("Board"),function(){return {go:disp,last:lastPt,hover:1}},play);
+  function sayMsg(pair,kind){say(el("Say"),pair[0],pair[1],kind)}
+  function store(){var d=readProgress();d[storeKey]=done;if(Object.keys(missed).length||d[missKey])d[missKey]=missed;writeProgress(d)}
+  function renderList(){
+    pips(el("Pips"),list.length,i,list.map(function(p){return !!done[p.id]}));
+    var n=0;
+    list.forEach(function(p,k){
+      var o=el("Pick").options[k],mark=missed[p.id]?" ↻":done[p.id]?" ✓":"";
+      if(missed[p.id])n++;
+      setText(o,(k+1)+". "+p.t+mark,(k+1)+". "+p.tz+mark)});
+    el("Pick").value=String(i);
+    el("Missed").hidden=n===0;
+    setText(el("Missed"),"Missed: "+n,"重做錯題："+n);
+  }
+  function miss(){clean=false;if(!missed[list[i].id]){missed[list[i].id]=true;store();renderList()}}
+  function solved(){done[list[i].id]=true;if(clean)delete missed[list[i].id];store();renderList()}
+  function refreshButtons(){el("Undo").disabled=hist.length===0&&!showing&&!shownOver;el("Back").disabled=i===0}
   function cancelAll(){if(pend){clearTimeout(pend);pend=null}if(showT){clearTimeout(showT);showT=null}showing=false}
-  function load(n){cancelAll();shownOver=false;i=n;st=startProblem(list[n]);disp=st.go.clone();hist=[];lastPt=-1;
-    $(prefix+"Count").textContent=words.count+" "+(n+1)+" of "+list.length;
-    $(prefix+"Next").textContent=n===list.length-1?words.lastLabel:words.nextLabel;
-    $(prefix+"Title").textContent=list[n].t;
-    $(prefix+"Zh").textContent=list[n].zh;
-    var body=$(prefix+"Body");body.textContent="";
-    list[n].body.forEach(function(t){var p=document.createElement("p");p.textContent=t;body.appendChild(p)});
-    sayMsg(words.start);renderPips();refreshButtons();board.render()}
+  function load(n){cancelAll();shownOver=false;clean=true;i=n;var p=list[n],end=n===list.length-1?words.last:words.next;
+    st=startProblem(p);disp=st.go.clone();hist=[];lastPt=-1;
+    setText(el("Count"),words.count[0]+" "+(n+1)+" of "+list.length,"第 "+(n+1)+" "+words.count[1]+"，共 "+list.length+" "+words.count[1]);
+    setText(el("Next"),end[0],end[1]);
+    setText(el("Title"),p.t,p.tz);
+    el("Zh").textContent=p.zh;
+    el("Body").textContent="";
+    p.body.forEach(function(t,k){var q=document.createElement("p");setText(q,t,p.bodyz[k]);el("Body").appendChild(q)});
+    sayMsg(words.start);renderList();refreshButtons();board.render()}
   function play(x,y){if(showing||pend||st.over||shownOver)return;
-    var g=disp.clone(),s=pointToSgf(g,g.pt(x,y)),res=stepProblem(list[i],st,s);
-    if(res.result==="illegal"){sayMsg(res.text,"bad");return}
+    var g=disp.clone(),s=pointToSgf(g,g.pt(x,y)),res=stepProblem(list[i],st,s),msg=[res.text,res.textz];
+    if(res.result==="illegal"){sayMsg(msg,"bad");return}
     hist.push({st:st,go:disp,last:lastPt});refreshButtons();
     var sp=sgfToPoint(g,s);g.play(sp,1);disp=g;lastPt=sp;
     board.render();st=res.st;
-    if(res.result==="solved"){done[list[i].id]=true;var d=readProgress();d[storeKey][list[i].id]=true;writeProgress(d);
-      renderPips();sayMsg(res.text,"good")}
-    else if(res.result==="failed"||res.result==="ko")sayMsg(res.text,"bad");
-    else sayMsg(res.text);
+    if(res.result==="solved"){solved();sayMsg(msg,"good")}
+    else if(res.result==="failed"||res.result==="ko"){miss();sayMsg(msg,"bad")}
+    else sayMsg(msg);
     if(res.reply)pend=setTimeout(function(){pend=null;
       var wp=sgfToPoint(disp,st.last),g2=disp.clone();g2.play(wp,2);disp=g2;lastPt=wp;
       board.render()},450)}
   function undo(){cancelAll();
     if(hist.length){var h=hist.pop();st=h.st;disp=h.go;lastPt=h.last;
       board.render();sayMsg(words.start);refreshButtons()}
-    else load(i)}
-  function show(){cancelAll();load(i);showing=true;refreshButtons();
+    else{var c=clean;load(i);clean=c}}
+  function show(){cancelAll();load(i);miss();showing=true;refreshButtons();
     var moves=mainLine(list[i]),j=0;
     (function step(){if(!showing)return;
       if(j>=moves.length){showing=false;shownOver=true;refreshButtons();return}
       var k=j++,g=disp.clone(),sp=sgfToPoint(g,moves[k]);g.play(sp,k%2?2:1);disp=g;lastPt=sp;
       board.render();showT=setTimeout(step,700)})()}
-  $(prefix+"Back").addEventListener("click",function(){if(i>0)load(i-1)});
-  $(prefix+"Next").addEventListener("click",function(){if(i<list.length-1)load(i+1);else location.hash=words.nextHash});
-  $(prefix+"Undo").addEventListener("click",undo);
-  $(prefix+"Show").addEventListener("click",show);
-  return {load:load}}
+  function nextMissed(){for(var k=1;k<=list.length;k++){var n=(i+k)%list.length;if(missed[list[n].id]){load(n);return}}}
+  function start(){for(var n=0;n<list.length;n++)if(!done[list[n].id]){load(n);return}load(0)}
+  list.forEach(function(p,k){var o=document.createElement("option");o.value=String(k);el("Pick").appendChild(o)});
+  el("Pick").addEventListener("change",function(){load(+this.value)});
+  el("Missed").addEventListener("click",nextMissed);
+  el("Back").addEventListener("click",function(){if(i>0)load(i-1)});
+  el("Next").addEventListener("click",function(){if(i<list.length-1)load(i+1);else location.hash=words.nextHash});
+  el("Undo").addEventListener("click",undo);
+  el("Show").addEventListener("click",show);
+  return {start:start}}
 
-var lessonView=problemView("l",LESSONS,"lessons",{count:"Lesson",start:"You are Black. Tap the point you want to play.",nextLabel:"Next lesson",lastLabel:"Try the problems",nextHash:"puzzles"});
-var puzzleView=problemView("p",PUZZLES,"puzzles",{count:"Problem",start:"You are Black. Tap the point you want to play.",nextLabel:"Next puzzle",lastLabel:"Play a game",nextHash:"play"});/* ---------- game state, superko, handicap and saving (pure) ---------- */
+var START_WORDS=["You are Black. Tap the point you want to play.","你執黑。點你想下的位置。"];
+var lessonView=problemView("l",LESSONS,"lessons",{count:["Lesson","課"],start:START_WORDS,next:["Next lesson","下一課"],last:["Try the problems","去做題"],nextHash:"puzzles"});
+var puzzleView=problemView("p",PUZZLES,"puzzles",{count:["Problem","題"],start:START_WORDS,next:["Next puzzle","下一題"],last:["Play a game","去下棋"],nextHash:"play"});
+/* ---------- game state, superko, handicap and saving (pure) ---------- */
 /* The board as a string of 0, 1, 2 in go.pts order, so two equal boards have equal keys. */
 Go.prototype.key = function () {
   var s = "", i;
@@ -857,10 +1118,24 @@ function handicapPoints(size, n) {
   return out;
 }
 
+/* Stones that an opened record puts down before move one: {b, w, first}. Throws if they don't fit on the board. */
+function placeSetup(go, setup) {
+  [["b", 1], ["w", 2]].forEach(function (k) {
+    if (!Array.isArray(setup[k[0]])) throw new Error("setup");
+    setup[k[0]].forEach(function (s) {
+      var p = sgfToPoint(go, s);
+      if (p < 0 || go.b[p] !== 0) throw new Error("setup");
+      go.b[p] = k[1];
+    });
+  });
+  go.pts.forEach(function (p) { if (go.b[p] && !go.info(p).n) throw new Error("setup"); });
+}
+
 function newGameState(set) {
   var g = new Go(set.size), hps = set.handicap ? handicapPoints(set.size, set.handicap) : [], i;
   for (i = 0; i < hps.length; i++) g.b[g.pt(hps[i][0], hps[i][1])] = 1;
-  return { settings: set, go: g, turn: hps.length ? 2 : 1, komi: hps.length ? 0.5 : set.komi,
+  if (set.setup !== undefined) placeSetup(g, set.setup);
+  return { settings: set, go: g, turn: hps.length || (set.setup && set.setup.first === 2) ? 2 : 1, komi: hps.length ? 0.5 : set.komi,
     moves: [], caps: [0, 0, 0], passes: 0, over: false, seen: new Set([g.key()]),
     result: "", terr: null, black: 0, white: 0 };
 }
@@ -891,7 +1166,8 @@ function playMove(state, s) {
   return { ok: true, cap: cap, reason: "" };
 }
 
-/* How a game ends. state.result is the SGF text: "B+R", "W+3.5", or "" while there is no result.
+/* How a game ends. state.result is the SGF text: "B+R", "W+3.5", "0" for a draw, or "" while there is no result.
+   An opened record can also say "B+T" (on time) or "B+F" (forfeit), or be over with no result at all.
    A counted game also keeps terr (who owns each point) and both areas without komi. */
 function resignGame(state, loser) {
   state.over = true;
@@ -900,14 +1176,14 @@ function resignGame(state, loser) {
 function settleGame(state, terr) {
   var n = countArea(state.go, terr), lead = n[1] - n[2] - state.komi;
   state.terr = terr; state.black = n[1]; state.white = n[2];
-  state.result = lead > 0 ? "B+" + lead : "W+" + -lead;
+  state.result = lead > 0 ? "B+" + lead : lead < 0 ? "W+" + -lead : "0";
 }
 
 /* A counted game is saved as its owners, one digit per point, and counted again from them. */
 function saveGame(state) {
   var t = state.terr;
   return JSON.stringify({ v: 1, settings: state.settings, moves: state.moves.map(function (m) { return m.s; }),
-    result: t ? undefined : state.result || undefined,
+    opened: state.opened, result: t ? undefined : state.result || undefined,
     terr: t ? state.go.pts.map(function (p) { return t[p]; }).join("") : undefined });
 }
 
@@ -921,9 +1197,13 @@ function restoreGame(text) {
       if (typeof t.moves[i] !== "string") return null;
       if (!playMove(s, t.moves[i]).ok) return null;
     }
+    if (t.opened === true) {
+      s.opened = s.over = true;
+      if (/^(0|[BW]\+([RTF]|\d+(\.\d+)?))$/.test(t.result)) s.result = t.result;
+    }
     if (!s.over) {
       if (t.result === "B+R" || t.result === "W+R") resignGame(s, t.result === "B+R" ? 2 : 1);
-    } else if (typeof t.terr === "string" && t.terr.length === s.go.pts.length && /^[012]*$/.test(t.terr)) {
+    } else if (s.passes >= 2 && typeof t.terr === "string" && t.terr.length === s.go.pts.length && /^[012]*$/.test(t.terr)) {
       var terr = new Int8Array(s.go.b.length);
       s.go.pts.forEach(function (p, k) { terr[p] = +t.terr.charAt(k); });
       settleGame(s, terr);
@@ -951,7 +1231,7 @@ function needsConfirm(size, boardPx) {
   return boardPx / (size + 1) < 30;
 }/* ---------- the game ---------- */
 var game=null,lastKomi=null,confirmPt=null,resignT=null;
-var TWO_PLAYERS="19 lines is for two players. The computer is too slow there to be worth playing.";
+var TWO_PLAYERS=["19 lines is for two players. The computer is too slow there to be worth playing.","十九路只供兩人對下。電腦在這麼大的棋盤上太慢，不值得下。"];
 var gBoard=Board($("gBoard"),gameState,gamePlay);
 function gameState(){
   var st=game.s,go=st.go,risk=[];
@@ -972,7 +1252,11 @@ function playersTurn(){return !game.s.over&&!game.thinking&&!computersTurn()}
 function lastPoint(st){var m=st.moves[st.moves.length-1];return m?sgfToPoint(st.go,m.s):-1}
 function stopSearch(){if(game.search){game.search.cancel();game.search=null}game.thinking=false}
 function name(c){return c===1?"Black":"White"}
-function status(a,b,k){$("gStatus").textContent=a;$("gSub").textContent=b||"";if(k!==undefined)mood($("gCoach"),k)}
+function nameZ(c){return c===1?"黑方":"白方"}
+/* The headline and the line under it, each [English, Chinese]. */
+function status(a,b,k){setText($("gStatus"),a[0],a[1]);b=b||["",""];setText($("gSub"),b[0],b[1]);if(k!==undefined)mood($("gCoach"),k)}
+function toPlay(){return [name(game.s.turn)+" to play.","輪到"+nameZ(game.s.turn)+"下。"]}
+function passed(c){return [name(c)+" passed.",nameZ(c)+"虛手。"]}
 function label(go,p){var q=go.xy(p);return COLS[q.x]+(go.N-q.y)}
 function save(){try{localStorage.setItem("go-adv-game",saveGame(game.s))}catch(e){}}
 function readSettings(){var size=+$("gSize").value;
@@ -984,18 +1268,29 @@ function syncControls(set){
   Array.prototype.forEach.call(le.options,function(o){o.disabled=set.size===19&&o.value!=="0"});
   le.value=String(set.level);
   $("gColor").value=String(set.color);
-  if(set.handicap>0){$("gKomi").value="0.5";$("gKomi").disabled=true}
-  else{lastKomi=String(set.komi);$("gKomi").value=lastKomi;$("gKomi").disabled=false}
+  if(set.handicap>0){showKomi("0.5");$("gKomi").disabled=true}
+  else{lastKomi=String(set.komi);showKomi(lastKomi);$("gKomi").disabled=false}
   var n=set.size===9?"nine":set.size===13?"thirteen":"nineteen";
-  $("gBoard").setAttribute("aria-label","Game board, "+n+" by "+n+". Use arrow keys and Enter to play.")
+  setLabel($("gBoard"),"Game board, "+n+" by "+n+". Use arrow keys and Enter to play.","棋盤，"+set.size+" 路。用方向鍵移動，按 Enter 落子。")
+}
+/* An opened record can have a komi that isn't in the menu: it gets a line of its own while that game is open. */
+function showKomi(v){
+  var k=$("gKomi"),x=k.querySelector("[data-extra]"),has;
+  if(x)k.removeChild(x);
+  has=Array.prototype.some.call(k.options,function(o){return o.value===v});
+  if(!has){x=document.createElement("option");x.value=x.textContent=v;x.setAttribute("data-extra","");k.appendChild(x)}
+  k.value=v;
 }
 /* One entry point: on load (no argument) a saved game is restored, otherwise a new one starts. */
 function newGame(fresh){
   var st=null,text=null;
+  if(!fresh){try{text=localStorage.getItem("go-adv-game");if(text)st=restoreGame(text)}catch(e){}}
+  startGame(st||newGameState(readSettings()))
+}
+/* Puts a game on the board in place of the one that is there. */
+function startGame(st){
   if(game){stopSearch();rStop()}
   disarmResign();
-  if(!fresh){try{text=localStorage.getItem("go-adv-game");if(text)st=restoreGame(text)}catch(e){}}
-  if(!st)st=newGameState(readSettings());
   syncControls(st.settings);
   game={s:st,thinking:false,search:null,rates:[],id:(game?game.id:0)+1};
   confirmPt=null;
@@ -1012,15 +1307,15 @@ function promptTurn(){
   var st=game.s;
   if(vsAI()){
     var you=humanColor(),last=lastPoint(st);
-    var sub=last>=0?name(3-you)+" played "+label(st.go,last)+".":st.passes?name(3-you)+" passed.":"";
-    status("Your move. You are "+name(you)+".",sub)
+    var sub=last>=0?[name(3-you)+" played "+label(st.go,last)+".",nameZ(3-you)+"下在 "+label(st.go,last)+"。"]:st.passes?passed(3-you):null;
+    status(["Your move. You are "+name(you)+".","輪到你下。你執"+(you===1?"黑":"白")+"。"],sub)
   }else{
-    status(name(st.turn)+" to play.",st.settings.size===19?TWO_PLAYERS:st.passes?name(3-st.turn)+" passed.":"")
+    status(toPlay(),st.settings.size===19?TWO_PLAYERS:st.passes?passed(3-st.turn):null)
   }
 }
 function refresh(){
-  $("gB").textContent=game.s.caps[1]+" captured";
-  $("gW").textContent=game.s.caps[2]+" captured";
+  setText($("gB"),game.s.caps[1]+" captured","提 "+game.s.caps[1]+" 子");
+  setText($("gW"),game.s.caps[2]+" captured","提 "+game.s.caps[2]+" 子");
   $("gPass").disabled=game.s.over||game.thinking;
   $("gResign").disabled=game.s.over; /* Resign stays on while the computer is thinking */
   $("gUndo").disabled=game.thinking||!game.s.moves.length;
@@ -1034,7 +1329,7 @@ function gamePlay(x,y){
   if(st.go.b[p]!==0)return;
   if(needsConfirm(st.go.N,$("gBoard").getBoundingClientRect().width)&&!(confirmPt&&confirmPt.x===x&&confirmPt.y===y)){
     confirmPt={x:x,y:y};
-    status(name(st.turn)+" to play.","Tap the same point again to play.");
+    status(toPlay(),["Tap the same point again to play.","再點同一點就會落子。"]);
     gBoard.render();return
   }
   doPlay(pointToSgf(st.go,p))
@@ -1042,9 +1337,11 @@ function gamePlay(x,y){
 function doPlay(s){
   var st=game.s,r=playMove(st,s);
   if(!r.ok){
-    var why=r.reason==="suicide"?"You cannot play there. The stone would have no liberties.":r.reason==="ko"?"Ko. You may not recreate an earlier position. Play a threat elsewhere first.":"You cannot play there.";
+    var why=r.reason==="suicide"?["You cannot play there. The stone would have no liberties.","這裡不能下，下了沒有氣。"]
+      :r.reason==="ko"?["Ko. You may not recreate an earlier position. Play a threat elsewhere first.","打劫。不可以重現之前的盤面，先到別處下一手劫材。"]
+      :["You cannot play there.","這裡不能下。"];
     confirmPt=null;
-    status(name(st.turn)+" to play.",why,"bad");
+    status(toPlay(),why,"bad");
     gBoard.render();return
   }
   confirmPt=null;
@@ -1060,7 +1357,7 @@ function pass(){
 function computer(){
   var id=game.id,ms=game.s.settings.level;
   game.thinking=true;
-  status(name(game.s.turn)+" is thinking.","");
+  status([name(game.s.turn)+" is thinking.",nameZ(game.s.turn)+"正在想。"]);
   refresh();
   setTimeout(function(){
     if(game.id!==id)return;
@@ -1081,10 +1378,10 @@ function doUndo(){
   var st=game.s;
   if(game.thinking||!st.moves.length)return;
   stopSearch();rStop();
-  var you=humanColor(),t0=st.settings.handicap?2:1;
+  var you=humanColor(),t0=st.settings.handicap?2:1; /* only games against the computer need it, and opened records have none */
   function turnAfter(n){var t=t0,i;for(i=0;i<n;i++)t=3-t;return t}
   var moves=st.moves.slice();
-  if(!/R$/.test(st.result)){ /* a resignation is taken back on its own, before any move is */
+  if(!st.over||st.passes>=2){ /* a resignation, or the end of an opened record, is taken back on its own, before any move is */
     moves.pop();
     if(vsAI())while(moves.length&&turnAfter(moves.length)!==you)moves.pop();
   }
@@ -1095,11 +1392,11 @@ function doUndo(){
   nextTurn()
 }
 function endByResign(loser){resignGame(game.s,loser);finish()}
-function disarmResign(){clearTimeout(resignT);resignT=null;$("gResign").textContent="Resign"}
+function disarmResign(){clearTimeout(resignT);resignT=null;setText($("gResign"),"Resign","認輸")}
 function resign(){
   if(game.s.over)return;
   if(!resignT){
-    $("gResign").textContent="Tap again to resign";
+    setText($("gResign"),"Tap again to resign","再點一次確認");
     resignT=setTimeout(disarmResign,3000);
     return
   }
@@ -1110,13 +1407,50 @@ function resign(){
 function finish(){
   var st=game.s;
   stopSearch();confirmPt=null;
-  if(!st.result)settleGame(st,ownership(st.go,st.turn,300).terr);
-  var winner=st.result.charAt(0)==="B"?1:2,you=vsAI()&&winner===humanColor();
-  if(st.terr)status(name(winner)+" wins by "+st.result.slice(2)+".","Black "+st.black+". White "+st.white+" plus "+st.komi+" komi makes "+(st.white+st.komi)+".",vsAI()?(you?"good":"bad"):undefined);
-  else status(you?"You win by resignation.":name(winner)+" wins by resignation.","",you?"good":undefined);
+  if(!st.result&&st.passes>=2)settleGame(st,ownership(st.go,st.turn,300).terr);
+  var winner=st.result.charAt(0)==="B"?1:2,you=vsAI()&&winner===humanColor(),how=st.result.slice(2),w=name(winner),wz=nameZ(winner);
+  status(!st.result?["The game is over.","對局結束。"]
+    :st.result==="0"?["The game is a draw.","和棋。"]
+    :how==="R"?(you?["You win by resignation.","對方認輸，你贏了。"]:[w+" wins by resignation.",nameZ(3-winner)+"認輸，"+wz+"勝。"])
+    :how==="T"?[w+" wins on time.",nameZ(3-winner)+"超時，"+wz+"勝。"]
+    :how==="F"?[w+" wins by forfeit.",nameZ(3-winner)+"棄權，"+wz+"勝。"]
+    :[w+" wins by "+how+".",wz+"勝 "+how+" 目。"],
+    st.terr?["Black "+st.black+". White "+st.white+" plus "+st.komi+" komi makes "+(st.white+st.komi)+".","黑 "+st.black+"，白 "+st.white+" 加貼目 "+st.komi+"，共 "+(st.white+st.komi)+"。"]
+    :st.result?null:["The record gives no result.","棋譜沒有記錄結果。"],
+    vsAI()?(you?"good":st.terr?"bad":undefined):undefined);
   save();refresh();
   onGameOver(game)
 }
+/* Opens a pasted or chosen game record, or says why it can't. */
+var RECORD_ERRORS={
+  format:["That is not a Go game record. It should start with (; and end with ).","這不是圍棋棋譜。棋譜以 (; 開頭，以 ) 結尾。"],
+  size:["This page plays on 9, 13 or 19 lines. That record uses another size.","這裡只支援 9、13、19 路，這份棋譜是其他大小。"],
+  empty:["That record has no moves in it.","這份棋譜沒有着手。"]};
+function openRecord(text){
+  var r=fromSgf(text),e=r.error==="move"?["Move "+r.move+" in that record can't be played here.","這份棋譜的第 "+r.move+" 手在這裡不能下。"]:RECORD_ERRORS[r.error];
+  setText($("gOpenSay"),e?e[0]:"",e?e[1]:"");
+  if(e)return;
+  $("gSgf").value="";$("gOpenBox").open=false;
+  startGame(r.state);
+  $("gBoard").scrollIntoView({block:"nearest"});
+}
+/* Older records are often in a Chinese or Japanese encoding, where half of a character can look like the \\ or ] that
+   steers the file. CA[] names the encoding; without it, anything that isn't UTF-8 is read as Chinese. */
+function decodeRecord(buf){
+  var ca;
+  try{return new TextDecoder("utf-8",{fatal:true}).decode(buf)}catch(e){}
+  ca=/CA\s*\[\s*([\w-]+)/.exec(new TextDecoder("latin1").decode(buf));
+  try{return new TextDecoder(ca?ca[1]:"gb18030").decode(buf)}catch(e){return new TextDecoder("gb18030").decode(buf)}
+}
+$("gOpen").addEventListener("click",function(){openRecord($("gSgf").value)});
+$("gFile").addEventListener("change",function(){
+  var f=this.files[0],rd=new FileReader();
+  this.value=""; /* so the same file can be chosen again */
+  if(!f)return;
+  rd.onload=function(){openRecord(decodeRecord(rd.result))};
+  rd.onerror=function(){openRecord("")};
+  rd.readAsArrayBuffer(f.slice(0,2000000));
+});
 /* onGameOver is defined in 68-review-ui.js: it opens the review when a game ends. */
 $("gPass").addEventListener("click",pass);
 $("gUndo").addEventListener("click",doUndo);
@@ -1179,7 +1513,8 @@ function unpackReview(text,key,moves){
   }catch(e){return null}
 }
 /* The game as SGF text. Tags in order: GM FF CA SZ KM RU, then HA and AB with a
-   handicap, then RE when there is a result, then the moves. A pass is "[]". */
+   handicap or AB, AW and PL from an opened record, then RE when there is a result,
+   then the moves. A pass is "[]". */
 function toSgf(state,result){
   var set=state.settings,hps=set.handicap>0?handicapPoints(set.size,set.handicap):[],s;
   s="(;GM[1]FF[4]CA[UTF-8]SZ["+set.size+"]KM["+state.komi+"]RU[Chinese]";
@@ -1187,10 +1522,82 @@ function toSgf(state,result){
     s+="HA["+set.handicap+"]AB";
     hps.forEach(function(q){s+="["+String.fromCharCode(97+q[0])+String.fromCharCode(97+q[1])+"]"});
   }
+  if(set.setup){
+    [["b","AB"],["w","AW"]].forEach(function(k){if(set.setup[k[0]].length)s+=k[1]+"["+set.setup[k[0]].join("][")+"]"});
+    if(set.setup.first===2)s+="PL[W]";
+  }
   if(result)s+="RE["+result+"]";
   state.moves.forEach(function(m){s+=";"+(m.c===1?"B":"W")+"["+m.s+"]"});
   return s+")";
-}/* ---------- the review screen ---------- */
+}
+
+/* Komi as other programs write it: 7.5, or in stones 3.75, or without the point 375 and 650. */
+function sgfKomi(v){
+  var k=parseFloat(v);
+  if(!isFinite(k))return 7.5;
+  if(Math.abs(k)>=100)k/=100;
+  return k===3.75||k===3.25||k===2.75?k*2:k;
+}
+function sgfResult(v){
+  var m=/^([BW])\+(R|T|F|\d+(\.\d+)?)/i.exec(v||"");
+  if(/^(0|draw)$/i.test(v||""))return "0";
+  return m?m[1].toUpperCase()+"+"+(m[3]!==undefined||/\d/.test(m[2])?String(+m[2]):m[2].toUpperCase()):"";
+}
+/* The nodes of a record's main line, each {tag: [values]}, or null. The first branch is always the main line,
+   so it ends at the first ")". */
+function sgfNodes(text){
+  var i=text.indexOf("("),out=[],node=null,tag="",open=false,ch,v;
+  if(i<0)return null;
+  for(;i<text.length;i++){
+    ch=text.charAt(i);
+    if(ch===")")return out;
+    if(ch===";"){node={};out.push(node);tag="";open=false}
+    else if(ch>="A"&&ch<="Z"){if(!open){tag="";open=true}tag+=ch}
+    else if(ch==="["){
+      if(!node||!tag)return null;
+      open=false;v="";
+      for(i++;i<text.length&&text.charAt(i)!=="]";i++){if(text.charAt(i)==="\\")i++;v+=text.charAt(i)}
+      (node[tag]=node[tag]||[]).push(v);
+    }
+  }
+  return null;
+}
+/* Opens a game record. Returns {state}, a finished game for two players, or {error}:
+   "format" (not a Go record), "size", "empty" (no moves), or "move" with the number of the move. */
+function fromSgf(text){
+  if(typeof text!=="string"||text.length>1000000)return {error:"format"};
+  var nodes=sgfNodes(text),root=nodes&&nodes[0];
+  if(!root||(root.GM&&root.GM[0].trim()!=="1"))return {error:"format"};
+  var size=root.SZ?root.SZ[0].trim():"19";
+  if(size!=="9"&&size!=="13"&&size!=="19")return {error:"size"};
+  size=+size;
+  var stones={AB:[],AW:[]},plays=[],bad=false;
+  nodes.forEach(function(nd){
+    ["AB","AW"].forEach(function(k){(nd[k]||[]).forEach(function(v){
+      if(plays.length)bad=true;                          /* stones put down in mid-game are not a game */
+      var a=v.split(":"),b=a[1]||a[0],x,y;               /* "aa:ca" is a filled rectangle */
+      for(y=a[0].charCodeAt(1);y<=b.charCodeAt(1);y++)for(x=a[0].charCodeAt(0);x<=b.charCodeAt(0);x++)
+        if(stones[k].length<=361)stones[k].push(String.fromCharCode(x)+String.fromCharCode(y));
+    })});
+    if(nd.B)plays.push({c:1,s:nd.B[0]});
+    if(nd.W)plays.push({c:2,s:nd.W[0]});
+  });
+  if(bad)return {error:"format"};
+  if(!plays.length)return {error:"empty"};
+  var set={size:size,handicap:0,komi:sgfKomi(root.KM&&root.KM[0]),level:0,color:1},state,i,m;
+  if(stones.AB.length||stones.AW.length||plays[0].c===2)set.setup={b:stones.AB,w:stones.AW,first:plays[0].c};
+  try{state=newGameState(set)}catch(e){return {error:"format"}}
+  for(i=0;i<plays.length&&!state.over;i++){
+    m=plays[i].s.trim();
+    if(m==="tt"&&size<=19)m="";
+    if(state.turn!==plays[i].c)playMove(state,"");       /* one side moved twice: the other passed */
+    if(!playMove(state,m).ok)return {error:"move",move:i+1};
+  }
+  state.over=state.opened=true;
+  state.result=sgfResult(root.RE&&root.RE[0]);
+  return {state:state};
+}
+/* ---------- the review screen ---------- */
 /* Runs after a game ends: a search on every position of the finished game, one chart
    of Black's winning chance, the biggest mistakes, and a copyable SGF record.
    Reviewing only draws; it never changes game.s or the saved game. */
@@ -1219,7 +1626,7 @@ function onGameOver(gm){
   $("rPanel").hidden=false;
   $("rRecord").hidden=true;
   $("rSwings").textContent="";
-  $("rStatus").textContent="";
+  setText($("rStatus"),"","");
   rChart();
   rDraw();rText();rButtons();
   reviewRun();
@@ -1231,9 +1638,9 @@ function reviewRun(){
   var rv=review;
   if(!rv||rv.search||$("v-play").hidden)return;
   var j=rv.rates.length;
-  if(j>rv.n){$("rStatus").textContent="Review finished.";rSwingsList();return}
+  if(j>rv.n){setText($("rStatus"),"Review finished.","覆盤完成。");rSwingsList();return}
   var st=rv.states[j],mv=j<rv.n?rv.moves[j]:null;
-  $("rStatus").textContent="Reviewing position "+(j+1)+" of "+(rv.n+1)+".";
+  setText($("rStatus"),"Reviewing position "+(j+1)+" of "+(rv.n+1)+".","正在分析第 "+(j+1)+" 個局面，共 "+(rv.n+1)+" 個。");
   var opts={seen:st.seen,least:800},also=mv?sgfToPoint(st.go,mv.s):-1;
   if(also>=0)opts.also=also;
   rv.search=search(st.go,st.turn,rv.gm.s.komi,rv.ms,function(r){
@@ -1269,10 +1676,10 @@ function rDraw(){
 
 function rText(){
   var rv=review,j=rv.view,el=$("rText");
-  if(j===0){el.textContent="The game starts here.";return}
-  var at=rv.states[j].last,p=rPreferred(j);
-  el.textContent="Move "+j+": "+name(rv.moves[j-1].c)+(at<0?" passes.":" "+rLabel(at)+".")
-    +(p<0?"":" The computer preferred "+rLabel(p)+".");
+  if(j===0){setText(el,"The game starts here.","對局從這裡開始。");return}
+  var at=rv.states[j].last,p=rPreferred(j),c=rv.moves[j-1].c;
+  setText(el,"Move "+j+": "+name(c)+(at<0?" passes.":" "+rLabel(at)+".")+(p<0?"":" The computer preferred "+rLabel(p)+"."),
+    "第 "+j+" 手："+nameZ(c)+(at<0?"虛手。":" "+rLabel(at)+"。")+(p<0?"":"電腦認為 "+rLabel(p)+" 較好。"));
 }
 
 function rButtons(){
@@ -1292,11 +1699,12 @@ function rSwingsList(){
   box.textContent="";
   if(!list.length){
     var p=document.createElement("p");p.className="sub";
-    p.textContent="No big swings in this game.";box.appendChild(p);return;
+    setText(p,"No big swings in this game.","這局沒有明顯的失誤。");box.appendChild(p);return;
   }
   list.forEach(function(sw){
     var b=document.createElement("button");b.type="button";b.className="btn";
-    b.textContent="Move "+sw.move+", "+rLabel(rv.states[sw.move].last)+": "+Math.round(sw.loss*100)+" points of winning chance lost.";
+    var at=rLabel(rv.states[sw.move].last),n=Math.round(sw.loss*100);
+    setText(b,"Move "+sw.move+", "+at+": "+n+" points of winning chance lost.","第 "+sw.move+" 手 "+at+"：勝率少了 "+n+" 個百分點");
     b.addEventListener("click",function(){rGo(sw.move)});
     box.appendChild(b);
   });
@@ -1355,7 +1763,7 @@ function route(){var h=(location.hash||"#learn").slice(1);if(["learn","puzzles",
   Array.prototype.forEach.call(document.querySelectorAll(".tabs a"),function(a){if(a.dataset.tab===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   if(h==="play")reviewRun()}
 window.addEventListener("hashchange",route);
-lessonView.load(0);puzzleView.load(0);newGame();route();
+lessonView.start();puzzleView.start();newGame();route();
 })();
 </script>
 </body>

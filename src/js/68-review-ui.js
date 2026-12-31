@@ -27,7 +27,7 @@ function onGameOver(gm){
   $("rPanel").hidden=false;
   $("rRecord").hidden=true;
   $("rSwings").textContent="";
-  $("rStatus").textContent="";
+  setText($("rStatus"),"","");
   rChart();
   rDraw();rText();rButtons();
   reviewRun();
@@ -39,9 +39,9 @@ function reviewRun(){
   var rv=review;
   if(!rv||rv.search||$("v-play").hidden)return;
   var j=rv.rates.length;
-  if(j>rv.n){$("rStatus").textContent="Review finished.";rSwingsList();return}
+  if(j>rv.n){setText($("rStatus"),"Review finished.","覆盤完成。");rSwingsList();return}
   var st=rv.states[j],mv=j<rv.n?rv.moves[j]:null;
-  $("rStatus").textContent="Reviewing position "+(j+1)+" of "+(rv.n+1)+".";
+  setText($("rStatus"),"Reviewing position "+(j+1)+" of "+(rv.n+1)+".","正在分析第 "+(j+1)+" 個局面，共 "+(rv.n+1)+" 個。");
   var opts={seen:st.seen,least:800},also=mv?sgfToPoint(st.go,mv.s):-1;
   if(also>=0)opts.also=also;
   rv.search=search(st.go,st.turn,rv.gm.s.komi,rv.ms,function(r){
@@ -77,10 +77,10 @@ function rDraw(){
 
 function rText(){
   var rv=review,j=rv.view,el=$("rText");
-  if(j===0){el.textContent="The game starts here.";return}
-  var at=rv.states[j].last,p=rPreferred(j);
-  el.textContent="Move "+j+": "+name(rv.moves[j-1].c)+(at<0?" passes.":" "+rLabel(at)+".")
-    +(p<0?"":" The computer preferred "+rLabel(p)+".");
+  if(j===0){setText(el,"The game starts here.","對局從這裡開始。");return}
+  var at=rv.states[j].last,p=rPreferred(j),c=rv.moves[j-1].c;
+  setText(el,"Move "+j+": "+name(c)+(at<0?" passes.":" "+rLabel(at)+".")+(p<0?"":" The computer preferred "+rLabel(p)+"."),
+    "第 "+j+" 手："+nameZ(c)+(at<0?"虛手。":" "+rLabel(at)+"。")+(p<0?"":"電腦認為 "+rLabel(p)+" 較好。"));
 }
 
 function rButtons(){
@@ -100,11 +100,12 @@ function rSwingsList(){
   box.textContent="";
   if(!list.length){
     var p=document.createElement("p");p.className="sub";
-    p.textContent="No big swings in this game.";box.appendChild(p);return;
+    setText(p,"No big swings in this game.","這局沒有明顯的失誤。");box.appendChild(p);return;
   }
   list.forEach(function(sw){
     var b=document.createElement("button");b.type="button";b.className="btn";
-    b.textContent="Move "+sw.move+", "+rLabel(rv.states[sw.move].last)+": "+Math.round(sw.loss*100)+" points of winning chance lost.";
+    var at=rLabel(rv.states[sw.move].last),n=Math.round(sw.loss*100);
+    setText(b,"Move "+sw.move+", "+at+": "+n+" points of winning chance lost.","第 "+sw.move+" 手 "+at+"：勝率少了 "+n+" 個百分點");
     b.addEventListener("click",function(){rGo(sw.move)});
     box.appendChild(b);
   });

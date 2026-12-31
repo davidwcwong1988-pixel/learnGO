@@ -98,3 +98,24 @@ test("a problem can be played with the keyboard alone",()=>withPage({hash:L.hash
   for(let i=0;i<Math.abs(dy);i++)await page.keyboard.press(dy<0?"ArrowUp":"ArrowDown");
   await page.keyboard.press("Enter");await untilBoard(page,"#lBoard",rowsAfter(first.rows,[[k,1],[first.tree[k].w,2]]));
 }));
+// ---- choosing an item, and the ones you got wrong
+const wrongMove=p=>Object.entries(p.tree).find(([k,m])=>k!=="*"&&m.r!=="ok")?.[0]||(()=>{const f=freePoint(p.rows);return f})(),missed=page=>page.isVisible("#pMissed").then(v=>v?text(page,"#pMissed"):"");
+const P=data.PUZZLES,open=(page,i)=>page.selectOption("#pPick",String(i));
+test("the menu opens any problem, and its list ticks the solved ones",()=>withPage({hash:"#puzzles"},async page=>{
+  assert.equal(await page.$$eval("#pPick option",e=>e.length),P.length);await open(page,P.length-1);assert.equal(await text(page,"#pTitle"),P.at(-1).t);assert.deepEqual(await board(page,"#pBoard"),P.at(-1).rows);
+  await open(page,1);await solve(page,"p",P[1]);assert.match(await text(page,"#pPick option:nth-child(2)"),/✓/);await page.click("#pNext");assert.equal(await page.inputValue("#pPick"),"2");
+}));
+test("a problem you got wrong comes back until you solve it with no mistake",()=>withPage({hash:"#puzzles"},async page=>{
+  assert.equal(await missed(page),"");await open(page,1);await tap(page,"#pBoard",wrongMove(P[1]));await until("the count",()=>missed(page),t=>/1/.test(t));
+  await page.click("#pUndo");await solve(page,"p",P[1]);assert.equal(await doneCount(page,"p"),1);assert.match(await missed(page),/1/,"solved after a mistake: it still comes back");
+  await open(page,4);await page.reload();await page.click("#pMissed");assert.equal(await text(page,"#pTitle"),P[1].t);assert.deepEqual(await board(page,"#pBoard"),P[1].rows);
+  await solve(page,"p",P[1]);assert.equal(await missed(page),"");await page.reload();assert.equal(await missed(page),"");assert.equal(await doneCount(page,"p"),1);
+}));
+test("asking for the answer counts as missed, and the button goes round all the missed ones",()=>withPage({hash:"#puzzles"},async page=>{
+  for(const i of [0,3]){await open(page,i);await page.click("#pShow");await page.click("#pUndo")}
+  await solve(page,"p",P[3]);assert.match(await missed(page),/2/,"solved after seeing the answer: it still comes back");
+  for(const i of [0,3,0]){await page.click("#pMissed");assert.equal(await text(page,"#pTitle"),P[i].t)}
+}));
+test("each tab opens at the first item you haven't solved",()=>withPage({hash:"#puzzles",saved:{"go-adv-progress":JSON.stringify({lessons:{},puzzles:{[P[0].id]:true,[P[1].id]:true,[P[3].id]:true}})}},async page=>{
+  assert.equal(await text(page,"#pTitle"),P[2].t);assert.equal(await doneCount(page,"p"),3);
+}));

@@ -9,9 +9,9 @@ async function start(){
   const tried=[];for(const channel of [undefined,"msedge","chrome"])try{browser=await pw.chromium.launch({channel});return}catch(e){tried.push(channel||"bundled")}
   throw new Error("No browser found. Install Microsoft Edge or Chrome. Tried: "+tried.join(", "))}
 const stop=()=>browser&&browser.close();
-// opts: width, height, touch, hash, saved:{key:text}, blockStorage, clipboard:"ok"|"blocked"
+// opts: width, height, touch, locale, hash, saved:{key:text}, blockStorage, clipboard:"ok"|"blocked"
 async function withPage(opts,fn){
-  const ctx=await browser.newContext({viewport:{width:opts.width||1200,height:opts.height||900},hasTouch:!!opts.touch,isMobile:!!opts.touch,reducedMotion:opts.reducedMotion||"no-preference"});
+  const ctx=await browser.newContext({viewport:{width:opts.width||1200,height:opts.height||900},hasTouch:!!opts.touch,isMobile:!!opts.touch,reducedMotion:opts.reducedMotion||"no-preference",locale:opts.locale||"en-US"});
   ctx.setDefaultTimeout(4000);
   const page=await ctx.newPage(),faults=[],html=fs.readFileSync(path.join(root,"index.html"),"utf8");
   page.requests=[];

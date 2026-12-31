@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Learn and play Go (Adv)</title>
-<meta name="claude:search" content="Learn and play Go, advanced edition. Eight interactive lessons cover ladders, nets, snapback, eye shape, capturing races, ko and endgame. Twelve multi-move problems follow, where White answers every move. Then play 9x9 or 13x13 against the computer and review the game. Looks like a fine print in red ink on ivory with a wooden board. Also called weiqi or baduk, tsumego trainer.">
+<meta name="claude:search" content="Learn and play Go, advanced edition. Seventeen interactive lessons, in English or Traditional Chinese, cover ladders, nets, squeezes, eye shape, capturing races, seki, ko and endgame. Twenty-five multi-move problems follow, where White answers every move. Then play 9x9 or 13x13 against the computer, or open a game record (SGF), and review the game. Looks like a fine print in red ink on ivory with a wooden board. Also called weiqi or baduk, tsumego trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..800;1,6..96,400..800&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
@@ -24,6 +24,13 @@ button,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .caps{font-weight:600;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase}
 .han{font-family:var(--han);font-weight:500;letter-spacing:.32em}
+/* The page in Chinese: Han typefaces behind the Latin ones, closer spacing, no slanted type, and the small Chinese
+   captions that go with the English words are left out. */
+html[lang="zh-Hant"]{
+  --serif:"Bodoni Moda","Noto Serif TC","Songti TC","PMingLiU",serif;
+  --sans:"Archivo","PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;
+}
+html[lang="zh-Hant"] .in-en,html:not([lang="zh-Hant"]) .in-zh{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -37,12 +44,16 @@ button,select{font:inherit;color:inherit}
 </defs></svg>
 
 <style>
-.wrap{max-width:1200px;margin:0 auto;padding:22px 24px 52px}
+.wrap{max-width:1200px;margin:0 auto;padding:14px 24px 52px}
 .poster{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,450px);gap:10px 30px;align-items:end}
 @media (max-width:900px){.poster{grid-template-columns:minmax(0,1fr)}}
-.kicker{margin:0 0 12px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 10px}
+.kicker{margin:0}
+.bar .btn{flex:none}
+@media (max-width:560px){.kicker{letter-spacing:.08em}}
 .poster h1{margin:0;font-family:var(--serif);font-weight:500;font-size:clamp(30px,4.7vw,60px);line-height:.98;letter-spacing:.005em;text-transform:uppercase}
 .poster h1 span{white-space:nowrap}
+.poster h1.han{font-family:var(--han);font-weight:700;letter-spacing:.04em;line-height:1.2}
 .poster h1 i{display:inline-block;width:.66em;height:.66em;border-radius:50%;background:var(--ink);vertical-align:.005em;margin-left:.05em}
 .sub-han{margin:12px 0 0;font-size:clamp(16px,2vw,21px);display:flex;align-items:center;gap:16px}
 .sub-han::after{content:"";flex:1;height:1px;background:var(--ink)}
@@ -84,13 +95,17 @@ button,select{font:inherit;color:inherit}
 @media (max-width:560px){.tabs a{grid-template-columns:minmax(0,1fr);justify-items:start;gap:4px;padding:9px 9px}.tabs svg{grid-row:auto;width:38px;height:38px}.tabs small .caps{display:none}}
 </style>
 <div class="wrap">
+  <div class="bar">
+    <p class="kicker caps" data-zh="圍棋進階課程">An advanced course in reading, life and death, and the endgame</p>
+    <button class="btn" id="langBtn" type="button" data-zh="English">中文</button>
+  </div>
   <header class="poster">
     <div>
-      <p class="kicker caps">An advanced course in reading, life and death, and the endgame</p>
-      <h1 aria-label="Learn and play Go"><span>Learn and</span> <span>play G<i></i></span></h1>
-      <p class="sub-han han" lang="zh-Hant" title="Life and death, tesuji, endgame">死活 手筋 官子</p>
+      <h1 class="in-en" aria-label="Learn and play Go"><span>Learn and</span> <span>play G<i></i></span></h1>
+      <h1 class="in-zh han">學圍棋，下圍棋</h1>
+      <p class="sub-han han" lang="zh-Hant">死活 手筋 官子</p>
     </div>
-    <svg class="scene" viewBox="0 0 560 182" role="img" aria-label="Line-drawn figures around a low Go board: one stands holding a stone up to look at it, two sit and play, and a child lies on the floor watching with legs kicking.">
+    <svg class="scene" viewBox="0 0 560 182" role="img" aria-label="Line-drawn figures around a low Go board: one stands holding a stone up to look at it, two sit and play, and a child lies on the floor watching with legs kicking." data-zh-label="線描插圖：幾個人圍着矮棋盤，一人站着舉起棋子細看，兩人對坐下棋，一個小孩趴在地上看，雙腳晃來晃去。">
       <path class="fig" d="M6 170H554" fill="none"/>
       <!-- someone standing, turning a stone in the light -->
       <g class="sway">
@@ -152,18 +167,18 @@ button,select{font:inherit;color:inherit}
       </g>
     </svg>
   </header>
-  <nav class="tabs" aria-label="Sections">
+  <nav class="tabs" aria-label="Sections" data-zh-label="分頁">
     <a href="#learn" data-tab="learn">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M24 4V44M4 24H44"/><circle cx="24" cy="24" r="8" fill="currentColor" stroke="none"/><circle cx="24" cy="8" r="3"/><circle cx="24" cy="40" r="3"/><circle cx="8" cy="24" r="3"/><circle cx="40" cy="24" r="3"/></svg>
-      <b>Learn</b><small><span class="caps">8 lessons</span><span class="han" lang="zh-Hant">學習</span></small>
+      <b data-zh="學習">Learn</b><small><span class="caps" data-zh="17 課">17 lessons</span><span class="han" lang="zh-Hant">學習</span></small>
     </a>
     <a href="#puzzles" data-tab="puzzles">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 10H44M6 24H44M6 38H44M6 10V44M20 10V44M34 10V44" opacity=".55"/><path d="M6 10V44M6 10H44" stroke-width="2.4"/><circle cx="20" cy="24" r="6.4" fill="currentColor" stroke="none"/><circle cx="34" cy="24" r="6" stroke-dasharray="3 2.6"/><path d="M32.3 22.2a2 2 0 1 1 2.6 2c-.7.3-.9.7-.9 1.4M34 27.6v.2" stroke-width="1.5"/></svg>
-      <b>Puzzles</b><small><span class="caps">12 problems</span><span class="han" lang="zh-Hant">練習</span></small>
+      <b data-zh="練習">Puzzles</b><small><span class="caps" data-zh="25 題">25 problems</span><span class="han" lang="zh-Hant">練習</span></small>
     </a>
     <a href="#play" data-tab="play">
       <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 24H44M16 6V42M32 6V42" opacity=".55"/><circle cx="16" cy="24" r="9.5" fill="currentColor" stroke="none"/><circle cx="32" cy="24" r="9" fill="var(--bgc)"/></svg>
-      <b>Play</b><small><span class="caps">9, 13 or 19 lines</span><span class="han" lang="zh-Hant">對局</span></small>
+      <b data-zh="對局">Play</b><small><span class="caps" data-zh="9、13、19 路">9, 13 or 19 lines</span><span class="han" lang="zh-Hant">對局</span></small>
     </a>
   </nav>
 
@@ -195,12 +210,19 @@ button,select{font:inherit;color:inherit}
 .btn.go:hover{background:var(--ink);box-shadow:0 0 0 3px var(--wash)}
 .btn:disabled{opacity:.35;cursor:default;background:transparent}
 .btn.go:disabled{background:transparent;color:var(--ink)}
-.pips{display:flex;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.pips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
 .pips li{width:11px;height:11px;border-radius:50%;border:1.2px solid var(--ink)}
 .pips li.on{box-shadow:0 0 0 2.5px var(--paper),0 0 0 3.7px var(--ink)}
 .pips li.done{background:var(--ink)}
 .boardbox{max-width:670px;width:100%;justify-self:center}
 .boardbox.sm{max-width:560px}
+/* The menu that opens any lesson or problem: under the buttons, or under the board when there is one column. */
+.pick{font-size:15px}
+@media (min-width:761px){
+  #v-learn,#v-puzzles{grid-template-rows:auto 1fr;row-gap:14px}
+  #v-learn .boardbox,#v-puzzles .boardbox{grid-column:2;grid-row:1/3}
+}
+.pick select{flex:1 1 180px;min-width:0;max-width:100%}
 svg.board{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer;border-radius:5px;box-shadow:0 14px 26px rgba(90,58,14,.26),0 2px 4px rgba(90,58,14,.3)}
 svg.board:focus-visible{outline:2px solid var(--ink);outline-offset:5px}
 .bd,.ln,.lib,.risk,.cur{vector-effect:non-scaling-stroke}
@@ -220,40 +242,50 @@ circle.mk{fill:var(--wash);opacity:.85}
 text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
 </style>
   <main>
-    <section class="view" id="v-learn" aria-label="Lessons">
+    <section class="view" id="v-learn" aria-label="Lessons" data-zh-label="課程">
       <div class="text">
         <ol class="pips" id="lPips" aria-hidden="true"></ol>
         <p class="count caps" id="lCount"></p>
         <h2 id="lTitle"></h2>
         <p class="zh han" id="lZh" lang="zh-Hant"></p>
-        <div id="lBody"><p>Go is played on the points where the lines cross. Black goes first, then the players take turns placing one stone. Stones never move.</p><p>Tap any point to place a stone. The rings that appear are its liberties: the empty points right next to it.</p></div>
-        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="lSay" role="status">Place a stone anywhere on the board.</p></div>
+        <div id="lBody"></div>
+        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="lSay" role="status"></p></div>
         <div class="row">
-          <button class="btn" id="lBack" type="button">Back</button>
-          <button class="btn" id="lUndo" type="button">Take back</button>
-          <button class="btn" id="lShow" type="button">Show answer</button>
-          <button class="btn go" id="lNext" type="button">Next lesson</button>
+          <button class="btn" id="lBack" type="button" data-zh="上一課">Back</button>
+          <button class="btn" id="lUndo" type="button" data-zh="退回一步">Take back</button>
+          <button class="btn" id="lShow" type="button" data-zh="看答案">Show answer</button>
+          <button class="btn go" id="lNext" type="button"></button>
         </div>
       </div>
-      <div class="boardbox sm"><svg class="board" id="lBoard" tabindex="0" role="img" aria-label="Lesson board. Use arrow keys and Enter to place a stone."></svg></div>
+      <div class="boardbox sm"><svg class="board" id="lBoard" tabindex="0" role="img" aria-label="Lesson board. Use arrow keys and Enter to place a stone." data-zh-label="課程棋盤。用方向鍵移動，按 Enter 落子。"></svg></div>
+      <div class="row pick">
+        <label for="lPick" data-zh="選課">Go to</label>
+        <select id="lPick"></select>
+        <button class="btn" id="lMissed" type="button" hidden></button>
+      </div>
     </section>
 
-    <section class="view" id="v-puzzles" aria-label="Puzzles" hidden>
+    <section class="view" id="v-puzzles" aria-label="Puzzles" data-zh-label="練習題" hidden>
       <div class="text">
         <ol class="pips" id="pPips" aria-hidden="true"></ol>
         <p class="count caps" id="pCount"></p>
         <h2 id="pTitle"></h2>
         <p class="zh han" id="pZh" lang="zh-Hant"></p>
-        <div id="pBody"><p>Black to play. Capture the white stone in one move.</p></div>
-        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="pSay" role="status">You are Black. Tap the point you want to play.</p></div>
+        <div id="pBody"></div>
+        <div class="talk"><span class="coach" aria-hidden="true"></span><p class="say" id="pSay" role="status"></p></div>
         <div class="row">
-          <button class="btn" id="pBack" type="button">Back</button>
-          <button class="btn" id="pUndo" type="button">Take back</button>
-          <button class="btn" id="pShow" type="button">Show answer</button>
-          <button class="btn go" id="pNext" type="button">Next puzzle</button>
+          <button class="btn" id="pBack" type="button" data-zh="上一題">Back</button>
+          <button class="btn" id="pUndo" type="button" data-zh="退回一步">Take back</button>
+          <button class="btn" id="pShow" type="button" data-zh="看答案">Show answer</button>
+          <button class="btn go" id="pNext" type="button"></button>
         </div>
       </div>
-      <div class="boardbox sm"><svg class="board" id="pBoard" tabindex="0" role="img" aria-label="Puzzle board. Use arrow keys and Enter to play."></svg></div>
+      <div class="boardbox sm"><svg class="board" id="pBoard" tabindex="0" role="img" aria-label="Puzzle board. Use arrow keys and Enter to play." data-zh-label="練習棋盤。用方向鍵移動，按 Enter 落子。"></svg></div>
+      <div class="row pick">
+        <label for="pPick" data-zh="選題">Go to</label>
+        <select id="pPick"></select>
+        <button class="btn" id="pMissed" type="button" hidden></button>
+      </div>
     </section>
 
 <style>
@@ -269,9 +301,17 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
 .tally dd{margin:3px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
 .opts{display:grid;gap:10px;margin:18px 0;font-size:15px}
 .opts label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-height:44px}
-.opts select{min-height:44px}
-.opts select{background:var(--paper);border:1px solid var(--ink);border-radius:2px;padding:6px 10px}
+.opts select,.pick select{min-height:44px;background:var(--paper);border:1px solid var(--ink);border-radius:2px;padding:6px 10px}
 .opts input{accent-color:var(--ink);width:16px;height:16px}
+.open{margin:14px 0 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.open summary{min-height:44px;padding:9px 0;cursor:pointer;font-size:15px}
+.open .row{margin:0 0 12px}
+.open #gOpenSay{min-height:0;font-weight:500}
+.open #gOpenSay:not(:empty){margin-bottom:12px}
+textarea.rrec{resize:vertical}
+.file{position:relative;display:inline-flex;align-items:center}
+.file input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:0}
+.file:focus-within{outline:2px solid var(--ink);outline-offset:3px}
 .rules{margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--ink);font-size:14px}
 .rules b{font-family:var(--serif);font-style:italic;font-weight:500;font-size:16px}
 .rules p{margin:0 0 6px;max-width:none}.rules p:last-child{margin:0}
@@ -295,54 +335,73 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
 .rhalf{stroke:var(--ink);stroke-width:1;stroke-dasharray:5 4;opacity:.45}
 .rtag{font:600 11.5px var(--sans);fill:var(--ink);letter-spacing:.08em}
 .rrec{display:block;width:100%;max-width:560px;margin:12px 0;padding:8px 10px;border:1px solid var(--ink);border-radius:2px;background:var(--paper);color:var(--ink);font:14px var(--sans)}
+html[lang="zh-Hant"] :is(.tabs small .han,.tally dt .han,.zh){display:none}
+html[lang="zh-Hant"] :is(.caps,.btn){font-size:14px;letter-spacing:.08em}
+html[lang="zh-Hant"] :is(.tabs b,.rules b){font-style:normal}
+html[lang="zh-Hant"] .tabs b{font-size:clamp(20px,2.8vw,30px)}
+html[lang="zh-Hant"] .tabs small .caps{display:inline}
+html[lang="zh-Hant"] :is(.text h2,.status){line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+html[lang="zh-Hant"] .text h2{margin-bottom:14px}
+html[lang="zh-Hant"] :is(.text p,.sub){text-wrap:pretty}
+@media (max-width:560px){html[lang="zh-Hant"] .tabs small .caps{font-size:13px;letter-spacing:0;white-space:nowrap}}
 </style>
-    <section class="view" id="v-play" aria-label="Play a game" hidden>
+    <section class="view" id="v-play" aria-label="Play a game" data-zh-label="下棋" hidden>
       <div class="text">
-        <p class="count caps">Area scoring, no repeated positions</p>
+        <p class="count caps" data-zh="數子法，禁全局同形">Area scoring, no repeated positions</p>
         <p class="zh han" lang="zh-Hant" style="margin-top:0">數子法 禁全局同形</p>
-        <div class="talk"><span class="coach" id="gCoach" aria-hidden="true"></span><div class="say"><p class="status" id="gStatus" role="status">Your move. You are Black.</p><p class="sub" id="gSub">Tap a point to place a stone.</p></div></div>
+        <div class="talk"><span class="coach" id="gCoach" aria-hidden="true"></span><div class="say"><p class="status" id="gStatus" role="status"></p><p class="sub" id="gSub"></p></div></div>
         <dl class="tally">
-          <div><dt><i></i><span class="caps">Black</span><span class="han" lang="zh-Hant">黑</span></dt><dd id="gB">0 captured</dd></div>
-          <div><dt><i class="w"></i><span class="caps">White</span><span class="han" lang="zh-Hant">白</span></dt><dd id="gW">0 captured</dd></div>
+          <div><dt><i></i><span class="caps" data-zh="黑方">Black</span><span class="han" lang="zh-Hant">黑</span></dt><dd id="gB"></dd></div>
+          <div><dt><i class="w"></i><span class="caps" data-zh="白方">White</span><span class="han" lang="zh-Hant">白</span></dt><dd id="gW"></dd></div>
         </dl>
         <div class="row">
-          <button class="btn go" id="gPass" type="button">Pass</button>
-          <button class="btn" id="gUndo" type="button">Undo</button>
-          <button class="btn" id="gNew" type="button">New game</button>
-          <button class="btn" id="gResign" type="button">Resign</button>
+          <button class="btn go" id="gPass" type="button" data-zh="虛手">Pass</button>
+          <button class="btn" id="gUndo" type="button" data-zh="悔棋">Undo</button>
+          <button class="btn" id="gNew" type="button" data-zh="新對局">New game</button>
+          <button class="btn" id="gResign" type="button" data-zh="認輸">Resign</button>
         </div>
+        <details class="open" id="gOpenBox">
+          <summary data-zh="打開棋譜">Open a game record</summary>
+          <p class="sub" data-zh="貼上 SGF 棋譜，或選擇一個棋譜檔。它會取代棋盤上的對局。">Paste a record in SGF format, or choose a file. It takes the place of the game on the board.</p>
+          <textarea class="rrec" id="gSgf" rows="4" spellcheck="false" aria-label="Game record in SGF format" data-zh-label="SGF 棋譜"></textarea>
+          <div class="row">
+            <button class="btn" id="gOpen" type="button" data-zh="打開">Open</button>
+            <label class="btn file"><span data-zh="選擇檔案">Choose a file</span><input type="file" id="gFile" accept=".sgf"></label>
+          </div>
+          <p class="sub" id="gOpenSay" role="status"></p>
+        </details>
         <div class="opts">
-          <label for="gSize">Board
+          <label for="gSize"><span data-zh="棋盤">Board</span>
             <select id="gSize">
-              <option value="9" selected>9 x 9</option>
-              <option value="13">13 x 13</option>
-              <option value="19">19 x 19</option>
+              <option value="9" selected data-zh="9 路">9 x 9</option>
+              <option value="13" data-zh="13 路">13 x 13</option>
+              <option value="19" data-zh="19 路">19 x 19</option>
             </select>
           </label>
-          <label for="gLevel">Opponent
+          <label for="gLevel"><span data-zh="對手">Opponent</span>
             <select id="gLevel">
-              <option value="3000" selected>Computer, steady</option>
-              <option value="1000">Computer, quick</option>
-              <option value="8000">Computer, deep</option>
-              <option value="0">A friend on this screen</option>
+              <option value="3000" selected data-zh="電腦，穩健">Computer, steady</option>
+              <option value="1000" data-zh="電腦，快速">Computer, quick</option>
+              <option value="8000" data-zh="電腦，深思">Computer, deep</option>
+              <option value="0" data-zh="朋友，同一個螢幕">A friend on this screen</option>
             </select>
           </label>
-          <label for="gColor">You play
+          <label for="gColor"><span data-zh="你執">You play</span>
             <select id="gColor">
-              <option value="1" selected>Black</option>
-              <option value="2">White</option>
+              <option value="1" selected data-zh="黑">Black</option>
+              <option value="2" data-zh="白">White</option>
             </select>
           </label>
-          <label for="gHandi">Handicap
+          <label for="gHandi"><span data-zh="讓子">Handicap</span>
             <select id="gHandi">
-              <option value="0" selected>None</option>
+              <option value="0" selected data-zh="不讓子">None</option>
               <option value="2">2</option>
               <option value="3">3</option>
               <option value="4">4</option>
               <option value="5">5</option>
             </select>
           </label>
-          <label for="gKomi">Komi
+          <label for="gKomi"><span data-zh="貼目">Komi</span>
             <select id="gKomi">
               <option value="7.5" selected>7.5</option>
               <option value="6.5">6.5</option>
@@ -350,37 +409,37 @@ text.mk{font:600 12px var(--sans);fill:var(--ink);text-anchor:middle;dominant-ba
               <option value="0.5">0.5</option>
             </select>
           </label>
-          <label for="gRisk"><input type="checkbox" id="gRisk"> Ring any group that has one liberty left</label>
-          <label for="gHint"><input type="checkbox" id="gHint"> Show the computer's top moves</label>
+          <label for="gRisk"><input type="checkbox" id="gRisk"> <span data-zh="圈出只剩一口氣的棋">Ring any group that has one liberty left</span></label>
+          <label for="gHint"><input type="checkbox" id="gHint"> <span data-zh="顯示電腦認為最好的幾手">Show the computer's top moves</span></label>
         </div>
         <div class="rules">
-          <p><b>Ending.</b> Pass when nothing is left to gain. Two passes in a row end the game.</p>
-          <p><b>Counting.</b> Each side scores its stones plus the empty points it surrounds. White adds komi. Dead stones count for the other side, as judged by the computer.</p>
-          <p><b>Ko.</b> You may not recreate any earlier position. Play a threat elsewhere first.</p>
+          <p><b data-zh="終局。">Ending.</b> <span data-zh="沒有地方可以再得利時就虛手，雙方連續虛手，對局結束。">Pass when nothing is left to gain. Two passes in a row end the game.</span></p>
+          <p><b data-zh="計算。">Counting.</b> <span data-zh="各方計算盤上的棋子和圍住的空點，白方另加貼目。死子由電腦判斷，算給對方。">Each side scores its stones plus the empty points it surrounds. White adds komi. Dead stones count for the other side, as judged by the computer.</span></p>
+          <p><b data-zh="打劫。">Ko.</b> <span data-zh="不可以重現之前出現過的盤面，要先到別處下一手劫材。">You may not recreate any earlier position. Play a threat elsewhere first.</span></p>
         </div>
       </div>
       <div class="boardbox"><svg class="board" id="gBoard" tabindex="0" role="img" aria-label="Game board, nine by nine. Use arrow keys and Enter to play."></svg>
         <div class="review" id="rPanel" hidden>
           <div class="row">
-            <button class="btn" id="rFirst" type="button">First</button>
-            <button class="btn" id="rPrev" type="button">Previous</button>
-            <button class="btn" id="rNext" type="button">Next</button>
-            <button class="btn" id="rLast" type="button">Last</button>
+            <button class="btn" id="rFirst" type="button" data-zh="最前">First</button>
+            <button class="btn" id="rPrev" type="button" data-zh="上一手">Previous</button>
+            <button class="btn" id="rNext" type="button" data-zh="下一手">Next</button>
+            <button class="btn" id="rLast" type="button" data-zh="最後">Last</button>
           </div>
           <p class="sub" id="rText"></p>
           <p class="status" id="rStatus" role="status"></p>
-          <svg class="rchart" id="rChart" viewBox="0 0 300 120" tabindex="0" role="img" aria-label="Winning chances through the game. Use the left and right arrow keys to step through the game.">
+          <svg class="rchart" id="rChart" viewBox="0 0 300 120" tabindex="0" role="img" aria-label="Winning chances through the game. Use the left and right arrow keys to step through the game." data-zh-label="整局的勝率變化。用左右方向鍵逐手查看。">
             <line class="rhalf" x1="0" y1="60" x2="300" y2="60"/>
-            <text class="rtag" x="6" y="14">Black ahead</text>
-            <text class="rtag" x="6" y="114">White ahead</text>
+            <text class="rtag" x="6" y="14" data-zh="黑方領先">Black ahead</text>
+            <text class="rtag" x="6" y="114" data-zh="白方領先">White ahead</text>
             <polyline class="rline" points=""/>
           </svg>
           <div class="row" id="rSwings" style="margin-bottom:12px"></div>
           <div class="row">
-            <button class="btn" id="rCopy" type="button">Copy game record</button>
+            <button class="btn" id="rCopy" type="button" data-zh="複製棋譜">Copy game record</button>
           </div>
-          <input class="rrec" id="rRecord" type="text" readonly hidden aria-label="Game record. Copy it from here."/>
-          <p class="sub">These are this page's own estimates, not a strong player's judgement.</p>
+          <input class="rrec" id="rRecord" type="text" readonly hidden aria-label="Game record. Copy it from here." data-zh-label="棋譜，可在這裡複製。"/>
+          <p class="sub" data-zh="這些數字是這個網頁自己的估計，不是高手的判斷。">These are this page's own estimates, not a strong player's judgement.</p>
         </div>
       </div>
     </section>

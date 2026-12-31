@@ -37,6 +37,6 @@ function Board(svg,getState,onPlay){var cursor=null,ghost=null;
 var CAT='<svg viewBox="0 0 64 60"><g class="tail"><path class="fig" fill="none" d="M50 47C61 46 62 32 55 27" style="stroke-width:2.4"/></g><path class="fig" d="M13 56C9 40 19 30 32 30C45 30 54 40 50 56Z"/><path class="fig" fill="none" d="M24 56V47M34 56V47"/><g class="cathead"><path class="fig" d="M13 16L12 4L22 9M28 8L37 3L37 15"/><circle class="fig" cx="25" cy="20" r="13"/><circle class="solid" cx="20.5" cy="19" r="1.7"/><circle class="solid" cx="29.5" cy="19" r="1.7"/><path class="fig" fill="none" d="M23 24.5q2 2 4 0"/></g></svg>';
 Array.prototype.forEach.call(document.querySelectorAll(".coach"),function(c){c.innerHTML=CAT});
 function mood(el,kind){if(!el)return;el.className="coach";void el.offsetWidth;if(kind)el.className="coach "+kind}
-function say(el,text,kind){el.textContent=text;el.className="say"+(kind?" "+kind:"");mood(el.parentNode.querySelector(".coach"),kind)}
+function say(el,en,zh,kind){setText(el,en,zh);el.className="say"+(kind?" "+kind:"");mood(el.parentNode.querySelector(".coach"),kind)}
 function pips(el,n,cur,done){el.textContent="";for(var i=0;i<n;i++){var li=document.createElement("li");li.className=(done[i]?"done":"")+(i===cur?" on":"");el.appendChild(li)}}
 
