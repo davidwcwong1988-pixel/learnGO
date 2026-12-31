@@ -22,10 +22,24 @@ function handicapPoints(size, n) {
   return out;
 }
 
+/* Stones that an opened record puts down before move one: {b, w, first}. Throws if they don't fit on the board. */
+function placeSetup(go, setup) {
+  [["b", 1], ["w", 2]].forEach(function (k) {
+    if (!Array.isArray(setup[k[0]])) throw new Error("setup");
+    setup[k[0]].forEach(function (s) {
+      var p = sgfToPoint(go, s);
+      if (p < 0 || go.b[p] !== 0) throw new Error("setup");
+      go.b[p] = k[1];
+    });
+  });
+  go.pts.forEach(function (p) { if (go.b[p] && !go.info(p).n) throw new Error("setup"); });
+}
+
 function newGameState(set) {
   var g = new Go(set.size), hps = set.handicap ? handicapPoints(set.size, set.handicap) : [], i;
   for (i = 0; i < hps.length; i++) g.b[g.pt(hps[i][0], hps[i][1])] = 1;
-  return { settings: set, go: g, turn: hps.length ? 2 : 1, komi: hps.length ? 0.5 : set.komi,
+  if (set.setup !== undefined) placeSetup(g, set.setup);
+  return { settings: set, go: g, turn: hps.length || (set.setup && set.setup.first === 2) ? 2 : 1, komi: hps.length ? 0.5 : set.komi,
     moves: [], caps: [0, 0, 0], passes: 0, over: false, seen: new Set([g.key()]),
     result: "", terr: null, black: 0, white: 0 };
 }
@@ -56,7 +70,8 @@ function playMove(state, s) {
   return { ok: true, cap: cap, reason: "" };
 }
 
-/* How a game ends. state.result is the SGF text: "B+R", "W+3.5", or "" while there is no result.
+/* How a game ends. state.result is the SGF text: "B+R", "W+3.5", "0" for a draw, or "" while there is no result.
+   An opened record can also say "B+T" (on time) or "B+F" (forfeit), or be over with no result at all.
    A counted game also keeps terr (who owns each point) and both areas without komi. */
 function resignGame(state, loser) {
   state.over = true;
@@ -65,14 +80,14 @@ function resignGame(state, loser) {
 function settleGame(state, terr) {
   var n = countArea(state.go, terr), lead = n[1] - n[2] - state.komi;
   state.terr = terr; state.black = n[1]; state.white = n[2];
-  state.result = lead > 0 ? "B+" + lead : "W+" + -lead;
+  state.result = lead > 0 ? "B+" + lead : lead < 0 ? "W+" + -lead : "0";
 }
 
 /* A counted game is saved as its owners, one digit per point, and counted again from them. */
 function saveGame(state) {
   var t = state.terr;
   return JSON.stringify({ v: 1, settings: state.settings, moves: state.moves.map(function (m) { return m.s; }),
-    result: t ? undefined : state.result || undefined,
+    opened: state.opened, result: t ? undefined : state.result || undefined,
     terr: t ? state.go.pts.map(function (p) { return t[p]; }).join("") : undefined });
 }
 
@@ -86,9 +101,13 @@ function restoreGame(text) {
       if (typeof t.moves[i] !== "string") return null;
       if (!playMove(s, t.moves[i]).ok) return null;
     }
+    if (t.opened === true) {
+      s.opened = s.over = true;
+      if (/^(0|[BW]\+([RTF]|\d+(\.\d+)?))$/.test(t.result)) s.result = t.result;
+    }
     if (!s.over) {
       if (t.result === "B+R" || t.result === "W+R") resignGame(s, t.result === "B+R" ? 2 : 1);
-    } else if (typeof t.terr === "string" && t.terr.length === s.go.pts.length && /^[012]*$/.test(t.terr)) {
+    } else if (s.passes >= 2 && typeof t.terr === "string" && t.terr.length === s.go.pts.length && /^[012]*$/.test(t.terr)) {
       var terr = new Int8Array(s.go.b.length);
       s.go.pts.forEach(function (p, k) { terr[p] = +t.terr.charAt(k); });
       settleGame(s, terr);

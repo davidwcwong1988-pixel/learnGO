@@ -55,6 +55,12 @@ test("a counted game knows its result",()=>{
   const a=ended();settleGame(a,owners(a,x=>x<4?1:x>4?2:0));assert.equal(a.result,"W+7.5");assert.deepEqual([a.black,a.white],[36,36]);
   const b=ended();settleGame(b,owners(b,x=>x<6?1:2));assert.equal(b.result,"B+19.5");
 });
+test("a level count is a draw",()=>{const s=ended();s.komi=0;settleGame(s,owners(s,x=>x<4?1:x>4?2:0));assert.equal(s.result,"0")});
+test("a damaged set-up is refused",()=>{
+  const save=setup=>JSON.stringify({v:1,settings:{...SMALL,setup},moves:["dd"]});
+  for(const bad of [5,"x",{b:["zz"],w:[]},{b:["aa"],w:["aa"]},{b:[1],w:[]},{b:"aa"}])assert.equal(restoreGame(save(bad)),null,JSON.stringify(bad));
+  assert.equal(restoreGame(save({b:["aa"],w:["ii"],first:1})).moves.length,1);
+});
 test("a resigned game is over, and the other side wins",()=>{
   const s=newGameState(SMALL);playMove(s,"ee");assert.equal(s.result,"");
   resignGame(s,1);assert.equal(s.over,true);assert.equal(s.result,"W+R");assert.equal(playMove(s,"cc").reason,"over");
